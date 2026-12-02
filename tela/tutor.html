@@ -100,7 +100,12 @@
   .week .today span { color: var(--ink); font-weight: 700; }
   .s-summary { display: flex; align-items: center; gap: 18px; }
   .donut { display: block; flex: none; }
-  .donut circle { fill: none; }
+  .donut circle { fill: none; pointer-events: stroke; }
+  .donut circle:not(.c-track):hover { filter: brightness(1.12); }
+  .key li[title] { cursor: help; }
+  .seen { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .seen.slow { color: #9a6510; font-weight: 600; }
+  .seen.quiet { color: #b42318; font-weight: 600; }
   .donut .c-track { stroke: var(--track); }
   .donut .c-done { stroke: var(--green-600); }
   .donut .c-doing { stroke: var(--amber); }
@@ -558,14 +563,14 @@
   // questions.js adds each topic's questions with QUESTION_BANK.add({...}); here it's only used to count them.
   window.QUESTION_BANK = { topics: {}, add(t) { const k = String(t && t.topic).trim().toLowerCase(); (this.topics[k] = this.topics[k] || []).push(t); } };
 </script>
-<script src="questions.js?v=20261202b"></script>
-<script src="questions-biology.js?v=20261202b"></script>
+<script src="questions.js?v=20261202c"></script>
+<script src="questions-biology.js?v=20261202c"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
-<script src="db.js?v=20261202b"></script>
-<script src="activity.js?v=20261202b"></script>
-<script src="catalog.js?v=20261202b"></script>
-<script src="messages.js?v=20261202b"></script>
-<script src="dropdown.js?v=20261202b"></script>
+<script src="db.js?v=20261202c"></script>
+<script src="activity.js?v=20261202c"></script>
+<script src="catalog.js?v=20261202c"></script>
+<script src="messages.js?v=20261202c"></script>
+<script src="dropdown.js?v=20261202c"></script>
 <script>
 // The page starts once the signed-in tutor's students, homework and messages have loaded from Supabase (db.js).
 TelaDB.start("tutor").then(() => {
@@ -593,6 +598,7 @@ TelaDB.start("tutor").then(() => {
       lastMessage: TelaMessages.last(username, tutorUser), unread: TelaMessages.unread(username, tutorUser, "tutor"),
       homework: TelaDB.homeworkOf(username).filter(hw => isShownSubject(hw.subject)),
       activity: TelaDB.activityOf(username),
+      seen: TelaDB.seenOf ? TelaDB.seenOf(username) : 0,   // when they were last active (ms), 0 if never
       statusOf: title => (list.find(t => t.title.trim().toLowerCase() === title.trim().toLowerCase()) || {}).status || "todo",
       // Homework is complete once its topic is Confident or every question in it has been answered: kept in kv "hwDone"
       // (old cached db.js: no hwDoneOf) and on the topic itself (topic.hwDone, which arrives live).
@@ -602,16 +608,45 @@ TelaDB.start("tutor").then(() => {
     };
   }).sort((a, b) => a.name.localeCompare(b.name));
 
+  // The topics with a status, for the donut's and key's hover text: "Confident (3): A, B, C", at most 12 names.
+  const STATUS_HOVER = { done: "Confident", doing: "In progress", todo: "Not started" };
+  function topicNames(st, status) {
+    const names = st.list.filter(t => t.status === status).map(t => t.title).sort((a, b) => a.localeCompare(b));
+    const shown = names.slice(0, 12).join("\n") + (names.length > 12 ? `\n…and ${names.length - 12} more` : "");
+    return esc(`${STATUS_HOVER[status]} (${names.length})${names.length ? ":\n" + shown : ""}`);
+  }
+
+  // "Active 2 h ago" under the name; amber after 3 days without being seen and red after a week, so quiet students stand out.
+  function seenText(ms) {
+    if (!ms) return ["Never signed in", "quiet"];
+    const mins = Math.floor((Date.now() - ms) / 60000), days = Math.floor(mins / 1440);
+    if (mins < 5) return ["Active now", ""];
+    if (mins < 60) return [`Active ${mins} min ago`, ""];
+    if (mins < 1440) return [`Active ${Math.floor(mins / 60)} h ago`, ""];
+    if (days < 2) return ["Active yesterday", ""];
+    return [`Not seen for ${days} days`, days >= 7 ? "quiet" : days >= 3 ? "slow" : ""];
+  }
+  function seenHTML(st) {
+    const [text, cls] = seenText(st.seen);
+    return `<div class="seen${cls ? " " + cls : ""}" data-seen="${st.seen}"${st.seen ? ` title="${esc(new Date(st.seen).toLocaleString())}"` : ""}>${text}</div>`;
+  }
+  // Keeps the "Active … ago" lines current without redrawing the cards.
+  setInterval(() => document.querySelectorAll("#grid [data-seen]").forEach(el => {
+    const [text, cls] = seenText(Number(el.dataset.seen));
+    el.textContent = text;
+    el.className = "seen" + (cls ? " " + cls : "");
+  }), 60000);
+
   function donut(st) {
     const n = st.total, pct = n ? Math.round(st.done / n * 100) : 0;
     let start = 0, rings = "";
-    [[st.done, "c-done"], [st.doing, "c-doing"]].forEach(([c, cls]) => {
+    [[st.done, "c-done", "done"], [st.doing, "c-doing", "doing"]].forEach(([c, cls, status]) => {
       const len = n ? c / n * 100 : 0;
-      if (len > 0) rings += `<circle class="${cls}" cx="50" cy="50" r="42" pathLength="100" stroke-width="13" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${-start}"/>`;
+      if (len > 0) rings += `<circle class="${cls}" cx="50" cy="50" r="42" pathLength="100" stroke-width="13" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${-start}"><title>${topicNames(st, status)}</title></circle>`;
       start += len;
     });
     return `<svg class="donut" viewBox="0 0 100 100" width="104" height="104" role="img" aria-label="${st.done} confident, ${st.doing} in progress, ${st.todo} not started">
-      <circle class="c-track" cx="50" cy="50" r="42" stroke-width="13"/><g transform="rotate(-90 50 50)">${rings}</g>
+      <circle class="c-track" cx="50" cy="50" r="42" stroke-width="13"><title>${topicNames(st, "todo")}</title></circle><g transform="rotate(-90 50 50)">${rings}</g>
       <text x="50" y="57" text-anchor="middle">${pct}%</text></svg>`;
   }
 
@@ -680,14 +715,14 @@ TelaDB.start("tutor").then(() => {
     const summary = !st.opened ? `<p class="muted">Hasn't opened their dashboard yet.</p>`
       : !st.total ? `<p class="muted">No topics on their dashboard yet.</p>`
       : `<div class="s-summary">${donut(st)}<ul class="key">
-          <li><i style="background:var(--green-600)"></i><span>Confident</span><strong>${st.done}</strong></li>
-          <li><i style="background:var(--amber)"></i><span>In progress</span><strong>${st.doing}</strong></li>
-          <li><i style="background:var(--track)"></i><span>Not started</span><strong>${st.todo}</strong></li></ul></div>`;
+          <li title="${topicNames(st, "done")}"><i style="background:var(--green-600)"></i><span>Confident</span><strong>${st.done}</strong></li>
+          <li title="${topicNames(st, "doing")}"><i style="background:var(--amber)"></i><span>In progress</span><strong>${st.doing}</strong></li>
+          <li title="${topicNames(st, "todo")}"><i style="background:var(--track)"></i><span>Not started</span><strong>${st.todo}</strong></li></ul></div>`;
     const more = st.working.length > 8 ? `<button type="button" class="tag tag-more" data-topics="${esc(st.username)}">+${st.working.length - 8} more</button>` : "";
     const shut = collapsed.has(st.username);
     return `<article class="student ${health(st)}${shut ? " collapsed" : ""}">
       <div class="s-head"><span class="avatar" style="${avatarStyle(st.username)}">${esc(st.name.charAt(0).toUpperCase())}</span>
-        <div><h2>${esc(st.name)}</h2><small>@${esc(st.username)}</small><div class="s-brief">${briefHTML(st)}</div></div>
+        <div><h2>${esc(st.name)}</h2><small>@${esc(st.username)}</small>${seenHTML(st)}<div class="s-brief">${briefHTML(st)}</div></div>
         <button type="button" class="s-toggle" data-collapse="${esc(st.username)}" aria-expanded="${!shut}"
           aria-label="${shut ? "Show" : "Hide"} ${esc(st.name)}'s details" title="${shut ? "Show details" : "Hide details"}"><i class="chev"></i></button></div>
       ${summary}

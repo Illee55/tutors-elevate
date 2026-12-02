@@ -29,7 +29,7 @@ const TelaDB = (() => {
   // Rows as Supabase returns them. profiles is by id; the rest are arrays (topics and kv are by student / key).
   // activity is each student's time active (activity.js), progress how far through each topic's set they are and
   // hwDone which homework they've finished, by student id; all only loaded for tutors.
-  const S = { me: null, profiles: {}, links: [], topics: {}, kv: {}, activity: {}, progress: {}, hwDone: {}, homework: [], messages: [], groups: [], members: [], groupMessages: [], reads: {} };
+  const S = { me: null, profiles: {}, links: [], topics: {}, kv: {}, activity: {}, progress: {}, hwDone: {}, seen: {}, homework: [], messages: [], groups: [], members: [], groupMessages: [], reads: {} };
   const listeners = [], errorListeners = [];
   const emit = what => listeners.forEach(fn => { try { fn(what); } catch (e) { console.error(e); } });
   function report(error) {
@@ -87,6 +87,13 @@ const TelaDB = (() => {
     if (!isStudent()) {
       const byStudent = key => Object.fromEntries(f.kv.filter(r => r.key === key).map(r => [r.student_id, r.value]));
       S.activity = byStudent("activity"); S.progress = byStudent("progress"); S.hwDone = byStudent("hwDone");
+      // When each student was last active: their time active is saved every 30 s while they use the site, and their
+      // topics whenever they change, so the later of the two is when they were last seen (ms, or absent).
+      S.seen = {};
+      // (An admin-made account starts with an empty topics row, which isn't the student being active.)
+      f.kv.filter(r => r.key === "activity").concat(f.data.filter(r => Array.isArray(r.topics) && r.topics.length)).forEach(r => {
+        if (r.updated_at > (S.seen[r.student_id] || 0)) S.seen[r.student_id] = r.updated_at;
+      });
     }
     const reads = Object.fromEntries(f.reads.map(r => [r.convo, r.read_at]));
     Object.keys(S.reads).forEach(k => { if ((S.reads[k] || 0) > (reads[k] || 0)) reads[k] = S.reads[k]; });
@@ -287,6 +294,8 @@ const TelaDB = (() => {
   const progressOf = username => S.progress[idOf("student", username)] || {};
   // A tutor's view of which homework a student has finished by answering every question: { "<homework id>": ms }.
   const hwDoneOf = username => S.hwDone[idOf("student", username)] || {};
+  // A tutor's view of when a student was last active (ms), or 0 if never.
+  const seenOf = username => S.seen[idOf("student", username)] || 0;
   function kvSet(key, value) {
     S.kv[key] = JSON.parse(JSON.stringify(value));
     later("kv:" + key, () => track(client.from("student_kv").upsert({ student_id: S.me.id, key, value: S.kv[key], updated_at: Date.now() })));
@@ -345,7 +354,7 @@ const TelaDB = (() => {
   return {
     client, S, track, start, refresh, onChange: fn => listeners.push(fn), onError: fn => errorListeners.push(fn), emit, flush,
     signIn, signOut, signedInRole, me, isAdmin, idOf, usernameOf, profile, studentAccounts, tutorAccounts,
-    createAccount, deleteAccount, updateAccount, setTutors, topicsOf, saveMyTopics, kvGet, kvSet, kvKeys, kvRemove, activityOf, progressOf, hwDoneOf,
+    createAccount, deleteAccount, updateAccount, setTutors, topicsOf, saveMyTopics, kvGet, kvSet, kvKeys, kvRemove, activityOf, progressOf, hwDoneOf, seenOf,
     homeworkOf, addHomework, removeHomework, exportStudent, lastRead, markRead
   };
 })();
