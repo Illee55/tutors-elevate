@@ -1342,7 +1342,8 @@ TelaDB.start("student").then(() => {
 
   // ---------- Homework set by a tutor ----------
   // Tutors add items from tutor.html: { id, title, subject, grade, setBy, setByName, setAt, due, note }.
-  // An item is complete once its topic is Confident, or once every question in its set has been answered (100%).
+  // An item is complete once every question in its set is right. Finished with some wrong, it stays In progress and
+  // reopening it brings back only the wrong ones (redoWrong).
   function loadHomework() {
     // Homework in a hidden subject isn't shown.
     return TelaDB.homeworkOf(currentUser).filter(hw => isShownSubject(hw.subject));
@@ -1350,7 +1351,7 @@ TelaDB.start("student").then(() => {
   const findTopicByTitle = title => topics.find(t => t.title.trim().toLowerCase() === String(title).trim().toLowerCase());
   const shortDate = ms => new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-  // Homework finished by answering every question: { "<homework id>": ms }. Kept apart from the topic's set, so it
+  // Homework finished with every question right: { "<homework id>": ms }. Kept apart from the topic's set, so it
   // stays complete after "New questions". It's also kept on the topic itself (topic.hwDone), since topic changes
   // reach an open tutor page straight away and kv changes don't; tutors read both.
   const HWDONE_KEY = "hwDone";
@@ -1358,9 +1359,11 @@ TelaDB.start("student").then(() => {
     const topic = findTopicByTitle(hw.title) || {};
     return (TelaDB.kvGet(HWDONE_KEY) || {})[hw.id] || (topic.hwDone || {})[hw.id] ? "done" : topic.status || "todo";
   }
-  // Marks this topic's unfinished homework complete once the student has answered all of its questions.
+  // This topic's homework that isn't complete yet.
+  const openHomeworkFor = topic => loadHomework().filter(h => h.title.trim().toLowerCase() === topic.title.trim().toLowerCase() && homeworkStatus(h) !== "done");
+  // Marks this topic's unfinished homework complete once every one of its questions is right.
   function noteHomeworkDone(topic) {
-    const open = loadHomework().filter(h => h.title.trim().toLowerCase() === topic.title.trim().toLowerCase() && homeworkStatus(h) !== "done");
+    const open = openHomeworkFor(topic);
     if (!open.length) return;
     const done = { ...(TelaDB.kvGet(HWDONE_KEY) || {}) };
     open.forEach(h => { done[h.id] = Date.now(); });
@@ -1651,6 +1654,9 @@ TelaDB.start("student").then(() => {
   let practiceTopicId = null, practiceStatusAtOpen = null, practicePerSet = 0;
   // Marathon mode gives every question in the topic, kept apart from the student's usual set.
   let practiceMarathon = false;
+  // A homework redo: the set cut down to the questions answered wrong (saved with retry: true, so it isn't topped
+  // back up to full size).
+  let practiceRetry = false;
   // Active time spent on the open set (activity.js counts it), and how long it took once every answer was right.
   let practiceTime = { ms: 0, doneIn: null }, practiceDoneAtOpen = null;
 
@@ -1711,7 +1717,36 @@ TelaDB.start("student").then(() => {
     return Array.isArray(data.picked) ? data : { picked: [], answers: {} };
   }
   function savePractice() {
-    TelaDB.kvSet(practiceStoreKey(), { picked: practicePicked, answers: practiceSaved });
+    TelaDB.kvSet(practiceStoreKey(), { picked: practicePicked, answers: practiceSaved, ...(practiceRetry ? { retry: true } : {}) });
+  }
+  // Cuts the open set down to the questions with a part not answered right, clearing those parts' answers and
+  // keeping the right ones. Returns false if there's nothing to redo.
+  function redoWrong() {
+    const set = PRACTICE[practiceOpen];
+    const isRight = p => { const r = markPart(p, practiceSaved[p.id]); return isFinal(r) && r.correct; };
+    const wrong = practicePicked.map(id => set.items.find(it => it.id === id)).filter(it => it && !it.parts.every(isRight));
+    if (!wrong.length) return false;
+    const answers = {};
+    wrong.forEach(it => it.parts.forEach(p => { if (isRight(p)) answers[p.id] = practiceSaved[p.id]; }));
+    practicePicked = wrong.map(it => it.id);
+    practiceSaved = answers;
+    practiceRetry = true;
+    savePractice();
+    practiceDirty = false;
+    return true;
+  }
+  // Homework finished with some answers wrong: true if the open set is fully answered, not all right, and its
+  // topic still has homework to finish.
+  function needsRedo(topic) {
+    if (practiceMarathon || !topic || !openHomeworkFor(topic).length) return false;
+    let parts = 0, answered = 0, correct = 0;
+    practicePicked.forEach(id => (PRACTICE[practiceOpen].items.find(it => it.id === id) || { parts: [] }).parts.forEach(p => {
+      const r = markPart(p, practiceSaved[p.id]);
+      parts++;
+      if (isFinal(r)) answered++;
+      if (isFinal(r) && r.correct) correct++;
+    }));
+    return parts > 0 && answered === parts && correct < parts;
   }
   // The time spent on a topic's set is saved straight away, apart from the answers (which wait for Save).
   const TIME_PREFIX = STORAGE_KEY + ".time.", MARATHON_TIME_PREFIX = STORAGE_KEY + ".maratime.";
@@ -3580,7 +3615,9 @@ TelaDB.start("student").then(() => {
       : `You've answered ${answered} of ${parts}.`;
     const topic = !practiceMarathon && topics.find(t => t.id === practiceTopicId);
     if (topic) noteProgress(topic.title, { parts, answered, correct });
-    if (topic && parts && answered === parts) noteHomeworkDone(topic);
+    if (topic && parts && correct === parts) noteHomeworkDone(topic);
+    else if (topic && parts && answered === parts && openHomeworkFor(topic).length)
+      $("practiceDone").textContent = `Finished: ${correct} of ${parts} correct. Your homework stays In progress until every answer is right: open it again to redo the ones you got wrong.`;
     return { parts, correct, answered };
   }
 
@@ -3665,9 +3702,10 @@ TelaDB.start("student").then(() => {
     if (result) {
       lockPart(partEl);
       // Finishing the set counts as an attempt: it can set a new best score, and the pop-up shows how it went.
+      // (A homework redo has only the wrong questions in it, so it isn't an attempt.)
       if (score.answered === score.parts) {
-        const before = bestScore({ title: practiceOpen });
-        noteBestScore(score);
+        const before = practiceRetry ? null : bestScore({ title: practiceOpen });
+        if (!practiceRetry) noteBestScore(score);
         setTimeout(() => showFinish(score, before), 600);
       } else moveToNext(partEl);
     }
@@ -3739,6 +3777,7 @@ TelaDB.start("student").then(() => {
     practiceDirty = false;
     practiceTime = loadTopicTime();
     practiceDoneAtOpen = practiceTime.doneIn;
+    practiceRetry = !marathon && !!data.retry;
     if (marathon) {
       // Every question, in the order they're written in questions.js.
       practicePicked = set.items.map(it => it.id);
@@ -3751,7 +3790,8 @@ TelaDB.start("student").then(() => {
     // Keep the student's saved set, dropping questions since deleted from questions.js, then trim or top it up
     // to the size wanted (questions marked "always" stay in).
     practicePicked = data.picked.filter(id => set.items.some(it => it.id === id));
-    const wanted = practicePerSet;
+    // A homework redo keeps just its questions.
+    const wanted = practiceRetry ? practicePicked.length : practicePerSet;
     if (practicePicked.length > wanted) {
       const always = practicePicked.filter(id => set.items.find(it => it.id === id).always);
       const rest = practicePicked.filter(id => !always.includes(id)).slice(0, Math.max(0, wanted - always.length));
@@ -3766,8 +3806,11 @@ TelaDB.start("student").then(() => {
     $("practiceNew").textContent = practicePerSet < set.items.length ? "New questions" : "Start again";
     practiceTopicId = topic.id;
     practiceStatusAtOpen = topic.status;
-    $("practiceTitle").textContent = PRACTICE[practiceOpen].title;
+    // Finished homework with some answers wrong comes back as just the wrong questions.
+    const redo = needsRedo(topic) && redoWrong();
+    $("practiceTitle").textContent = PRACTICE[practiceOpen].title + (practiceRetry ? ": redo" : "");
     showPractice();
+    if (redo) toast("Only the questions you got wrong are showing");
   }
   function showPractice() {
     renderPractice();
@@ -4014,6 +4057,8 @@ TelaDB.start("student").then(() => {
     practicePicked = drawQuestions(set.items, practicePerSet, loadSeen(), practicePicked);
     noteSeen(practicePicked);
     practiceSaved = {};
+    practiceRetry = false;
+    $("practiceTitle").textContent = set.title;
     savePractice();
     practiceDirty = false;
     restartTopicTime();
@@ -4035,14 +4080,30 @@ TelaDB.start("student").then(() => {
       <circle class="ring-fill" cx="60" cy="60" r="${r}" stroke-width="12" transform="rotate(-90 60 60)" stroke-dasharray="0 ${len}"/>
       <text class="ring-pct" x="60" y="64" text-anchor="middle">${pct}%</text>
       <text class="ring-sub" x="60" y="80" text-anchor="middle">correct</text></svg>`;
-    $("finishAgain").textContent = practiceMarathon || $("practiceNew").textContent === "Start again" ? "Try again" : "Try new questions";
+    // Homework with answers still wrong: the main button redoes just those.
+    const redo = needsRedo(topics.find(t => t.id === practiceTopicId));
+    $("finishAgain").dataset.redo = redo ? "1" : "";
+    if (redo) $("finishText").innerHTML += `<br>Your homework stays In progress until every answer is right.`;
+    else if (practiceRetry && correct === parts) {
+      $("finishTitle").textContent = "Homework complete!";
+      $("finishText").textContent = "Every answer is right now.";
+    }
+    $("finishAgain").textContent = redo ? "Redo the ones I got wrong"
+      : practiceMarathon || $("practiceNew").textContent === "Start again" ? "Try again" : "Try new questions";
     $("finishOverlay").classList.add("open");
     const fill = $("finishRing").querySelector(".ring-fill");
     requestAnimationFrame(() => requestAnimationFrame(() => { if (pct) fill.setAttribute("stroke-dasharray", `${len * pct / 100} ${len}`); }));
     $("finishAgain").focus();
   }
   const closeFinish = () => $("finishOverlay").classList.remove("open");
-  $("finishAgain").addEventListener("click", () => { closeFinish(); newAttempt(); });
+  $("finishAgain").addEventListener("click", () => {
+    closeFinish();
+    if ($("finishAgain").dataset.redo && redoWrong()) {
+      $("practiceTitle").textContent = PRACTICE[practiceOpen].title + ": redo";
+      renderPractice();
+      $("practiceBody").scrollTop = 0;
+    } else newAttempt();
+  });
   $("finishOther").addEventListener("click", () => {
     closeFinish();
     hidePractice();
