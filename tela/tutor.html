@@ -572,8 +572,9 @@ TelaDB.start("tutor").then(() => {
       homework: TelaDB.homeworkOf(username).filter(hw => isShownSubject(hw.subject)),
       activity: TelaDB.activityOf(username),
       statusOf: title => (list.find(t => t.title.trim().toLowerCase() === title.trim().toLowerCase()) || {}).status || "todo",
-      // Homework is complete once its topic is Confident or every question in it has been answered (old cached db.js: no hwDoneOf).
-      hwDone: TelaDB.hwDoneOf ? TelaDB.hwDoneOf(username) : {}
+      // Homework is complete once its topic is Confident or every question in it has been answered: kept in kv "hwDone"
+      // (old cached db.js: no hwDoneOf) and on the topic itself (topic.hwDone, which arrives live).
+      hwDone: Object.assign({}, TelaDB.hwDoneOf ? TelaDB.hwDoneOf(username) : {}, ...(Array.isArray(topics) ? topics : []).map(t => t.hwDone || {}))
     };
   }).sort((a, b) => a.name.localeCompare(b.name));
 

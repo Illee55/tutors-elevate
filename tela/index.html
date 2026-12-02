@@ -1351,11 +1351,12 @@ TelaDB.start("student").then(() => {
   const shortDate = ms => new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
   // Homework finished by answering every question: { "<homework id>": ms }. Kept apart from the topic's set, so it
-  // stays complete after "New questions"; tutors read it too (TelaDB.hwDoneOf).
+  // stays complete after "New questions". It's also kept on the topic itself (topic.hwDone), since topic changes
+  // reach an open tutor page straight away and kv changes don't; tutors read both.
   const HWDONE_KEY = "hwDone";
   function homeworkStatus(hw) {
-    const status = (findTopicByTitle(hw.title) || {}).status || "todo";
-    return (TelaDB.kvGet(HWDONE_KEY) || {})[hw.id] ? "done" : status;
+    const topic = findTopicByTitle(hw.title) || {};
+    return (TelaDB.kvGet(HWDONE_KEY) || {})[hw.id] || (topic.hwDone || {})[hw.id] ? "done" : topic.status || "todo";
   }
   // Marks this topic's unfinished homework complete once the student has answered all of its questions.
   function noteHomeworkDone(topic) {
@@ -1364,6 +1365,8 @@ TelaDB.start("student").then(() => {
     const done = { ...(TelaDB.kvGet(HWDONE_KEY) || {}) };
     open.forEach(h => { done[h.id] = Date.now(); });
     TelaDB.kvSet(HWDONE_KEY, done);
+    topic.hwDone = { ...(topic.hwDone || {}), ...Object.fromEntries(open.map(h => [h.id, done[h.id]])) };
+    save();
     renderHomework();
     toast("Homework complete");
   }
