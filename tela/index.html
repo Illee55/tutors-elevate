@@ -1070,14 +1070,14 @@
     if (/questions\.js/.test(e.filename || "")) window.QUESTION_BANK.loadError = e.message;
   });
 </script>
-<script src="questions.js?v=20261115f"></script>
-<script src="questions-biology.js?v=20261115f"></script>
+<script src="questions.js?v=20261202"></script>
+<script src="questions-biology.js?v=20261202"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
-<script src="db.js?v=20261115f"></script>
-<script src="activity.js?v=20261115f"></script>
-<script src="catalog.js?v=20261115f"></script>
-<script src="messages.js?v=20261115f"></script>
-<script src="dropdown.js?v=20261115f"></script>
+<script src="db.js?v=20261202"></script>
+<script src="activity.js?v=20261202"></script>
+<script src="catalog.js?v=20261202"></script>
+<script src="messages.js?v=20261202"></script>
+<script src="dropdown.js?v=20261202"></script>
 <script>
 // The page starts once the signed-in student's topics, answers, homework and messages have loaded from Supabase (db.js).
 TelaDB.start("student").then(() => {
@@ -1342,7 +1342,7 @@ TelaDB.start("student").then(() => {
 
   // ---------- Homework set by a tutor ----------
   // Tutors add items from tutor.html: { id, title, subject, grade, setBy, setByName, setAt, due, note }.
-  // An item is complete once its topic is Confident.
+  // An item is complete once its topic is Confident, or once every question in its set has been answered (100%).
   function loadHomework() {
     // Homework in a hidden subject isn't shown.
     return TelaDB.homeworkOf(currentUser).filter(hw => isShownSubject(hw.subject));
@@ -1350,10 +1350,26 @@ TelaDB.start("student").then(() => {
   const findTopicByTitle = title => topics.find(t => t.title.trim().toLowerCase() === String(title).trim().toLowerCase());
   const shortDate = ms => new Date(ms).toLocaleDateString(undefined, { day: "numeric", month: "short" });
 
-  const homeworkStatus = hw => (findTopicByTitle(hw.title) || {}).status || "todo";
+  // Homework finished by answering every question: { "<homework id>": ms }. Kept apart from the topic's set, so it
+  // stays complete after "New questions"; tutors read it too (TelaDB.hwDoneOf).
+  const HWDONE_KEY = "hwDone";
+  function homeworkStatus(hw) {
+    const status = (findTopicByTitle(hw.title) || {}).status || "todo";
+    return (TelaDB.kvGet(HWDONE_KEY) || {})[hw.id] ? "done" : status;
+  }
+  // Marks this topic's unfinished homework complete once the student has answered all of its questions.
+  function noteHomeworkDone(topic) {
+    const open = loadHomework().filter(h => h.title.trim().toLowerCase() === topic.title.trim().toLowerCase() && homeworkStatus(h) !== "done");
+    if (!open.length) return;
+    const done = { ...(TelaDB.kvGet(HWDONE_KEY) || {}) };
+    open.forEach(h => { done[h.id] = Date.now(); });
+    TelaDB.kvSet(HWDONE_KEY, done);
+    renderHomework();
+    toast("Homework complete");
+  }
   // How many questions the tutor asked for, if this topic is unfinished homework with a set number.
   function homeworkQuestionCount(topic) {
-    const hw = loadHomework().find(h => h.questions > 0 && h.title.trim().toLowerCase() === topic.title.trim().toLowerCase() && topic.status !== "done");
+    const hw = loadHomework().find(h => h.questions > 0 && h.title.trim().toLowerCase() === topic.title.trim().toLowerCase() && homeworkStatus(h) !== "done");
     return hw ? hw.questions : 0;
   }
 
@@ -3561,6 +3577,7 @@ TelaDB.start("student").then(() => {
       : `You've answered ${answered} of ${parts}.`;
     const topic = !practiceMarathon && topics.find(t => t.id === practiceTopicId);
     if (topic) noteProgress(topic.title, { parts, answered, correct });
+    if (topic && parts && answered === parts) noteHomeworkDone(topic);
     return { parts, correct, answered };
   }
 

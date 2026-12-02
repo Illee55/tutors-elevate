@@ -523,14 +523,14 @@
   // questions.js adds each topic's questions with QUESTION_BANK.add({...}); here it's only used to count them.
   window.QUESTION_BANK = { topics: {}, add(t) { const k = String(t && t.topic).trim().toLowerCase(); (this.topics[k] = this.topics[k] || []).push(t); } };
 </script>
-<script src="questions.js?v=20261115f"></script>
-<script src="questions-biology.js?v=20261115f"></script>
+<script src="questions.js?v=20261202"></script>
+<script src="questions-biology.js?v=20261202"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
-<script src="db.js?v=20261115f"></script>
-<script src="activity.js?v=20261115f"></script>
-<script src="catalog.js?v=20261115f"></script>
-<script src="messages.js?v=20261115f"></script>
-<script src="dropdown.js?v=20261115f"></script>
+<script src="db.js?v=20261202"></script>
+<script src="activity.js?v=20261202"></script>
+<script src="catalog.js?v=20261202"></script>
+<script src="messages.js?v=20261202"></script>
+<script src="dropdown.js?v=20261202"></script>
 <script>
 // The page starts once the signed-in tutor's students, homework and messages have loaded from Supabase (db.js).
 TelaDB.start("tutor").then(() => {
@@ -558,7 +558,9 @@ TelaDB.start("tutor").then(() => {
       lastMessage: TelaMessages.last(username, tutorUser), unread: TelaMessages.unread(username, tutorUser, "tutor"),
       homework: TelaDB.homeworkOf(username).filter(hw => isShownSubject(hw.subject)),
       activity: TelaDB.activityOf(username),
-      statusOf: title => (list.find(t => t.title.trim().toLowerCase() === title.trim().toLowerCase()) || {}).status || "todo"
+      statusOf: title => (list.find(t => t.title.trim().toLowerCase() === title.trim().toLowerCase()) || {}).status || "todo",
+      // Homework is complete once its topic is Confident or every question in it has been answered (old cached db.js: no hwDoneOf).
+      hwDone: TelaDB.hwDoneOf ? TelaDB.hwDoneOf(username) : {}
     };
   }).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -1397,7 +1399,7 @@ TelaDB.start("tutor").then(() => {
   function homeworkRows(st, editable) {
     if (!Array.isArray(st.homework) || !st.homework.length) return `<p class="muted">No homework set.</p>`;
     return `<ul class="hw-rows">${st.homework.map(hw => {
-      const status = st.statusOf(hw.title), late = !!hw.due && hw.due < localToday() && status !== "done";
+      const status = st.hwDone[hw.id] ? "done" : st.statusOf(hw.title), late = !!hw.due && hw.due < localToday() && status !== "done";
       return `<li${late ? ` class="overdue"` : ""}><span>${esc(hw.title)}${hw.questions ? ` <small>· ${hw.questions} Q</small>` : ""}</span>
         <small>${hw.due ? (late ? "Was due " : "Due ") + shortDate(hw.due + "T12:00") : "Set " + shortDate(hw.setAt)}</small>
         <span class="pill ${late ? "overdue" : status}">${late ? "Overdue" : STATUS_LABEL[status]}</span>
@@ -1486,7 +1488,7 @@ TelaDB.start("tutor").then(() => {
     const info = questionInfo(title), count = Number($("hwCount").value);
     if (info.total && (!Number.isInteger(count) || count < 1 || count > info.total)) return showErr(`Choose between 1 and ${info.total} questions.`, "hwCount");
     const list = Array.isArray(hwStudent.homework) ? hwStudent.homework : [];
-    if (list.some(h => h.title === title && hwStudent.statusOf(h.title) !== "done")) return showErr(`${hwStudent.name} already has "${title}" as homework.`);
+    if (list.some(h => h.title === title && !hwStudent.hwDone[h.id] && hwStudent.statusOf(h.title) !== "done")) return showErr(`${hwStudent.name} already has "${title}" as homework.`);
     const grade = subject === "Maths" ? GRADES.find(g => MATHS_BY_GRADE[g].some(e => e.slice(2) === title)) : "";
     const item = {
       id: "hw" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title, subject, grade,
