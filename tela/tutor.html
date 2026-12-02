@@ -62,7 +62,9 @@
   .search input { flex: 1; border: none; outline: none; font: inherit; font-size: 15px; padding: 12px 0; color: var(--ink); background: none; }
   .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
+  /* Masonry: 1px rows, and each card spans its own height plus the gap (fitCard), so cards below a collapsed one move up */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); grid-auto-rows: 1px; column-gap: 18px; align-items: start; }
+  .grid > .empty { grid-column: 1 / -1; }
   .student { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; display: flex; flex-direction: column; gap: 16px; }
   .s-head { display: flex; align-items: center; gap: 12px; }
   .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--green-100); color: var(--green-800); display: grid; place-items: center; font-weight: 700; flex: none; }
@@ -74,7 +76,6 @@
   .s-toggle .chev { width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(1px) rotate(-135deg); transition: transform .25s ease; }
   .student.collapsed .s-toggle .chev { transform: translateY(-2px) rotate(45deg); }
   @media (prefers-reduced-motion: reduce) { .s-toggle .chev { transition: none; } }
-  .student.collapsed { align-self: start; }
   .student.collapsed > :not(.s-head) { display: none; }
   .s-brief { display: none; font-size: 13px; color: var(--muted); margin-top: 2px; }
   .student.collapsed .s-brief { display: block; }
@@ -651,12 +652,21 @@ TelaDB.start("tutor").then(() => {
     </article>`;
   }
 
+  // Each card in the grid spans as many 1px rows as it is tall, plus the gap, and is refitted whenever its
+  // height changes (collapsing, month and year sliding open, a narrower window).
+  const CARD_GAP = 18;
+  const fitCard = el => { el.style.gridRowEnd = `span ${Math.ceil(el.getBoundingClientRect().height) + CARD_GAP}`; };
+  const cardSizes = new ResizeObserver(entries => entries.forEach(e => fitCard(e.target)));
+  $("grid").addEventListener("transitionend", e => { const c = e.target.closest(".student"); if (c) fitCard(c); });
+
   function render() {
     const q = $("search").value.trim().toLowerCase();
     const shown = students.filter(s => !q || s.name.toLowerCase().includes(q) || s.username.includes(q));
+    cardSizes.disconnect();
     $("grid").innerHTML = shown.length ? shown.map(card).join("")
       : `<div class="empty"><h3>${students.length ? "No students match your search" : "No students yet"}</h3>
          <p>${students.length ? "Try a different name." : "An admin will put students with you, and they'll show up here."}</p></div>`;
+    [...$("grid").children].forEach(el => { fitCard(el); cardSizes.observe(el); });
   }
 
   function refresh() {
@@ -1069,6 +1079,7 @@ TelaDB.start("tutor").then(() => {
       toggleCollapsed(u);
       const shut = collapsed.has(u), name = cardEl.querySelector("h2").textContent;
       cardEl.classList.toggle("collapsed", shut);
+      fitCard(cardEl);
       fold.setAttribute("aria-expanded", String(!shut));
       fold.setAttribute("aria-label", `${shut ? "Show" : "Hide"} ${name}'s details`);
       fold.title = shut ? "Show details" : "Hide details";
