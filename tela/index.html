@@ -1361,6 +1361,21 @@ TelaDB.start("student").then(() => {
   }
   // This topic's homework that isn't complete yet.
   const openHomeworkFor = topic => loadHomework().filter(h => h.title.trim().toLowerCase() === topic.title.trim().toLowerCase() && homeworkStatus(h) !== "done");
+  // How close each unfinished homework is to every answer right, for the tutor's progress bars:
+  // topic.hwScore = { "<homework id>": { right, total } }. A redo set holds only the questions still wrong, so its
+  // total is kept from the full set and right is that total less the parts still not right.
+  function noteHomeworkScore(topic, { parts, correct }) {
+    const open = openHomeworkFor(topic);
+    if (!open.length || !parts) return;
+    const scores = { ...(topic.hwScore || {}) };
+    let changed = false;
+    open.forEach(h => {
+      const was = scores[h.id], total = practiceRetry && was ? was.total : parts;
+      const right = practiceRetry && was ? total - (parts - correct) : correct;
+      if (!was || was.right !== right || was.total !== total) { scores[h.id] = { right, total }; changed = true; }
+    });
+    if (changed) { topic.hwScore = scores; save(); }
+  }
   // Marks this topic's unfinished homework complete once every one of its questions is right.
   function noteHomeworkDone(topic) {
     const open = openHomeworkFor(topic);
@@ -3615,6 +3630,7 @@ TelaDB.start("student").then(() => {
       : `You've answered ${answered} of ${parts}.`;
     const topic = !practiceMarathon && topics.find(t => t.id === practiceTopicId);
     if (topic) noteProgress(topic.title, { parts, answered, correct });
+    if (topic) noteHomeworkScore(topic, { parts, correct });
     if (topic && parts && correct === parts) noteHomeworkDone(topic);
     else if (topic && parts && answered === parts && openHomeworkFor(topic).length)
       $("practiceDone").textContent = `Finished: ${correct} of ${parts} correct. Your homework stays In progress until every answer is right: open it again to redo the ones you got wrong.`;

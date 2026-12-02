@@ -77,10 +77,27 @@
   .student.collapsed .s-toggle .chev { transform: translateY(-2px) rotate(45deg); }
   @media (prefers-reduced-motion: reduce) { .s-toggle .chev { transition: none; } }
   .student.collapsed > :not(.s-head) { display: none; }
-  .s-brief { display: none; font-size: 13px; color: var(--muted); margin-top: 2px; }
-  .student.collapsed .s-brief { display: block; }
-  .s-brief .late { color: #b42318; font-weight: 600; }
-  .s-brief .nowrap { white-space: nowrap; }
+  .s-brief { display: none; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .student.collapsed .s-brief { display: flex; }
+  .s-brief .muted { font-size: 13px; }
+  /* Small coloured pills in a collapsed card's summary */
+  .chip { font-size: 12px; font-weight: 600; border-radius: 99px; padding: 1px 8px; white-space: nowrap; background: var(--brown-100); color: var(--muted); }
+  .chip.done { background: var(--green-100); color: var(--green-800); }
+  .chip.doing, .chip.todo { background: #fdf3e1; color: #9a6510; }
+  .chip.late { background: #b42318; color: #fff; }
+  .chip.msg { background: var(--green-700); color: #fff; }
+  /* Coloured top edge: green on track, amber homework to do, red overdue, plain if they haven't started */
+  .student { border-top: 4px solid var(--strip, var(--track)); }
+  .student.h-ok { --strip: var(--green-600); }
+  .student.h-todo { --strip: var(--amber); }
+  .student.h-late { --strip: #b42318; }
+  /* Last 7 days of active time as small bars, today on the right */
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 64px; margin-bottom: 10px; }
+  .week div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; }
+  .week i { display: block; width: 100%; max-width: 22px; min-height: 3px; border-radius: 4px 4px 2px 2px; background: var(--green-600); }
+  .week i.zero { background: var(--track); }
+  .week span { font-size: 11px; color: var(--muted); line-height: 1; }
+  .week .today span { color: var(--ink); font-weight: 700; }
   .s-summary { display: flex; align-items: center; gap: 18px; }
   .donut { display: block; flex: none; }
   .donut circle { fill: none; }
@@ -155,6 +172,11 @@
   .hw-rows { list-style: none; display: flex; flex-direction: column; gap: 6px; }
   .hw-rows li { display: flex; align-items: center; gap: 10px; font-size: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
   .hw-rows li span:first-child { flex: 1; }
+  /* How many of a homework's questions are right so far */
+  .hw-prog { display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .hw-bar { flex: 1; max-width: 120px; height: 6px; border-radius: 99px; background: var(--track); overflow: hidden; }
+  .hw-bar i { display: block; height: 100%; border-radius: 99px; background: var(--amber); }
+  .hw-bar i.full { background: var(--green-600); }
   .hw-rows small { color: var(--muted); font-size: 12px; white-space: nowrap; }
   .pill { font-size: 12px; font-weight: 600; border-radius: 99px; padding: 2px 9px; white-space: nowrap; background: var(--brown-100); color: var(--muted); }
   .pill.doing { background: #fdf3e1; color: #9a6510; }
@@ -574,7 +596,9 @@ TelaDB.start("tutor").then(() => {
       statusOf: title => (list.find(t => t.title.trim().toLowerCase() === title.trim().toLowerCase()) || {}).status || "todo",
       // Homework is complete once its topic is Confident or every question in it has been answered: kept in kv "hwDone"
       // (old cached db.js: no hwDoneOf) and on the topic itself (topic.hwDone, which arrives live).
-      hwDone: Object.assign({}, TelaDB.hwDoneOf ? TelaDB.hwDoneOf(username) : {}, ...(Array.isArray(topics) ? topics : []).map(t => t.hwDone || {}))
+      hwDone: Object.assign({}, TelaDB.hwDoneOf ? TelaDB.hwDoneOf(username) : {}, ...(Array.isArray(topics) ? topics : []).map(t => t.hwDone || {})),
+      // How many of each homework's questions are right so far: { "<homework id>": { right, total } } (topic.hwScore).
+      hwScore: Object.assign({}, ...(Array.isArray(topics) ? topics : []).map(t => t.hwScore || {}))
     };
   }).sort((a, b) => a.name.localeCompare(b.name));
 
@@ -610,16 +634,46 @@ TelaDB.start("tutor").then(() => {
     if (collapsed.has(username)) collapsed.delete(username); else collapsed.add(username);
     try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed])); } catch (e) {}
   }
-  // The one line a collapsed card shows: topics, homework left (overdue in red) and new messages.
+  // A student's unfinished homework, and how much of it is overdue.
+  function homeworkLeft(st) {
+    const left = Array.isArray(st.homework) ? st.homework.filter(h => !st.hwDone[h.id] && st.statusOf(h.title) !== "done") : [];
+    return { left: left.length, late: left.filter(h => h.due && h.due < localToday()).length };
+  }
+  // The card's coloured top edge: red with homework overdue, amber with homework to do, green otherwise
+  // (plain until they've opened their dashboard).
+  function health(st) {
+    const { left, late } = homeworkLeft(st);
+    return late ? "h-late" : left ? "h-todo" : st.opened ? "h-ok" : "";
+  }
+  // Each student's avatar gets its own colour, picked from their username so it stays the same.
+  const AVATAR_COLOURS = [["#e3f2ea", "#0f5132"], ["#fdf3e1", "#8a5a0b"], ["#e4eefb", "#1d4f91"], ["#f6e6f2", "#7d2e68"],
+    ["#ece7fb", "#4b3a99"], ["#fbe9e4", "#9a3412"], ["#e0f3f4", "#155e63"], ["#f2e8da", "#5c3d27"]];
+  function avatarStyle(username) {
+    let h = 0;
+    for (const ch of username) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const [bg, fg] = AVATAR_COLOURS[h % AVATAR_COLOURS.length];
+    return `background:${bg};color:${fg}`;
+  }
+  // What a collapsed card shows, as small coloured pills: topics, homework left, overdue and new messages.
   function briefHTML(st) {
-    const hw = Array.isArray(st.homework) ? st.homework.filter(h => !st.hwDone[h.id] && st.statusOf(h.title) !== "done") : [];
-    const late = hw.filter(h => h.due && h.due < localToday()).length;
-    return [
-      st.total ? `${st.done} confident · ${st.doing} in progress` : "",
-      hw.length ? `${hw.length} homework to do` : "",
-      late ? `<span class="late">${late} overdue</span>` : "",
-      st.unread ? `${st.unread} new message${st.unread === 1 ? "" : "s"}` : ""
-    ].filter(Boolean).map(s => `<span class="nowrap">${s}</span>`).join(" · ") || "Nothing to show yet";
+    const { left, late } = homeworkLeft(st);
+    const chips = [
+      st.total ? `<span class="chip done">${st.done} confident</span><span class="chip doing">${st.doing} in progress</span>` : "",
+      left ? `<span class="chip todo">${left} homework to do</span>` : "",
+      late ? `<span class="chip late">${late} overdue</span>` : "",
+      st.unread ? `<span class="chip msg">${st.unread} new message${st.unread === 1 ? "" : "s"}</span>` : ""
+    ].join("");
+    return chips || `<span class="muted">Nothing to show yet</span>`;
+  }
+  // Active time for each of the last 7 days as small bars, with the day's time on hover.
+  function weekChartHTML(st) {
+    const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
+    const secs = days.map(d => Number(st.activity[TelaActivity.dayKey(d)]) || 0), most = Math.max(...secs);
+    return `<div class="week" role="img" aria-label="Time active over the last 7 days">${days.map((d, i) => {
+      const label = d.toLocaleDateString(undefined, { weekday: "short" });
+      return `<div${i === 6 ? ` class="today"` : ""} title="${esc(label)}: ${secs[i] ? TelaActivity.format(secs[i]) : "none"}">
+        <i class="${secs[i] ? "" : "zero"}" style="height:${secs[i] ? Math.max(8, Math.round(secs[i] / most * 100)) : 0}%"></i><span>${esc(label.charAt(0))}</span></div>`;
+    }).join("")}</div>`;
   }
 
   function card(st) {
@@ -631,14 +685,14 @@ TelaDB.start("tutor").then(() => {
           <li><i style="background:var(--track)"></i><span>Not started</span><strong>${st.todo}</strong></li></ul></div>`;
     const more = st.working.length > 8 ? `<button type="button" class="tag tag-more" data-topics="${esc(st.username)}">+${st.working.length - 8} more</button>` : "";
     const shut = collapsed.has(st.username);
-    return `<article class="student${shut ? " collapsed" : ""}">
-      <div class="s-head"><span class="avatar">${esc(st.name.charAt(0).toUpperCase())}</span>
+    return `<article class="student ${health(st)}${shut ? " collapsed" : ""}">
+      <div class="s-head"><span class="avatar" style="${avatarStyle(st.username)}">${esc(st.name.charAt(0).toUpperCase())}</span>
         <div><h2>${esc(st.name)}</h2><small>@${esc(st.username)}</small><div class="s-brief">${briefHTML(st)}</div></div>
         <button type="button" class="s-toggle" data-collapse="${esc(st.username)}" aria-expanded="${!shut}"
           aria-label="${shut ? "Show" : "Hide"} ${esc(st.name)}'s details" title="${shut ? "Show details" : "Hide details"}"><i class="chev"></i></button></div>
       ${summary}
       <div class="s-section"><h3>Time active</h3>${Object.keys(st.activity).length
-        ? timeTilesHTML(st) : `<p class="muted">No time recorded yet.</p>`}</div>
+        ? weekChartHTML(st) + timeTilesHTML(st) : `<p class="muted">No time recorded yet.</p>`}</div>
       ${st.working.length ? `<div class="s-section"><h3>Working on</h3><div class="tags">${st.working.slice(0, 8).map(t => `<span class="tag">${esc(t)}</span>`).join("")}${more}</div></div>` : ""}
       <div class="s-section"><h3>Homework</h3>${homeworkRows(st, false)}</div>
       <div class="s-section"><h3>Messages${st.unread ? ` <span class="new-pill">${st.unread} new</span>` : ""}</h3>${st.lastMessage
@@ -1079,8 +1133,14 @@ TelaDB.start("tutor").then(() => {
       const u = fold.dataset.collapse, cardEl = fold.closest(".student");
       toggleCollapsed(u);
       const shut = collapsed.has(u), name = cardEl.querySelector("h2").textContent;
+      // The other cards slide to their new places rather than jumping (skipped if the person prefers less motion).
+      const cards = [...$("grid").querySelectorAll(".student")], before = cards.map(c => c.getBoundingClientRect());
       cardEl.classList.toggle("collapsed", shut);
       fitCard(cardEl);
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) cards.forEach((c, i) => {
+        const now = c.getBoundingClientRect(), dx = before[i].left - now.left, dy = before[i].top - now.top;
+        if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 280, easing: "ease-out" });
+      });
       fold.setAttribute("aria-expanded", String(!shut));
       fold.setAttribute("aria-label", `${shut ? "Show" : "Hide"} ${name}'s details`);
       fold.title = shut ? "Show details" : "Hide details";
@@ -1457,7 +1517,10 @@ TelaDB.start("tutor").then(() => {
     if (!Array.isArray(st.homework) || !st.homework.length) return `<p class="muted">No homework set.</p>`;
     return `<ul class="hw-rows">${st.homework.map(hw => {
       const status = st.hwDone[hw.id] ? "done" : st.statusOf(hw.title), late = !!hw.due && hw.due < localToday() && status !== "done";
-      return `<li${late ? ` class="overdue"` : ""}><span>${esc(hw.title)}${hw.questions ? ` <small>· ${hw.questions} Q</small>` : ""}</span>
+      const score = st.hwScore && st.hwScore[hw.id], right = status === "done" && score ? score.total : score && score.right;
+      const prog = score && score.total ? `<span class="hw-prog"><span class="hw-bar"><i class="${right === score.total ? "full" : ""}"
+        style="width:${Math.round(right / score.total * 100)}%"></i></span>${right} of ${score.total} right</span>` : "";
+      return `<li${late ? ` class="overdue"` : ""}><span>${esc(hw.title)}${hw.questions ? ` <small>· ${hw.questions} Q</small>` : ""}${prog}</span>
         <small>${hw.due ? (late ? "Was due " : "Due ") + shortDate(hw.due + "T12:00") : "Set " + shortDate(hw.setAt)}</small>
         <span class="pill ${late ? "overdue" : status}">${late ? "Overdue" : STATUS_LABEL[status]}</span>
         ${editable && (!hw.setBy || hw.setBy === tutorUser) ? `<button type="button" class="hw-remove" data-unset="${esc(hw.id)}" aria-label="Cancel ${esc(hw.title)}">Cancel</button>` : editable && hw.setByName ? `<small>by ${esc(hw.setByName)}</small>` : ""}</li>`;
