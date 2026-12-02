@@ -149,13 +149,21 @@ const TelaDB = (() => {
 
   // ---------- Signing in and out ----------
   // Resolves to null, or a message saying what went wrong.
+  // Resolves to null when signed in as this role, "as:<other role>" when the details were for the other kind of
+  // account (typed into the wrong form) and it signed in as that instead, or "mismatch" / an error message.
   async function signIn(role, username, password, remember) {
     safe(() => remember ? localStorage.setItem(REMEMBER, "1") : localStorage.removeItem(REMEMBER));
-    const { data, error } = await client.auth.signInWithPassword({ email: emailFor(role, username), password });
-    if (error) return /invalid/i.test(error.message) ? "mismatch" : "Couldn't sign in: " + error.message;
-    const { data: me } = await client.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-    if (!me || me.role !== role) { await client.auth.signOut(); return "mismatch"; }
-    return null;
+    const attempt = async as => {
+      const { data, error } = await client.auth.signInWithPassword({ email: emailFor(as, username), password });
+      if (error) return /invalid/i.test(error.message) ? "mismatch" : "Couldn't sign in: " + error.message;
+      const { data: me } = await client.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+      if (!me || me.role !== as) { await client.auth.signOut(); return "mismatch"; }
+      return null;
+    };
+    const problem = await attempt(role);
+    if (problem !== "mismatch") return problem;
+    const other = role === "tutor" ? "student" : "tutor";
+    return (await attempt(other)) === null ? "as:" + other : "mismatch";
   }
   async function signOut() {
     await flush();
