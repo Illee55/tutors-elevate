@@ -68,6 +68,18 @@
   .avatar { width: 40px; height: 40px; border-radius: 50%; background: var(--green-100); color: var(--green-800); display: grid; place-items: center; font-weight: 700; flex: none; }
   .s-head h2 { font-size: 17px; letter-spacing: -.01em; }
   .s-head small { color: var(--muted); font-size: 13px; }
+  /* Collapse button on each card; a collapsed card shows only its head and a one-line summary */
+  .s-toggle { margin-left: auto; flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--white); color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+  .s-toggle:hover { background: var(--brown-50); color: var(--ink); }
+  .s-toggle .chev { width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(1px) rotate(-135deg); transition: transform .25s ease; }
+  .student.collapsed .s-toggle .chev { transform: translateY(-2px) rotate(45deg); }
+  @media (prefers-reduced-motion: reduce) { .s-toggle .chev { transition: none; } }
+  .student.collapsed { align-self: start; }
+  .student.collapsed > :not(.s-head) { display: none; }
+  .s-brief { display: none; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .student.collapsed .s-brief { display: block; }
+  .s-brief .late { color: #b42318; font-weight: 600; }
+  .s-brief .nowrap { white-space: nowrap; }
   .s-summary { display: flex; align-items: center; gap: 18px; }
   .donut { display: block; flex: none; }
   .donut circle { fill: none; }
@@ -589,6 +601,25 @@ TelaDB.start("tutor").then(() => {
         <span>${open ? "Hide month and year" : "Show month and year"}</span><i class="chev"></i></button>`;
   }
 
+  // Students whose cards this tutor has collapsed, remembered in this browser.
+  const COLLAPSED_KEY = "tela.collapsedStudents." + tutorUser;
+  const collapsed = new Set((() => { try { return JSON.parse(localStorage.getItem(COLLAPSED_KEY)) || []; } catch (e) { return []; } })());
+  function toggleCollapsed(username) {
+    if (collapsed.has(username)) collapsed.delete(username); else collapsed.add(username);
+    try { localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...collapsed])); } catch (e) {}
+  }
+  // The one line a collapsed card shows: topics, homework left (overdue in red) and new messages.
+  function briefHTML(st) {
+    const hw = Array.isArray(st.homework) ? st.homework.filter(h => !st.hwDone[h.id] && st.statusOf(h.title) !== "done") : [];
+    const late = hw.filter(h => h.due && h.due < localToday()).length;
+    return [
+      st.total ? `${st.done} confident · ${st.doing} in progress` : "",
+      hw.length ? `${hw.length} homework to do` : "",
+      late ? `<span class="late">${late} overdue</span>` : "",
+      st.unread ? `${st.unread} new message${st.unread === 1 ? "" : "s"}` : ""
+    ].filter(Boolean).map(s => `<span class="nowrap">${s}</span>`).join(" · ") || "Nothing to show yet";
+  }
+
   function card(st) {
     const summary = !st.opened ? `<p class="muted">Hasn't opened their dashboard yet.</p>`
       : !st.total ? `<p class="muted">No topics on their dashboard yet.</p>`
@@ -597,9 +628,12 @@ TelaDB.start("tutor").then(() => {
           <li><i style="background:var(--amber)"></i><span>In progress</span><strong>${st.doing}</strong></li>
           <li><i style="background:var(--track)"></i><span>Not started</span><strong>${st.todo}</strong></li></ul></div>`;
     const more = st.working.length > 8 ? `<button type="button" class="tag tag-more" data-topics="${esc(st.username)}">+${st.working.length - 8} more</button>` : "";
-    return `<article class="student">
+    const shut = collapsed.has(st.username);
+    return `<article class="student${shut ? " collapsed" : ""}">
       <div class="s-head"><span class="avatar">${esc(st.name.charAt(0).toUpperCase())}</span>
-        <div><h2>${esc(st.name)}</h2><small>@${esc(st.username)}</small></div></div>
+        <div><h2>${esc(st.name)}</h2><small>@${esc(st.username)}</small><div class="s-brief">${briefHTML(st)}</div></div>
+        <button type="button" class="s-toggle" data-collapse="${esc(st.username)}" aria-expanded="${!shut}"
+          aria-label="${shut ? "Show" : "Hide"} ${esc(st.name)}'s details" title="${shut ? "Show details" : "Hide details"}"><i class="chev"></i></button></div>
       ${summary}
       <div class="s-section"><h3>Time active</h3>${Object.keys(st.activity).length
         ? timeTilesHTML(st) : `<p class="muted">No time recorded yet.</p>`}</div>
@@ -1029,6 +1063,17 @@ TelaDB.start("tutor").then(() => {
     toastTimer = setTimeout(() => $("toast").classList.remove("show"), 4000);
   }
   $("grid").addEventListener("click", e => {
+    const fold = e.target.closest("[data-collapse]");
+    if (fold) {
+      const u = fold.dataset.collapse, cardEl = fold.closest(".student");
+      toggleCollapsed(u);
+      const shut = collapsed.has(u), name = cardEl.querySelector("h2").textContent;
+      cardEl.classList.toggle("collapsed", shut);
+      fold.setAttribute("aria-expanded", String(!shut));
+      fold.setAttribute("aria-label", `${shut ? "Show" : "Hide"} ${name}'s details`);
+      fold.title = shut ? "Show details" : "Hide details";
+      return;
+    }
     const more = e.target.closest("[data-time]");
     if (more) {
       const u = more.dataset.time, open = !timeOpen.has(u), extra = more.previousElementSibling;
