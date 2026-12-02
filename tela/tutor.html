@@ -700,13 +700,14 @@ TelaDB.start("tutor").then(() => {
     ].join("");
     return chips || `<span class="muted">Nothing to show yet</span>`;
   }
-  // Active time for each of the last 7 days as small bars, with the day's time on hover.
+  // Active time for each of the last 7 days as small bars (no hover text; screen readers get each day's time).
   function weekChartHTML(st) {
     const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });
     const secs = days.map(d => Number(st.activity[TelaActivity.dayKey(d)]) || 0), most = Math.max(...secs);
-    return `<div class="week" role="img" aria-label="Time active over the last 7 days">${days.map((d, i) => {
+    const spoken = days.map((d, i) => `${d.toLocaleDateString(undefined, { weekday: "long" })} ${secs[i] ? TelaActivity.format(secs[i]) : "none"}`).join(", ");
+    return `<div class="week" role="img" aria-label="Time active over the last 7 days: ${esc(spoken)}">${days.map((d, i) => {
       const label = d.toLocaleDateString(undefined, { weekday: "short" });
-      return `<div${i === 6 ? ` class="today"` : ""} title="${esc(label)}: ${secs[i] ? TelaActivity.format(secs[i]) : "none"}">
+      return `<div${i === 6 ? ` class="today"` : ""}>
         <i class="${secs[i] ? "" : "zero"}" style="height:${secs[i] ? Math.max(8, Math.round(secs[i] / most * 100)) : 0}%"></i><span>${esc(label.charAt(0))}</span></div>`;
     }).join("")}</div>`;
   }
