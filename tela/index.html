@@ -277,13 +277,19 @@
   .empty h3 { color: var(--ink); margin-bottom: 6px; }
 
   /* ---------- Modal ---------- */
+  /* No backdrop blur: blurring a page of 250 tiles made opening a topic stutter. The backdrop fades in instead. */
   .overlay {
-    position: fixed; inset: 0; background: rgba(10, 30, 22, .45);
+    position: fixed; inset: 0; background: rgba(10, 30, 22, .5);
     display: none; align-items: center; justify-content: center;
     padding: 16px; z-index: 50;
-    backdrop-filter: blur(2px);
   }
-  .overlay.open { display: flex; }
+  .overlay.open { display: flex; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; } }
+  /* The scrollbar's space stays when a pop-up stops the page scrolling, so the tiles behind don't shift sideways */
+  html { scrollbar-gutter: stable; }
+  /* Tiles redrawn behind an open topic (e.g. its status changing) don't replay their pop-in */
+  .grid.quiet .card { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .overlay.open, .practice-panel { animation: none; } }
 
   /* ---------- Practice questions ---------- */
   .practice-panel {
@@ -1273,6 +1279,7 @@ TelaDB.start("student").then(() => {
   }
 
   function renderCards() {
+    $("grid").classList.toggle("quiet", !!practiceOpen);
     const list = filtered();
     const all = shownTopics().length;
     $("resultCount").textContent = `Showing ${list.length} of ${all} topic${all === 1 ? "" : "s"}`;
