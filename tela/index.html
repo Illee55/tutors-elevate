@@ -245,6 +245,8 @@
   }
   .chip .count { opacity: .65; margin-left: 4px; font-weight: 400; }
   .chip.small { padding: 4px 12px; font-size: 12px; }
+  /* Fingers need bigger targets than a mouse: chips and buttons are at least 44px tall on touch screens */
+  @media (pointer: coarse) { .chip, .chip-btn, .btn, .dd-btn { min-height: 44px; } }
   .soon-note { font-size: 13px; color: var(--muted); margin-top: 8px; }
   .soon-note[hidden] { display: none; }
   /* Grade, category and status dropdowns share one row */
@@ -784,7 +786,7 @@
     box-shadow: 0 0 0 2px var(--white);
   }
   .side-badge[hidden] { display: none; }
-  @media (prefers-reduced-motion: reduce) { .side-btn, .emblem-wrap.open .side-btn { transition: opacity .15s ease; } }
+  @media (prefers-reduced-motion: reduce) { .side-btn, .emblem-wrap.open .side-btn { transition: opacity .15s ease; } .pop-menu { transition: none; } }
 
   /* Homework, Marathon, Messages and Settings open in the middle of the screen, like Progress */
   .drawer-overlay {
@@ -954,11 +956,31 @@
 
   @media (max-width: 720px) {
     /* A tighter fan so the outer labels stay on screen */
-    .side-btn:nth-child(1) { --x: -116px; --y: 31px; }
-    .side-btn:nth-child(2) { --x: -73px; --y: 95px; }
-    .side-btn:nth-child(3) { --x: 0px; --y: 120px; }
-    .side-btn:nth-child(4) { --x: 73px; --y: 95px; }
-    .side-btn:nth-child(5) { --x: 116px; --y: 31px; }
+    /* On phones the menu is a sheet that slides up from the bottom, with full-width rows instead of the fan,
+       so the labels never collide. Homework comes first. */
+    .pop-menu {
+      position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; height: auto;
+      display: flex; flex-direction: column; gap: 2px; padding: 10px 12px calc(14px + env(safe-area-inset-bottom));
+      transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.8,.2,1);
+    }
+    .emblem-wrap.open .pop-menu { transform: none; }
+    .pop-menu::after {
+      content: ""; position: absolute; inset: 0; z-index: -1; background: var(--white);
+      border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.2);
+    }
+    .side-btn, .emblem-wrap.open .side-btn {
+      position: static; width: auto; height: 52px; padding: 0 14px; border-radius: 12px;
+      display: flex; align-items: center; gap: 14px; background: transparent; box-shadow: none;
+      transform: none; opacity: 1; pointer-events: auto; transition: background .15s ease;
+    }
+    .side-btn:nth-child(3) { order: 1; }
+    .side-btn:nth-child(4) { order: 2; }
+    .side-btn:nth-child(2) { order: 3; }
+    .side-btn:nth-child(1) { order: 4; }
+    .side-btn:nth-child(5) { order: 5; }
+    .side-btn span { position: static; transform: none; margin: 0; padding: 0; background: none; box-shadow: none; font-size: 16px; }
+    .side-btn:focus-visible { outline-color: var(--green-600); outline-offset: -3px; }
+    .side-badge { position: static; margin-left: auto; min-width: 22px; height: 22px; font-size: 12px; box-shadow: none; }
     .drawer { width: 100%; }
     .drawer-head { padding: 18px 16px 12px; }
     .drawer-body { padding: 16px 16px 24px; }
