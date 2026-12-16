@@ -284,8 +284,11 @@
   }
   .subject-name { font-size: 12px; color: var(--brown-700); font-weight: 500; }
   .card h3 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
-  .card.has-practice { cursor: pointer; }
-  .card.has-practice:focus-visible { outline: 3px solid var(--green-600); outline-offset: 2px; }
+  .card.has-practice { cursor: pointer; position: relative; }
+  /* The title is the card's button (so screen readers announce it); it stretches over the whole card */
+  .card-link { all: unset; cursor: pointer; }
+  .card-link::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .card.has-practice:has(.card-link:focus-visible) { outline: 3px solid var(--green-600); outline-offset: 2px; }
 
   .meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .tier { font-size: 12px; color: var(--muted); }
@@ -709,15 +712,17 @@
     transition: transform .25s; z-index: 60;
   }
   .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.problem { background: var(--danger); cursor: pointer; }
 
   /* ---------- Sidebar and its slide-out panels ---------- */
   /* Menu: clicking the sprout pops the menu buttons out of it in a fan below (each button's spot is --x/--y) */
   .emblem-wrap { position: relative; width: 58px; height: 58px; margin: -29px auto 0; z-index: 20; }
   .emblem:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
-  /* A dot on the sprout when there's homework to do or an unread message */
-  .emblem-wrap:has(.side-badge:not([hidden])) .emblem::after {
-    content: ""; position: absolute; top: 1px; right: 1px; width: 12px; height: 12px; border-radius: 50%;
-    background: #f4b740; box-shadow: 0 0 0 2px #1B5E3A;
+  /* How many things are waiting (homework to do plus unread messages), on the sprout */
+  .emblem:not([data-count=""])[data-count]::after {
+    content: attr(data-count); position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px;
+    border-radius: 99px; background: #f4b740; color: var(--brown-900); font-size: 11px; font-weight: 700; line-height: 20px;
+    text-align: center; box-shadow: 0 0 0 2px #1B5E3A;
   }
   /* "Menu" under the sprout, so it reads as a button and not just a logo */
   .emblem-label {
@@ -1092,6 +1097,7 @@
     </div>
 
     <div class="results-row">
+      <h2 class="visually-hidden">Topics</h2>
       <p id="resultCount"></p>
       <label class="sort">
         <select id="sort" aria-label="Sort topics">
@@ -1157,7 +1163,7 @@
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script>
   // questions.js adds each topic's practice questions here with QUESTION_BANK.add({...}).
@@ -1302,7 +1308,7 @@ TelaDB.start("student").then(() => {
   }
 
   function chipHTML(value, label, active, count, extra = "") {
-    return `<button class="chip ${extra} ${active ? "active" : ""}" data-value="${esc(value)}">${esc(label)}${count != null ? `<span class="count">${count}</span>` : ""}</button>`;
+    return `<button type="button" class="chip ${extra} ${active ? "active" : ""}" aria-pressed="${!!active}" data-value="${esc(value)}">${esc(label)}${count != null ? `<span class="count">${count}</span>` : ""}</button>`;
   }
 
   function renderFilters() {
@@ -1408,12 +1414,12 @@ TelaDB.start("student").then(() => {
 
   function cardHTML(t) {
     return `
-      <article class="card${PRACTICE[practiceKey(t)] ? ` has-practice" tabindex="0" title="Open practice questions` : ""}" data-id="${esc(t.id)}">
+      <article class="card${PRACTICE[practiceKey(t)] ? " has-practice" : ""}" data-id="${esc(t.id)}">
         <div class="card-top">
           <span class="tag">${esc(t.category)}</span>
           <span class="subject-name">${esc(t.subject)}${t.grade ? ` · ${esc(t.grade)}` : ""}</span>
         </div>
-        <h3>${esc(t.title)}</h3>
+        <h3>${PRACTICE[practiceKey(t)] ? `<button type="button" class="card-link">${esc(t.title)}</button>` : esc(t.title)}</h3>
         <div class="meta">
           ${t.tier ? `<div class="tier">Tier: <b>${esc(t.tier)}</b></div>` : "<span></span>"}
           ${bestScoreHTML(t)}
@@ -1523,7 +1529,13 @@ TelaDB.start("student").then(() => {
       return `<li class="hw-item${status === "done" ? " hw-done" : ""}${late ? " hw-overdue" : ""}">
         <div class="hw-main">
           <div class="hw-title">${esc(hw.title)}</div>
-          <div class="hw-meta">${esc(hw.grade || hw.subject || "")}${hw.questions ? ` · ${hw.questions} question${hw.questions === 1 ? "" : "s"}` : ""} · Set by <strong>${esc(TelaMessages.properName(hw.setByName || hw.setBy))}</strong> on ${shortDate(hw.setAt)}${hw.due ? ` · <span class="${late ? "hw-late" : ""}">${late ? "Was due" : "Due"} ${shortDate(hw.due + "T12:00")}</span>` : ""}</div>
+          <div class="hw-meta">${[
+            esc(hw.grade || hw.subject || ""),
+            hw.questions ? `${hw.questions} question${hw.questions === 1 ? "" : "s"}` : "",
+            // Older or partial items may lack who set them or when; those parts are left out rather than shown blank.
+            hw.setByName || hw.setBy ? `Set by <strong>${esc(TelaMessages.properName(hw.setByName || hw.setBy))}</strong>${hw.setAt ? ` on ${shortDate(hw.setAt)}` : ""}` : "",
+            hw.due ? `<span class="${late ? "hw-late" : ""}">${late ? "Was due" : "Due"} ${shortDate(hw.due + "T12:00")}</span>` : ""
+          ].filter(Boolean).join(" · ")}</div>
           ${hw.note ? `<div class="hw-note">${esc(hw.note)}</div>` : ""}
         </div>
         <span class="status ${late ? "overdue" : status}">${late ? "Overdue" : label}</span>
@@ -1549,6 +1561,7 @@ TelaDB.start("student").then(() => {
     $("hwBadge").textContent = left;
     $("hwBadge").hidden = !left;
     $("hwBadge").setAttribute("aria-label", `${left} to do`);
+    renderMenuCount();
     if ($("drawerOverlay").classList.contains("open") && $("drawerTitle").textContent === "Homework") $("drawerBody").innerHTML = homeworkHTML();
     renderToday();
   }
@@ -1774,10 +1787,10 @@ TelaDB.start("student").then(() => {
   // (Opened from the Desktop, browsers hide which file an error came from, so loadError isn't always set.)
   if (window.QUESTION_BANK && (QUESTION_BANK.loadError || !Object.keys(QUESTION_BANK.topics).length)) {
     console.warn("questions.js: " + (QUESTION_BANK.loadError || "no questions were loaded"));
-    setTimeout(() => toast("Couldn't load questions.js. Check it for a missing comma, quote or bracket."), 600);
+    setTimeout(() => toast("Couldn't load questions.js. Check it for a missing comma, quote or bracket.", true), 600);
   } else if (bankProblems.length) {
     bankProblems.forEach(p => console.warn("questions.js: " + p));
-    setTimeout(() => toast(`questions.js: ${bankProblems.length} question(s) skipped. See the browser console.`), 600);
+    setTimeout(() => toast(`questions.js: ${bankProblems.length} question(s) skipped. See the browser console.`, true), 600);
   }
 
   // Picks a random set of questions, shown in the order they appear in questions.js.
@@ -4305,6 +4318,7 @@ TelaDB.start("student").then(() => {
     $("msgBadge").textContent = n;
     $("msgBadge").hidden = !n;
     $("msgBadge").setAttribute("aria-label", `${n} unread`);
+    renderMenuCount();
   }
   function bubblesHTML(list, mine, theirName) {
     if (!list.length) return `<p class="chat-empty">No messages yet. Ask ${esc(theirName)} about anything you're stuck on.</p>`;
@@ -4606,6 +4620,7 @@ TelaDB.start("student").then(() => {
   // Progress opens as a pop-up in the middle of the screen rather than a side panel.
   function openProgress() {
     closeDrawer();
+    rememberFocus();
     $("progressBody").innerHTML = renderProgress();
     $("progressBody").scrollTop = 0;
     const strip = $("treeStrip");
@@ -4618,8 +4633,10 @@ TelaDB.start("student").then(() => {
     showTree(Math.max(start, 0), "instant");
   }
   function closeProgress() {
+    const wasOpen = $("progressOverlay").classList.contains("open");
     $("progressOverlay").classList.remove("open");
     document.querySelector('.side-btn[data-view="progress"]').classList.remove("active");
+    if (wasOpen) restoreFocus();
   }
   $("progressClose").addEventListener("click", closeProgress);
   // Hovering over (or tabbing to) a twig shows its topic's name and status just above it.
@@ -4697,6 +4714,7 @@ TelaDB.start("student").then(() => {
     if (topic) openPractice(topic);
   });
   function openDrawer(view) {
+    if (!$("drawerOverlay").classList.contains("open")) rememberFocus();
     drawerView = view;
     $("drawerTitle").textContent = DRAWER_VIEWS[view][0];
     $("drawerBody").innerHTML = DRAWER_VIEWS[view][1]();
@@ -4706,20 +4724,57 @@ TelaDB.start("student").then(() => {
     $("drawerOverlay").classList.add("open");
     document.querySelectorAll(".side-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
     if (view === "messages" && $("chatList")) { refreshChat(); $("msgInput").focus(); }
+    else $("drawerClose").focus();
   }
   function closeDrawer() {
+    const wasOpen = $("drawerOverlay").classList.contains("open");
     drawerView = null;
     $("drawerOverlay").classList.remove("open");
     $("drawerBody").classList.remove("chat-mode");
     document.querySelectorAll(".side-btn").forEach(b => b.classList.remove("active"));
+    if (wasOpen) restoreFocus();
   }
 
   // The sprout in the header is the menu: clicking it pops the menu buttons out of it.
+  // While closed, the menu's buttons are inert, so Tab and screen readers skip them.
   function setMenuOpen(open) {
     $("menuWrap").classList.toggle("open", open);
     $("menuBtn").setAttribute("aria-expanded", String(open));
+    $("popMenu").inert = !open;
     if (open) hideMenuHint();
   }
+  $("popMenu").inert = true;
+  // The sprout shows how many things are waiting (homework to do plus unread messages), and says what they are.
+  function renderMenuCount() {
+    const hw = $("hwBadge").hidden ? 0 : +$("hwBadge").textContent, msgs = $("msgBadge").hidden ? 0 : +$("msgBadge").textContent;
+    $("menuBtn").dataset.count = hw + msgs || "";
+    const parts = [hw && `${hw} homework to do`, msgs && `${msgs} unread message${msgs === 1 ? "" : "s"}`].filter(Boolean);
+    $("menuBtn").setAttribute("aria-label", parts.length ? `Menu: ${parts.join(", ")}` : "Menu");
+  }
+
+  // Pop-ups take focus when they open, keep Tab inside them, and hand focus back when they close.
+  let returnFocus = null;
+  function rememberFocus() {
+    const el = document.activeElement;
+    returnFocus = el && el !== document.body && !el.closest("#popMenu") ? el : $("menuBtn");
+  }
+  function restoreFocus() {
+    const el = returnFocus;
+    returnFocus = null;
+    if (el && el.isConnected) el.focus();
+  }
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const box = $("drawerOverlay").classList.contains("open") ? $("drawer")
+      : $("progressOverlay").classList.contains("open") ? $("progressOverlay").firstElementChild : null;
+    if (!box) return;
+    const els = [...box.querySelectorAll('button, [href], input, select, textarea, [tabindex]')]
+      .filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length);
+    if (!els.length) return;
+    const first = els[0], last = els[els.length - 1], inside = box.contains(document.activeElement);
+    if (e.shiftKey && (!inside || document.activeElement === first)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+  });
   // The first time a student signs in, a hint points at the sprout. Opening the menu or "Got it" puts it away for good.
   const MENU_HINT_KEY = "menuHintSeen";
   function hideMenuHint() {
@@ -4792,7 +4847,7 @@ TelaDB.start("student").then(() => {
     const c = myConversations().find(x => x.key === chatTutor);
     if (!text.trim() || !c) return;
     const sent = c.group ? TelaMessages.groupSend(c.group.id, currentUser, "student", text) : TelaMessages.send(currentUser, chatTutor, "student", text);
-    if (!sent) return toast("Couldn't send that message. Please try again.");
+    if (!sent) return toast("Couldn't send that message. Please try again.", true);
     $("msgInput").value = "";
     refreshChat();
     $("msgInput").focus();
@@ -4809,7 +4864,7 @@ TelaDB.start("student").then(() => {
     $("msgInput").focus();
   });
   // A tutor's reply, new homework or a new group shows up straight away (live updates in db.js).
-  TelaDB.onError(toast);
+  TelaDB.onError(msg => toast(msg, true));
   TelaDB.onChange(() => {
     renderHomework();
     if (drawerView === "messages") refreshChat(); else renderMsgBadge();
@@ -4851,12 +4906,6 @@ TelaDB.start("student").then(() => {
     if (card.classList.contains("has-practice")) openPractice(topic);
   });
 
-  $("grid").addEventListener("keydown", e => {
-    if ((e.key === "Enter" || e.key === " ") && e.target.matches(".card.has-practice")) {
-      e.preventDefault();
-      openPractice(topics.find(t => t.id === e.target.dataset.id));
-    }
-  });
 
   // ---------- Filters ----------
   function bindChips(containerId, key) {
@@ -4922,13 +4971,16 @@ TelaDB.start("student").then(() => {
   // var, not let: the "questions skipped" toast is scheduled near the top, and must still work if
   // something between there and here fails during start-up.
   var toastTimer;
-  function toast(msg) {
+  // Toasts are read out by screen readers. Problems stay up longer (6 s) and can be clicked away.
+  function toast(msg, problem = false) {
     const el = $("toast");
     el.textContent = msg;
+    el.classList.toggle("problem", problem);
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    toastTimer = setTimeout(() => el.classList.remove("show"), problem ? 6000 : 2000);
   }
+  $("toast").addEventListener("click", () => $("toast").classList.remove("show"));
 
   // Count time active while a topic is open, both on the account and on that practice set until every answer in it is right.
   TelaActivity.track({
