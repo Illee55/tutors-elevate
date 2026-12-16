@@ -1,12 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Tutors Elevate logo">
-  <rect width="128" height="128" fill="#F5F1E8"/>
-  <g transform="translate(8 8) scale(0.875)">
-  <circle cx="64" cy="64" r="64" fill="#E8F1F6"/>
-  <circle cx="64" cy="64" r="58.5" fill="#FFFFFF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tutors Elevate logo">
+  <rect width="64" height="64" fill="#FFFFFF"/>
+  <g transform="translate(4 4) scale(0.875)">
+  <circle cx="32" cy="32" r="32" fill="#E8F1F6"/>
+  <circle cx="32" cy="32" r="29" fill="#FFFFFF"/>
   <g fill="#2C5F3D">
-    <path d="M60.4 66 C60.8 76 60.3 86 58.4 95.5 H69.6 C67.7 86 67.2 76 67.6 66 Z"/>
-    <path d="M45.26 69.09 A17.5 17.5 0 1 1 38.48 34.76 A6 6 0 0 0 43.24 30.41 A21.5 21.5 0 0 1 84.76 30.41 A6 6 0 0 0 89.52 34.76 A17.5 17.5 0 1 1 82.74 69.09 A3.5 3.5 0 0 0 79.19 70.41 A19 19 0 0 1 48.81 70.41 A3.5 3.5 0 0 0 45.26 69.09 Z"/>
-    <rect x="41" y="94" width="46" height="6.5" rx="3.25"/>
+    <circle cx="32" cy="20" r="10"/>
+    <circle cx="22" cy="26" r="8.5"/>
+    <circle cx="42" cy="26" r="8.5"/>
+    <circle cx="32" cy="30" r="9"/>
+    <rect x="30.2" y="30" width="3.6" height="18" rx="0.6"/>
+    <rect x="22" y="46" width="20" height="3" rx="1.2"/>
   </g>
 </g>
 </svg>
