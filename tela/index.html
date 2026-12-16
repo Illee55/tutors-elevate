@@ -75,7 +75,17 @@
   .emblem {
     width: 58px; height: 58px; border-radius: 50%; background: #2E6B4A;
     display: grid; place-items: center; margin: -29px auto 0; position: relative;
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18);
+    transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
   }
+  /* Hovering pops the circle out and traces a bright ring round its edge, starting at the top */
+  .emblem:hover {
+    transform: scale(1.15);
+    box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18), 0 8px 20px rgba(0,0,0,.28);
+  }
+  .emblem .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .emblem .ring circle { fill: none; stroke: #fff; stroke-width: 1.5; stroke-dasharray: 1 2; stroke-dashoffset: 1; }
+  .emblem:hover .ring circle { animation: sprout-draw .8s ease-out both; }
   .emblem svg { color: rgba(255,255,255,.88); transition: color .3s ease; }
   /* Hovering first redraws the sprout's outline from the ground up (pathLength="1" on each path),
      then grows two new leaves out of the stem: one low on the right, then one upwards from the top */
@@ -96,6 +106,8 @@
   .emblem:hover .leaf-up { transition-delay: 1.1s; }
   @media (prefers-reduced-motion: reduce) {
     .emblem:hover .draw { animation: none; }
+    .emblem, .emblem:hover { transform: none; }
+    .emblem:hover .ring circle { animation: none; stroke-dashoffset: 0; }
     .emblem .new-leaf, .emblem:hover .new-leaf { transform: none; transition: opacity .2s ease; }
   }
 
@@ -977,6 +989,7 @@
   <div class="head-main">
   <div class="wrap">
     <div class="emblem" aria-hidden="true">
+      <svg class="ring" viewBox="0 0 58 58"><circle cx="29" cy="29" r="28.25" pathLength="1"/></svg>
       <svg width="36" height="36" viewBox="0 -1 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="draw" pathLength="1" d="M7 20h10"/><path class="draw d-stem" pathLength="1" d="M10 20c5.5-2.5.8-6.4 3-10"/><path class="draw d-leaf" pathLength="1" d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path class="draw d-leaf" pathLength="1" d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/><g class="new-leaf leaf-up"><path d="M12.5 10.2C10.2 8.6 9.6 4 11.3.6c1.9 2.8 2.3 6.6 1.2 9.6z"/></g><g class="new-leaf leaf-side"><path transform="translate(13.3 16.6) scale(-.65 .65) translate(-11.8 -13.1)" stroke-width="2.7" d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/></g></svg>
     </div>
     <div class="stats">
