@@ -150,9 +150,13 @@
     });
   });
 
-  // Picking an answer in steps 1 and 2 moves on by itself
+  // Clicking or tapping an answer in steps 1 and 2 moves on by itself.
+  // Keyboard users move between options with the arrow keys and press Continue.
+  let pointerPick = false;
+  form.addEventListener('pointerdown', e => { if (e.target.closest('.choice')) pointerPick = true; });
   form.addEventListener('change', e => {
-    if (e.target.type === 'radio') setTimeout(() => { if (step < 3) show(step + 1); }, 180);
+    if (e.target.type === 'radio' && pointerPick) setTimeout(() => { if (step < 3) show(step + 1); }, 180);
+    pointerPick = false;
   });
 
   back.addEventListener('click', () => show(step - 1));
