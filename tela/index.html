@@ -32,7 +32,7 @@
     --fs-xs: 12px; --fs-sm: 13px; --fs-base: 15px; --fs-md: 18px; --fs-lg: 22px; --fs-xl: 28px;
     --line: #e6d9c8;
     --white: #ffffff;
-    --amber: #b7791f;
+    --amber: #8a5a12; /* 5.6:1 on --amber-bg, so "In progress" passes AA */
     --amber-bg: #fdf3e1;
     --grey-bg: var(--brown-100);
     --danger: #b42318;
@@ -274,7 +274,7 @@
     background: var(--white); border-radius: var(--radius);
     box-shadow: var(--shadow); padding: 20px;
     display: flex; flex-direction: column; gap: 10px;
-    border-top: 4px solid var(--navy);
+    border-top: 4px solid var(--subject, var(--navy));
     transition: transform .18s, box-shadow .18s;
     animation: pop .25s ease;
   }
@@ -289,6 +289,7 @@
   }
   .subject-name { font-size: 12px; color: var(--brown-700); font-weight: 500; }
   .card h3 { font-size: var(--fs-md); font-weight: 600; letter-spacing: -.01em; }
+/* The strip on top of each card says which subject it is */  .card[data-subject="Maths"] { --subject: var(--navy); }  .card[data-subject="Biology"] { --subject: var(--green-600); }  .card[data-subject="Chemistry"] { --subject: #7a3f8f; }  .card[data-subject="Physics"] { --subject: #b4532a; }  .card[data-subject="Computer Science"] { --subject: #1f7a80; }
   .card.has-practice { cursor: pointer; position: relative; }
   /* The title is the card's button (so screen readers announce it); it stretches over the whole card */
   .card-link { all: unset; cursor: pointer; }
@@ -1440,7 +1441,7 @@ TelaDB.start("student").then(() => {
 
   function cardHTML(t) {
     return `
-      <article class="card${PRACTICE[practiceKey(t)] ? " has-practice" : ""}" data-id="${esc(t.id)}">
+      <article class="card${PRACTICE[practiceKey(t)] ? " has-practice" : ""}" data-id="${esc(t.id)}" data-subject="${esc(t.subject)}">
         <div class="card-top">
           <span class="tag">${esc(t.category)}</span>
           <span class="subject-name">${esc(t.subject)}${t.grade ? ` · ${esc(t.grade)}` : ""}</span>
