@@ -1247,7 +1247,7 @@ TelaDB.start("tutor").then(() => {
   // Downloads a PDF report for one student, a page for each chosen week (Monday to Sunday): a graph of their time
   // active each day, then the topics they worked on each day and whether each was In progress or Confident.
   // jsPDF is only loaded the first time a report is made.
-  const JSPDF = { src: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+  const JSPDF = { src: "vendor/jspdf-2.5.1.umd.min.js",
     integrity: "sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" };
   let jspdfLoading = null;
   function loadJsPDF() {
