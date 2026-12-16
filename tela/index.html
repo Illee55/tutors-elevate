@@ -73,17 +73,20 @@
   .head-main { padding: 0 24px 60px; }
   /* Sprout emblem sits half in the dark strip, half in the main green */
   .emblem {
-    width: 46px; height: 46px; border-radius: 50%; background: #2E6B4A;
-    display: grid; place-items: center; margin: -23px auto 0; position: relative;
+    width: 58px; height: 58px; border-radius: 50%; background: #2E6B4A;
+    display: grid; place-items: center; margin: -29px auto 0; position: relative;
   }
   .emblem svg { color: rgba(255,255,255,.62); transition: color .3s ease; }
-  /* Hovering grows a third leaf out of the stem (a smaller mirror of the left leaf) */
+  /* Hovering grows two new leaves out of the stem: one low on the right, then one upwards from the top */
   .emblem .new-leaf {
-    transform: scale(0); transform-origin: 13.3px 16.6px; opacity: 0;
+    transform: scale(0); opacity: 0;
     transition: transform .25s ease-in, opacity .2s ease;
   }
+  .emblem .leaf-side { transform-origin: 13.3px 16.6px; }
+  .emblem .leaf-up { transform-origin: 12.5px 10.2px; }
   .emblem:hover svg { color: rgba(255,255,255,.85); }
   .emblem:hover .new-leaf { transform: scale(1); opacity: 1; transition: transform .55s cubic-bezier(.34,1.5,.64,1), opacity .15s ease; }
+  .emblem:hover .leaf-up { transition-delay: .2s; }
   @media (prefers-reduced-motion: reduce) { .emblem .new-leaf, .emblem:hover .new-leaf { transform: none; transition: opacity .2s ease; } }
 
   .btn {
@@ -964,7 +967,7 @@
   <div class="head-main">
   <div class="wrap">
     <div class="emblem" aria-hidden="true">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/><g class="new-leaf"><path transform="translate(13.3 16.6) scale(-.65 .65) translate(-11.8 -13.1)" stroke-width="2.7" d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/></g></svg>
+      <svg width="36" height="36" viewBox="0 -1 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/><g class="new-leaf leaf-up"><path d="M12.5 10.2C10.2 8.6 9.6 4 11.3.6c1.9 2.8 2.3 6.6 1.2 9.6z"/></g><g class="new-leaf leaf-side"><path transform="translate(13.3 16.6) scale(-.65 .65) translate(-11.8 -13.1)" stroke-width="2.7" d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/></g></svg>
     </div>
     <div class="stats">
       <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total topics</div></div>
