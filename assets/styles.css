@@ -128,6 +128,7 @@ p { margin: 0 0 1em; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--forest); }
 .brand-mark { width: 38px; height: 38px; }
 .brand-name { display: flex; flex-direction: column; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; line-height: 1.1; }
+.brand-name .wm { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12em; letter-spacing: 0; }
 .brand-name em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 0.92rem; color: var(--forest-3); letter-spacing: 0; }
 .nav-links { list-style: none; margin: 0; padding: 0; display: flex; gap: 30px; }
 .nav-links a { text-decoration: none; color: var(--ink); font-size: 0.95rem; font-weight: 550; padding: 6px 0; border-bottom: 2px solid transparent; }
