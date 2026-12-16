@@ -7,8 +7,6 @@
 <link rel="icon" href="logo.png.svg" type="image/svg+xml">
 <script>
   // (Only a signed-in student can see this page: TelaDB.start("student") below sends anyone else to the sign-in page.)
-  // Start with the sidebar collapsed if that was the last choice.
-  try { if (localStorage.getItem("tela.sidebarCollapsed") === "1") document.documentElement.classList.add("side-collapsed"); } catch (e) {}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -74,12 +72,12 @@
   /* Sprout emblem sits half in the dark strip, half in the main green */
   .emblem {
     width: 58px; height: 58px; border-radius: 50%; background: #2E6B4A;
-    display: grid; place-items: center; margin: -29px auto 0; position: relative;
+    display: grid; place-items: center; position: relative; border: none; padding: 0; cursor: pointer;
     box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18);
     transition: transform .45s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
   }
   /* Hovering pops the circle out and traces a bright ring round its edge, starting at the top */
-  .emblem:hover {
+  .emblem:hover, .emblem[aria-expanded="true"] {
     transform: scale(1.15);
     box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.18), 0 8px 20px rgba(0,0,0,.28);
   }
@@ -157,7 +155,7 @@
     box-shadow: var(--shadow); padding: 20px;
   }
 
-  /* Homework set by a tutor (shown in the sidebar's Homework panel) */
+  /* Homework set by a tutor (shown in the menu's Homework panel) */
   .hw-count { font-size: 14px; font-weight: 600; color: var(--green-700); margin-bottom: 12px; }
   .hw-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
   .hw-item {
@@ -692,50 +690,55 @@
   .toast.show { transform: translateX(-50%) translateY(0); }
 
   /* ---------- Sidebar and its slide-out panels ---------- */
-  /* Collapsing the sidebar (body.side-collapsed) shrinks it to a strip of icons. */
-  /* The class goes on <html> before the page draws, so a collapsed sidebar doesn't animate on load. */
-  html { --side-w: 200px; }
-  html.side-collapsed { --side-w: 68px; }
-  body { padding-left: var(--side-w); }
-  html.side-ready body, html.side-ready .sidebar { transition: padding-left .2s ease, width .2s ease; }
-  .sidebar {
-    position: fixed; top: 0; left: 0; bottom: 0; width: var(--side-w); z-index: 47;
-    background: var(--brown-50); border-right: 1px solid var(--line);
-    display: flex; flex-direction: column; gap: 4px; padding: 20px 12px; overflow: hidden;
+  /* Menu: clicking the sprout pops the menu buttons out of it in a fan below (each button's spot is --x/--y) */
+  .emblem-wrap { position: relative; width: 58px; height: 58px; margin: -29px auto 0; z-index: 20; }
+  .emblem:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+  /* A dot on the sprout when there's homework to do or an unread message */
+  .emblem-wrap:has(.side-badge:not([hidden])) .emblem::after {
+    content: ""; position: absolute; top: 1px; right: 1px; width: 12px; height: 12px; border-radius: 50%;
+    background: #f4b740; box-shadow: 0 0 0 2px #1B5E3A;
   }
-  .side-top { display: flex; align-items: center; justify-content: space-between; padding: 0 0 10px 12px; min-height: 36px; }
-  .side-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .side-toggle {
-    flex: none; width: 36px; height: 36px; border: none; background: none; border-radius: 10px; color: var(--muted);
-    display: grid; place-items: center;
+  .pop-menu { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+  /* While open, the rest of the page dims (behind the sprout and the buttons); clicking it closes the menu */
+  .pop-menu::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; background: rgba(10, 30, 22, .35);
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
   }
-  .side-toggle:hover { background: var(--brown-200); color: var(--green-800); }
-  .side-toggle:focus-visible { outline: 3px solid var(--green-600); outline-offset: 1px; }
-  .side-toggle svg { transition: transform .2s ease; }
-  .side-collapsed .side-top { padding-left: 4px; }
-  .side-collapsed .side-label, .side-collapsed .side-btn span { display: none; }
-  .side-collapsed .side-toggle svg { transform: rotate(180deg); }
-  .side-collapsed .side-btn { justify-content: center; padding: 11px 0; }
+  .emblem-wrap.open .pop-menu::before { opacity: 1; pointer-events: auto; }
   .side-btn {
-    display: flex; align-items: center; gap: 12px; width: 100%; border: none; background: none;
-    padding: 11px 12px; border-radius: 10px; color: var(--ink); font-weight: 600; font-size: 14px; text-align: left;
+    position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; padding: 0;
+    border: none; border-radius: 50%; background: var(--white); display: grid; place-items: center;
+    box-shadow: 0 6px 16px rgba(0,0,0,.25);
+    transform: scale(.3); opacity: 0; pointer-events: none;
+    transition: transform .25s ease-in, opacity .2s ease;
   }
-  .side-btn svg { flex: none; color: var(--green-700); }
-  .side-btn:hover { background: var(--brown-200); }
-  .side-btn.active { background: var(--green-100); color: var(--green-800); }
-  .side-btn:focus-visible { outline: 3px solid var(--green-600); outline-offset: 1px; }
-  .side-btn { position: relative; }
-  /* Settings sits at the bottom of the sidebar */
-  .side-end { margin-top: auto; }
-  /* Count of homework still to do */
+  .side-btn:nth-child(1) { --x: -155px; --y: 41px; }
+  .side-btn:nth-child(2) { --x: -97px; --y: 127px; }
+  .side-btn:nth-child(3) { --x: 0px; --y: 160px; }
+  .side-btn:nth-child(4) { --x: 97px; --y: 127px; }
+  .side-btn:nth-child(5) { --x: 155px; --y: 41px; }
+  .emblem-wrap.open .side-btn {
+    transform: translate(var(--x), var(--y)); opacity: 1; pointer-events: auto;
+    transition: transform .45s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * 50ms), opacity .15s ease calc(var(--i) * 50ms);
+  }
+  .side-btn svg { color: var(--green-700); }
+  .side-btn span {
+    position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; white-space: nowrap;
+    font-size: 12px; font-weight: 600; color: var(--ink); background: var(--white);
+    padding: 2px 8px; border-radius: 99px; box-shadow: 0 2px 6px rgba(0,0,0,.15);
+  }
+  .side-btn:hover, .side-btn.active { background: var(--green-100); }
+  .side-btn:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+  /* Count of homework still to do / unread messages */
   .side-badge {
-    margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px;
-    background: var(--green-700); color: var(--white); font-size: 11px; font-weight: 700; display: grid; place-items: center;
+    position: absolute; top: -4px; right: -4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px;
+    background: var(--green-700); color: var(--white); font-size: 10px; font-weight: 700; display: grid; place-items: center;
+    box-shadow: 0 0 0 2px var(--white);
   }
   .side-badge[hidden] { display: none; }
-  .side-collapsed .side-badge { position: absolute; top: 3px; right: 8px; margin: 0; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; }
+  @media (prefers-reduced-motion: reduce) { .side-btn, .emblem-wrap.open .side-btn { transition: opacity .15s ease; } }
 
-  .drawer-overlay { position: fixed; inset: 0 0 0 var(--side-w); background: rgba(10, 30, 22, .35); z-index: 45; display: none; }
+  .drawer-overlay { position: fixed; inset: 0; background: rgba(10, 30, 22, .35); z-index: 45; display: none; }
   .drawer-overlay.open { display: block; }
   .drawer {
     position: absolute; top: 0; bottom: 0; left: 0; width: min(440px, 100%); background: var(--white);
@@ -886,16 +889,12 @@
   .btn-line:hover { border-color: var(--green-600); }
 
   @media (max-width: 720px) {
-    /* On phones the sidebar becomes a bar along the bottom. */
-    body { padding-left: 0; padding-bottom: 64px; }
-    .sidebar { top: auto; width: 100%; height: 64px; flex-direction: row; padding: 6px; border-right: none; border-top: 1px solid var(--line); }
-    .side-top { display: none; }
-    .side-collapsed .side-btn span { display: inline; }
-    .side-collapsed .side-btn { padding: 6px; }
-    .side-badge, .side-collapsed .side-badge { position: absolute; top: 2px; left: calc(50% + 6px); right: auto; margin: 0; min-width: 17px; height: 17px; padding: 0 4px; font-size: 10px; }
-    .side-btn { flex-direction: column; justify-content: center; gap: 2px; font-size: 12px; padding: 6px; }
-    .side-end { margin-top: 0; }
-    .drawer-overlay { inset: 0 0 64px 0; }
+    /* A tighter fan so the outer labels stay on screen */
+    .side-btn:nth-child(1) { --x: -116px; --y: 31px; }
+    .side-btn:nth-child(2) { --x: -73px; --y: 95px; }
+    .side-btn:nth-child(3) { --x: 0px; --y: 120px; }
+    .side-btn:nth-child(4) { --x: 73px; --y: 95px; }
+    .side-btn:nth-child(5) { --x: 116px; --y: 31px; }
     .drawer { width: 100%; }
     .drawer-head { padding: 18px 16px 12px; }
     .drawer-body { padding: 16px 16px 24px; }
@@ -918,38 +917,6 @@
 </style>
 </head>
 <body>
-
-<!-- Sidebar: Settings, Progress and Tutor each open a slide-out panel -->
-<nav class="sidebar" aria-label="Menu">
-  <div class="side-top">
-    <div class="side-label">Menu</div>
-    <button type="button" class="side-toggle" id="sideToggle" aria-label="Collapse sidebar" aria-expanded="true" title="Collapse sidebar">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
-    </button>
-  </div>
-  <button type="button" class="side-btn" data-view="homework">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 8h7M9 12h5"/></svg>
-    <span>Homework</span>
-    <b class="side-badge" id="hwBadge" hidden></b>
-  </button>
-  <button type="button" class="side-btn" data-view="progress">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-    <span>Progress</span>
-  </button>
-  <button type="button" class="side-btn" data-view="marathon">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.5 2.5M10 2h4M12 2v4M19 6l1.5-1.5"/></svg>
-    <span>Marathon</span>
-  </button>
-  <button type="button" class="side-btn" data-view="messages">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
-    <span>Messages</span>
-    <b class="side-badge" id="msgBadge" hidden></b>
-  </button>
-  <button type="button" class="side-btn side-end" data-view="settings">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-    <span>Settings</span>
-  </button>
-</nav>
 
 <!-- Progress pop-up -->
 <div class="overlay" id="progressOverlay">
@@ -988,9 +955,35 @@
   </div>
   <div class="head-main">
   <div class="wrap">
-    <div class="emblem" aria-hidden="true">
+    <div class="emblem-wrap" id="menuWrap">
+    <button type="button" class="emblem" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="popMenu">
       <svg class="ring" viewBox="0 0 58 58"><circle cx="29" cy="29" r="28.25" pathLength="1"/></svg>
       <svg width="36" height="36" viewBox="0 -1 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="draw" pathLength="1" d="M7 20h10"/><path class="draw d-stem" pathLength="1" d="M10 20c5.5-2.5.8-6.4 3-10"/><path class="draw d-leaf" pathLength="1" d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path class="draw d-leaf" pathLength="1" d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/><g class="new-leaf leaf-up"><path d="M12.5 10.2C10.2 8.6 9.6 4 11.3.6c1.9 2.8 2.3 6.6 1.2 9.6z"/></g><g class="new-leaf leaf-side"><path transform="translate(13.3 16.6) scale(-.65 .65) translate(-11.8 -13.1)" stroke-width="2.7" d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/></g></svg>
+    </button>
+    <nav class="pop-menu" id="popMenu" aria-label="Menu">
+      <button type="button" class="side-btn" style="--i:0" data-view="homework">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 8h7M9 12h5"/></svg>
+        <span>Homework</span>
+        <b class="side-badge" id="hwBadge" hidden></b>
+      </button>
+      <button type="button" class="side-btn" style="--i:1" data-view="progress">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span>Progress</span>
+      </button>
+      <button type="button" class="side-btn" style="--i:2" data-view="marathon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.5 2.5M10 2h4M12 2v4M19 6l1.5-1.5"/></svg>
+        <span>Marathon</span>
+      </button>
+      <button type="button" class="side-btn" style="--i:3" data-view="messages">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+        <span>Messages</span>
+        <b class="side-badge" id="msgBadge" hidden></b>
+      </button>
+      <button type="button" class="side-btn" style="--i:4" data-view="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+        <span>Settings</span>
+      </button>
+    </nav>
     </div>
     <div class="stats">
       <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total topics</div></div>
@@ -1453,7 +1446,7 @@ TelaDB.start("student").then(() => {
   // Unfinished homework whose due date has passed. It moves to the Overdue tab until it's finished.
   const isOverdue = hw => !!hw.due && hw.due < localToday() && homeworkStatus(hw) !== "done";
 
-  // The Homework panel opened from the sidebar: "Must do" holds homework still in time (and finished
+  // The Homework panel opened from the menu: "Must do" holds homework still in time (and finished
   // homework); "Overdue" holds anything late. hwTab is kept while the page is open.
   let hwTab = "must";
   function homeworkHTML() {
@@ -1486,7 +1479,7 @@ TelaDB.start("student").then(() => {
       ${rows.length ? `<ul class="hw-list">${rows.join("")}</ul>` : `<p class="hw-empty">${empty}</p>`}`;
   }
 
-  // Keeps the sidebar badge (homework still to do) up to date, and the panel if it's open.
+  // Keeps the menu badge (homework still to do) up to date, and the panel if it's open.
   function renderHomework() {
     const left = loadHomework().filter(hw => homeworkStatus(hw) !== "done").length;
     $("hwBadge").textContent = left;
@@ -4612,26 +4605,16 @@ TelaDB.start("student").then(() => {
     document.querySelectorAll(".side-btn").forEach(b => b.classList.remove("active"));
   }
 
-  // Collapse or expand the sidebar; the choice is remembered in this browser.
-  const SIDE_KEY = "tela.sidebarCollapsed";
-  function setSidebarCollapsed(collapsed) {
-    document.documentElement.classList.toggle("side-collapsed", collapsed);
-    const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
-    $("sideToggle").setAttribute("aria-label", label);
-    $("sideToggle").title = label;
-    $("sideToggle").setAttribute("aria-expanded", String(!collapsed));
-    // When only icons show, hovering a button names it.
-    document.querySelectorAll(".side-btn").forEach(b => { b.title = collapsed ? b.querySelector("span").textContent.trim() : ""; });
+  // The sprout in the header is the menu: clicking it pops the menu buttons out of it.
+  function setMenuOpen(open) {
+    $("menuWrap").classList.toggle("open", open);
+    $("menuBtn").setAttribute("aria-expanded", String(open));
   }
-  try { setSidebarCollapsed(localStorage.getItem(SIDE_KEY) === "1"); } catch (e) { setSidebarCollapsed(false); }
-  requestAnimationFrame(() => document.documentElement.classList.add("side-ready"));
-  $("sideToggle").addEventListener("click", () => {
-    const collapsed = !document.documentElement.classList.contains("side-collapsed");
-    setSidebarCollapsed(collapsed);
-    try { localStorage.setItem(SIDE_KEY, collapsed ? "1" : "0"); } catch (e) {}
-  });
+  $("menuBtn").addEventListener("click", () => setMenuOpen(!$("menuWrap").classList.contains("open")));
+  document.addEventListener("click", e => { if (!e.target.closest("#menuWrap") || e.target === $("popMenu")) setMenuOpen(false); });
 
   document.querySelectorAll(".side-btn").forEach(b => b.addEventListener("click", () => {
+    setMenuOpen(false);
     if (b.dataset.view === "progress") { openProgress(); return; }
     closeProgress();
     if (drawerView === b.dataset.view) closeDrawer(); else openDrawer(b.dataset.view);
@@ -4717,6 +4700,7 @@ TelaDB.start("student").then(() => {
   // ---------- Keyboard shortcuts ----------
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
+      if ($("menuWrap").classList.contains("open")) { setMenuOpen(false); $("menuBtn").focus(); return; }
       if ($("progressOverlay").classList.contains("open")) { closeProgress(); return; }
       if (drawerView) { closeDrawer(); return; }
       if ($("saveOverlay").classList.contains("open")) { $("saveOverlay").classList.remove("open"); return; }
