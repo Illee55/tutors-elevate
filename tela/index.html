@@ -87,9 +87,9 @@
   .emblem .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
   .emblem .ring circle { fill: none; stroke-width: 1.5; }
   .emblem .ring .trace { stroke: #fff; stroke-dasharray: 1 2; stroke-dashoffset: 1; }
-  /* The arc rests in place and only turns while the sprout is hovered or its menu is open, so it never reads as "loading" */
-  .emblem .ring .spin { stroke: rgba(255,255,255,.55); stroke-dasharray: .25 .75; animation: ring-spin 6s linear infinite paused; transition: stroke .3s ease; }
-  .emblem:hover .ring .spin, .emblem[aria-expanded="true"] .ring .spin { stroke: rgba(255,255,255,.9); animation-play-state: running; }
+  /* A brighter arc turns slowly round the faint ring all the time, and brightens on hover or while the menu is open */
+  .emblem .ring .spin { stroke: rgba(255,255,255,.55); stroke-dasharray: .25 .75; animation: ring-spin 14s linear infinite; transition: stroke .3s ease; }
+  .emblem:hover .ring .spin, .emblem[aria-expanded="true"] .ring .spin { stroke: rgba(255,255,255,.9); }
   @keyframes ring-spin { to { stroke-dashoffset: -1; } }
   .emblem:hover .ring .trace { animation: sprout-draw .8s ease-out both; }
   .emblem svg { color: rgba(255,255,255,.88); transition: color .3s ease; }
