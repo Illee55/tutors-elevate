@@ -76,7 +76,7 @@
     width: 58px; height: 58px; border-radius: 50%; background: #2E6B4A;
     display: grid; place-items: center; margin: -29px auto 0; position: relative;
   }
-  .emblem svg { color: rgba(255,255,255,.62); transition: color .3s ease; }
+  .emblem svg { color: rgba(255,255,255,.88); transition: color .3s ease; }
   /* Hovering grows two new leaves out of the stem: one low on the right, then one upwards from the top */
   .emblem .new-leaf {
     transform: scale(0); opacity: 0;
@@ -84,7 +84,7 @@
   }
   .emblem .leaf-side { transform-origin: 13.3px 16.6px; }
   .emblem .leaf-up { transform-origin: 12.5px 10.2px; }
-  .emblem:hover svg { color: rgba(255,255,255,.85); }
+  .emblem:hover svg { color: #fff; }
   .emblem:hover .new-leaf { transform: scale(1); opacity: 1; transition: transform .55s cubic-bezier(.34,1.5,.64,1), opacity .15s ease; }
   .emblem:hover .leaf-up { transition-delay: .2s; }
   @media (prefers-reduced-motion: reduce) { .emblem .new-leaf, .emblem:hover .new-leaf { transform: none; transition: opacity .2s ease; } }
