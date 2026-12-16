@@ -144,7 +144,7 @@
 
   .stats {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-    margin-top: 20px;
+    margin-top: 34px;
   }
   .stat {
     background: rgba(255,255,255,.08);
@@ -330,6 +330,7 @@
     border: 2px dashed var(--line); color: var(--muted);
   }
   .empty h3 { color: var(--ink); margin-bottom: 6px; }
+  .empty .btn { margin-top: 14px; }
 
   /* ---------- Modal ---------- */
   /* No backdrop blur: blurring a page of 250 tiles made opening a topic stutter. The backdrop fades in instead. */
@@ -718,6 +719,27 @@
     content: ""; position: absolute; top: 1px; right: 1px; width: 12px; height: 12px; border-radius: 50%;
     background: #f4b740; box-shadow: 0 0 0 2px #1B5E3A;
   }
+  /* "Menu" under the sprout, so it reads as a button and not just a logo */
+  .emblem-label {
+    position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    font-size: 12px; font-weight: 600; letter-spacing: .02em; color: rgba(255,255,255,.8);
+    pointer-events: none; transition: opacity .2s ease;
+  }
+  .emblem-wrap.open .emblem-label { opacity: 0; }
+  /* First-visit hint pointing up at the sprout */
+  .menu-hint {
+    position: absolute; top: calc(100% + 32px); left: 50%; translate: -50% 0; z-index: 2;
+    width: max-content; max-width: min(300px, calc(100vw - 32px)); padding: 14px 16px;
+    background: var(--white); color: var(--ink); border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.25);
+    display: flex; flex-direction: column; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.45;
+    animation: pop .3s ease both;
+  }
+  .menu-hint[hidden] { display: none; }
+  .menu-hint::before {
+    content: ""; position: absolute; top: -7px; left: 50%; width: 14px; height: 14px; margin-left: -7px;
+    background: var(--white); transform: rotate(45deg); border-radius: 3px 0 0 0;
+  }
+  .menu-hint .btn { padding: 7px 16px; font-size: 13px; }
   .pop-menu { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
   /* While open, the rest of the page dims (behind the sprout and the buttons); clicking it closes the menu */
   .pop-menu::before {
@@ -784,6 +806,14 @@
   }
   .tree-wrap { background: linear-gradient(var(--white), var(--brown-50)); border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 0; }
   .tree-wrap { position: relative; }
+  /* An empty tree says how to grow it, just above the bare branches */
+  .tree-seed {
+    margin: 8px auto 0; width: min(420px, calc(100% - 16px));
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px;
+    background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 12px;
+    font-size: 13px; line-height: 1.45; color: var(--ink); box-shadow: 0 4px 14px rgba(10,61,44,.08);
+  }
+  .tree-seed svg { flex: none; color: var(--green-700); margin-top: 1px; }
   .tree-tip {
     position: absolute; z-index: 2; transform: translate(-50%, calc(-100% - 6px)); pointer-events: none;
     background: var(--brown-900); color: var(--white); border-radius: 8px; padding: 6px 10px;
@@ -1010,6 +1040,12 @@
         <span>Settings</span>
       </button>
     </nav>
+    <span class="emblem-label" aria-hidden="true">Menu</span>
+    <!-- Shown once, the first time a student signs in (kv "menuHintSeen") -->
+    <div class="menu-hint" id="menuHint" role="note" hidden>
+      <p>Tap the sprout for your <strong>homework</strong>, <strong>progress</strong>, <strong>messages</strong> and <strong>settings</strong>.</p>
+      <button type="button" class="btn btn-primary" id="menuHintOk">Got it</button>
+    </div>
     </div>
     <div class="stats">
       <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total topics</div></div>
@@ -1273,7 +1309,8 @@ TelaDB.start("student").then(() => {
     // Subjects
     const subjects = allSubjects();
     if (state.subject !== "All" && !subjects.includes(state.subject)) state.subject = "All";
-    $("subjectChips").innerHTML = subjects.map(s => chipHTML(s, s, state.subject === s)).join("");
+    $("subjectChips").innerHTML = (subjects.length > 1 ? chipHTML("All", "All subjects", state.subject === "All") : "") +
+      subjects.map(s => chipHTML(s, s, state.subject === s)).join("");
     // Subjects still to come get one quiet line rather than a chip each.
     const soon = COMING_SOON.filter(s => !subjects.includes(s));
     $("soonNote").textContent = soon.length ? `${soon.length > 1 ? soon.slice(0, -1).join(", ") + " and " + soon.at(-1) : soon[0]} coming soon` : "";
@@ -1348,7 +1385,8 @@ TelaDB.start("student").then(() => {
 
     if (!list.length) {
       $("grid").innerHTML = topics.length
-        ? `<div class="empty"><h3>No topics match</h3><p>Try a different search or clear your filters.</p></div>`
+        ? `<div class="empty"><h3>No topics match</h3><p>Try a different search, or start again with everything showing.</p>
+            <button type="button" class="btn btn-line" data-clear-filters>Clear search and filters</button></div>`
         : `<div class="empty"><h3>Your dashboard is empty</h3><p>Topics are added when you start homework your tutor sets. Open <b>Homework</b> in the menu to see what has been set.</p></div>`;
       return;
     }
@@ -4451,6 +4489,9 @@ TelaDB.start("student").then(() => {
   // Each slide has arrows either side of its title, just above the tree.
   // Biology's tree follows the exam board and course picked on the dashboard, with that board's categories as
   // boughs and each bough's topics in spec order.
+  // A tree with nothing started yet says how to grow it, rather than just showing bare branches.
+  const treeSeedHTML = `<div class="tree-seed"><svg width="22" height="22" viewBox="0 -1 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
+    <p><strong>Ready to grow.</strong> Answer a question on any topic and its twig grows its first leaves. Click a twig to start.</p></div>`;
   function treeSlideHTML(subject, i, subjects) {
     const list = shownTopics().filter(t => t.subject === subject).sort((a, b) => specIndex(a) - specIndex(b));
     const s = countBy(list, "status"), n = list.length || 1;
@@ -4463,7 +4504,7 @@ TelaDB.start("student").then(() => {
       <div class="tree-head">${subjects.length > 1 ? treeArrow(-1, i === 0) : ""}
         <h4 class="tree-title">${esc(subject)} <small>${list.length} topic${list.length === 1 ? "" : "s"}</small></h4>
         ${subjects.length > 1 ? treeArrow(1, i === subjects.length - 1) : ""}</div>${scope}
-      <div class="tree-wrap">${treeSVG(list, subject)}<div class="tree-tip" hidden></div></div>
+      <div class="tree-wrap">${!s.done && !s.doing && list.length ? treeSeedHTML : ""}${treeSVG(list, subject)}<div class="tree-tip" hidden></div></div>
       <ul class="tree-key">
         ${key("done", "Confident", s.done || 0)}${key("doing", "In progress", s.doing || 0)}${key("todo", "Not started", s.todo || 0)}
       </ul></section>`;
@@ -4677,7 +4718,17 @@ TelaDB.start("student").then(() => {
   function setMenuOpen(open) {
     $("menuWrap").classList.toggle("open", open);
     $("menuBtn").setAttribute("aria-expanded", String(open));
+    if (open) hideMenuHint();
   }
+  // The first time a student signs in, a hint points at the sprout. Opening the menu or "Got it" puts it away for good.
+  const MENU_HINT_KEY = "menuHintSeen";
+  function hideMenuHint() {
+    if ($("menuHint").hidden) return;
+    $("menuHint").hidden = true;
+    TelaDB.kvSet(MENU_HINT_KEY, Date.now());
+  }
+  $("menuHint").hidden = !!TelaDB.kvGet(MENU_HINT_KEY);
+  $("menuHintOk").addEventListener("click", hideMenuHint);
   $("menuBtn").addEventListener("click", () => setMenuOpen(!$("menuWrap").classList.contains("open")));
   document.addEventListener("click", e => { if (!e.target.closest("#menuWrap") || e.target === $("popMenu")) setMenuOpen(false); });
 
@@ -4782,6 +4833,14 @@ TelaDB.start("student").then(() => {
 
   // ---------- Card actions ----------
   $("grid").addEventListener("click", e => {
+    // "Clear search and filters" in the no-results message keeps the subject and resets everything else.
+    if (e.target.closest("[data-clear-filters]")) {
+      state.query = $("search").value = "";
+      state.grade = state.category = state.status = "All";
+      render();
+      $("search").focus();
+      return;
+    }
     const card = e.target.closest(".card");
     if (!card) return;
     const id = card.dataset.id;
