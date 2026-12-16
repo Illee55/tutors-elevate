@@ -67,7 +67,8 @@
     display: flex; align-items: center; justify-content: space-between;
     gap: 12px; flex-wrap: wrap;
   }
-  h1 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+  h1 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; }
+  .greet-sub { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.72); }
   .head-main { padding: 0 24px 60px; }
   /* Sprout emblem sits half in the dark strip, half in the main green */
   .emblem {
@@ -177,14 +178,11 @@
   .hw-late { color: var(--danger); font-weight: 600; }
   .hw-item.hw-overdue { border-color: var(--bad-line); border-left-color: var(--danger); background: var(--bad-bg); }
   .status.overdue { background: var(--danger); color: #fff; }
-  .hw-count-late { color: var(--danger); }
-  .hw-tabs { display: flex; gap: 4px; background: var(--grey-bg); border-radius: 10px; padding: 4px; margin-bottom: 14px; }
-  .hw-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; border: none; background: transparent;
-    border-radius: 8px; padding: 8px; font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; }
-  .hw-tab[aria-selected="true"] { background: var(--white); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .hw-tab-count { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--line); color: var(--ink); font-size: 12px; }
-  .hw-tab.has-overdue { color: var(--danger); }
-  .hw-tab.has-overdue .hw-tab-count { background: var(--danger); color: #fff; }
+  /* Homework list groups: Overdue (pinned first), To do, Finished */
+  .hw-group { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 8px; }
+  .hw-group:first-of-type { margin-top: 0; }
+  .hw-group.late { color: var(--danger); }
+  .hw-group-count { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--line); color: var(--ink); font-size: 12px; }
   .hw-note { font-size: 13px; margin-top: 4px; color: var(--ink); background: var(--brown-50); border-radius: 8px; padding: 6px 10px; white-space: pre-wrap; }
   .hw-item .status { cursor: default; }
   .hw-start { white-space: nowrap; }
@@ -1008,7 +1006,7 @@
 <header>
   <div class="head-strip">
     <div class="wrap head-row">
-      <h1 id="greeting">My Subjects</h1>
+      <h1 id="greeting">Hi</h1>
       <div class="head-actions">
         <div class="user-pill"><span class="avatar" id="avatar"></span><span id="userName"></span></div>
       </div>
@@ -1022,7 +1020,7 @@
       <svg width="36" height="36" viewBox="0 -1 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path class="draw" pathLength="1" d="M7 20h10"/><path class="draw d-stem" pathLength="1" d="M10 20c5.5-2.5.8-6.4 3-10"/><path class="draw d-leaf" pathLength="1" d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path class="draw d-leaf" pathLength="1" d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/><g class="new-leaf leaf-up"><path d="M12.5 10.2C10.2 8.6 9.6 4 11.3.6c1.9 2.8 2.3 6.6 1.2 9.6z"/></g><g class="new-leaf leaf-side"><path transform="translate(13.3 16.6) scale(-.65 .65) translate(-11.8 -13.1)" stroke-width="2.7" d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/></g></svg>
     </button>
     <nav class="pop-menu" id="popMenu" aria-label="Menu">
-      <button type="button" class="side-btn" style="--i:2" data-view="marathon">
+      <button type="button" class="side-btn" style="--i:2" data-view="marathon" title="Every question in a topic, one after another">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2.5 2.5M10 2h4M12 2v4M19 6l1.5-1.5"/></svg>
         <span>Marathon</span>
       </button>
@@ -1431,12 +1429,12 @@ TelaDB.start("student").then(() => {
       </article>`;
   }
 
-  // How many practice questions the topic has altogether, shown in the tile's footer.
+  // The tile's footer: how many questions a practice set gives, and how many the topic has to pick from.
   function questionCount(t) {
     const set = PRACTICE[practiceKey(t)];
     if (!set) return "";
-    const n = set.items.length;
-    return `<span class="q-count">${n} question${n === 1 ? "" : "s"}</span>`;
+    const n = set.items.length, per = Math.min(set.perSet, n);
+    return `<span class="q-count">${per < n ? `Sets of ${per} · ${n} in all` : `${n} question${n === 1 ? "" : "s"}`}</span>`;
   }
   function bestScoreHTML(t) {
     const best = bestScore(t);
@@ -1513,17 +1511,27 @@ TelaDB.start("student").then(() => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
-  // Unfinished homework whose due date has passed. It moves to the Overdue tab until it's finished.
+  // Unfinished homework whose due date has passed. It stays pinned under Overdue until it's finished.
   const isOverdue = hw => !!hw.due && hw.due < localToday() && homeworkStatus(hw) !== "done";
 
-  // The Homework panel opened from the menu: "Must do" holds homework still in time (and finished
-  // homework); "Overdue" holds anything late. hwTab is kept while the page is open.
-  let hwTab = "must";
+  // Due dates in words a student reads at a glance: "Due today", "Due Friday", "2 days late".
+  function dueText(due) {
+    const days = Math.round((new Date(due + "T12:00") - new Date(localToday() + "T12:00")) / 864e5);
+    if (days < -1) return `${-days} days late`;
+    if (days === -1) return "Was due yesterday";
+    if (days === 0) return "Due today";
+    if (days === 1) return "Due tomorrow";
+    if (days < 7) return `Due ${new Date(due + "T12:00").toLocaleDateString(undefined, { weekday: "long" })}`;
+    return `Due ${shortDate(due + "T12:00")}`;
+  }
+
+  // The Homework panel opened from the menu: one list, with anything overdue pinned at the top, then what's
+  // still to do (soonest first), then what's finished.
   function homeworkHTML() {
     const all = loadHomework().sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999") || a.setAt - b.setAt);
-    const overdue = all.filter(isOverdue), must = all.filter(hw => !isOverdue(hw));
-    const list = hwTab === "overdue" ? overdue : must;
-    const rows = list.map(hw => {
+    const overdue = all.filter(isOverdue), todo = all.filter(hw => !isOverdue(hw) && homeworkStatus(hw) !== "done"),
+      done = all.filter(hw => homeworkStatus(hw) === "done");
+    const row = hw => {
       const status = homeworkStatus(hw), late = isOverdue(hw);
       const label = status === "done" ? "Complete" : STATUS[status].label;
       return `<li class="hw-item${status === "done" ? " hw-done" : ""}${late ? " hw-overdue" : ""}">
@@ -1534,25 +1542,20 @@ TelaDB.start("student").then(() => {
             hw.questions ? `${hw.questions} question${hw.questions === 1 ? "" : "s"}` : "",
             // Older or partial items may lack who set them or when; those parts are left out rather than shown blank.
             hw.setByName || hw.setBy ? `Set by <strong>${esc(TelaMessages.properName(hw.setByName || hw.setBy))}</strong>${hw.setAt ? ` on ${shortDate(hw.setAt)}` : ""}` : "",
-            hw.due ? `<span class="${late ? "hw-late" : ""}">${late ? "Was due" : "Due"} ${shortDate(hw.due + "T12:00")}</span>` : ""
+            hw.due && status !== "done" ? `<span class="${late ? "hw-late" : ""}">${dueText(hw.due)}</span>` : ""
           ].filter(Boolean).join(" · ")}</div>
           ${hw.note ? `<div class="hw-note">${esc(hw.note)}</div>` : ""}
         </div>
         <span class="status ${late ? "overdue" : status}">${late ? "Overdue" : label}</span>
         <button type="button" class="btn ${status === "done" ? "btn-ghost" : "btn-primary"} hw-start" data-hw="${esc(hw.id)}">${status === "done" ? "Review" : status === "doing" ? "Continue" : "Start"}</button>
       </li>`;
-    });
-    const left = must.filter(hw => homeworkStatus(hw) !== "done").length;
-    const tab = (id, name, n) => `<button type="button" class="hw-tab${id === "overdue" && n ? " has-overdue" : ""}" role="tab" data-hw-tab="${id}"
-      aria-selected="${hwTab === id}">${name}<span class="hw-tab-count">${n}</span></button>`;
-    const note = hwTab === "overdue"
-      ? (list.length ? `<p class="hw-count hw-count-late">${list.length} overdue. Finish ${list.length === 1 ? "it" : "these"} as soon as you can.</p>` : "")
-      : (list.length ? `<p class="hw-count">${left ? `${left} to do` : "All done. Nice work!"}</p>` : "");
-    const empty = hwTab === "overdue" ? "Nothing overdue. Well done for keeping up!"
-      : overdue.length ? "Nothing else to do right now. Check the Overdue tab." : "No homework set right now. When your tutor sets a topic, it will appear here.";
-    return `<div class="hw-tabs" role="tablist">${tab("must", "Must do", left)}${tab("overdue", "Overdue", overdue.length)}</div>
-      ${note}
-      ${rows.length ? `<ul class="hw-list">${rows.join("")}</ul>` : `<p class="hw-empty">${empty}</p>`}`;
+    };
+    const group = (title, list, cls = "") => list.length
+      ? `<h3 class="hw-group${cls}">${title}<span class="hw-group-count">${list.length}</span></h3><ul class="hw-list">${list.map(row).join("")}</ul>` : "";
+    if (!all.length) return `<p class="hw-empty">No homework set right now. When your tutor sets a topic, it will appear here.</p>`;
+    return `${overdue.length ? ""
+        : todo.length ? "" : `<p class="hw-count">All done. Nice work!</p>`}
+      ${group("Overdue", overdue, " late")}${group("To do", todo)}${group("Finished", done)}`;
   }
 
   // Keeps the menu badge (homework still to do) up to date, and the panel if it's open.
@@ -1564,6 +1567,18 @@ TelaDB.start("student").then(() => {
     renderMenuCount();
     if ($("drawerOverlay").classList.contains("open") && $("drawerTitle").textContent === "Homework") $("drawerBody").innerHTML = homeworkHTML();
     renderToday();
+    renderGreeting();
+  }
+
+  // "Hi Demo" plus what's most pressing: overdue homework, else the next due date, else nothing.
+  function renderGreeting() {
+    const first = account.displayName.split(" ")[0];
+    const open = loadHomework().filter(hw => homeworkStatus(hw) !== "done"), late = open.filter(isOverdue).length;
+    const next = open.filter(hw => hw.due && !isOverdue(hw)).sort((a, b) => a.due.localeCompare(b.due))[0];
+    const sub = late ? `${late} homework overdue`
+      : next ? `${open.length} homework to do, next ${dueText(next.due).replace(/^Due /, "due ")}`
+      : open.length ? `${open.length} homework to do` : "";
+    $("greeting").innerHTML = `Hi ${esc(first)}${sub ? `<span class="greet-sub">${sub}</span>` : ""}`;
   }
 
   // "Up next" at the top of the dashboard: homework still to do (overdue first), and up to three topics in progress,
@@ -1585,7 +1600,7 @@ TelaDB.start("student").then(() => {
       const late = isOverdue(hw);
       return `<li class="today-item${late ? " late" : ""}">
         <div class="today-main"><span class="today-title">${esc(hw.title)}</span>
-          <span class="today-meta">${esc(hw.subject || "")}${hw.due ? ` · <span class="${late ? "hw-late" : ""}">${late ? "Was due" : "Due"} ${shortDate(hw.due + "T12:00")}</span>` : ""}</span></div>
+          <span class="today-meta">${esc(hw.subject || "")}${hw.due ? ` · <span class="${late ? "hw-late" : ""}">${dueText(hw.due)}</span>` : ""}</span></div>
         <button type="button" class="btn btn-primary" data-hw="${esc(hw.id)}">${homeworkStatus(hw) === "doing" ? "Continue" : "Start"}</button>
       </li>`;
     });
@@ -1787,10 +1802,12 @@ TelaDB.start("student").then(() => {
   // (Opened from the Desktop, browsers hide which file an error came from, so loadError isn't always set.)
   if (window.QUESTION_BANK && (QUESTION_BANK.loadError || !Object.keys(QUESTION_BANK.topics).length)) {
     console.warn("questions.js: " + (QUESTION_BANK.loadError || "no questions were loaded"));
-    setTimeout(() => toast("Couldn't load questions.js. Check it for a missing comma, quote or bracket.", true), 600);
+    // Students see a plain message; the technical detail goes to the console for whoever fixes it.
+    console.warn("Couldn't load questions.js. Check it for a missing comma, quote or bracket.");
+    setTimeout(() => toast("Questions didn't load. Refresh the page, and tell your tutor if it keeps happening.", true), 600);
   } else if (bankProblems.length) {
     bankProblems.forEach(p => console.warn("questions.js: " + p));
-    setTimeout(() => toast(`questions.js: ${bankProblems.length} question(s) skipped. See the browser console.`, true), 600);
+    setTimeout(() => toast(`${bankProblems.length} question${bankProblems.length === 1 ? "" : "s"} couldn't be shown. Everything else works; please tell your tutor.`, true), 600);
   }
 
   // Picks a random set of questions, shown in the order they appear in questions.js.
@@ -4603,8 +4620,8 @@ TelaDB.start("student").then(() => {
     const groups = [...new Set(marathonTopics().map(marathonGroup))]
       .sort((a, b) => (GRADES.indexOf(a) + 1 || 99) - (GRADES.indexOf(b) + 1 || 99) || a.localeCompare(b));
     return `
-      <p class="d-note mara-intro">Pick a topic and work through <b>every</b> question it has, one after another.
-        Save as you go: your marathon answers are kept separately from your usual practice sets.</p>
+      <p class="d-note mara-intro">Usual practice gives you a short set of questions at a time. A marathon gives you <b>every</b> question a topic has, one after another, for when you want to master it.
+        Your marathon answers are kept apart from your usual practice sets.</p>
       <div class="mara-filters">
         <label class="d-field">Search<input type="search" id="maraSearch" value="${esc(marathonFilter.q)}" placeholder="Search topics…" autocomplete="off"></label>
         <label class="d-field">Show<select id="maraGroup">
@@ -4615,7 +4632,7 @@ TelaDB.start("student").then(() => {
       <div id="maraList">${marathonListHTML()}</div>`;
   }
 
-  const DRAWER_VIEWS = { homework: ["Homework", homeworkHTML], marathon: ["Marathon", renderMarathon], messages: ["Messages", renderMessages], settings: ["Settings", renderSettings] };
+  const DRAWER_VIEWS = { homework: ["Homework", homeworkHTML], marathon: ["Marathon: every question in a topic", renderMarathon], messages: ["Messages", renderMessages], settings: ["Settings", renderSettings] };
 
   // Progress opens as a pop-up in the middle of the screen rather than a side panel.
   function openProgress() {
@@ -4797,8 +4814,6 @@ TelaDB.start("student").then(() => {
   $("drawerOverlay").addEventListener("click", e => { if (e.target === $("drawerOverlay")) closeDrawer(); });
 
   $("drawerBody").addEventListener("click", e => {
-    const hwTabBtn = e.target.closest("[data-hw-tab]");
-    if (hwTabBtn) { hwTab = hwTabBtn.dataset.hwTab; $("drawerBody").innerHTML = homeworkHTML(); return; }
     const hwBtn = e.target.closest("[data-hw]");
     if (hwBtn) { closeDrawer(); startHomework(hwBtn.dataset.hw); return; }
     const mara = e.target.closest("[data-marathon]");
@@ -4947,7 +4962,6 @@ TelaDB.start("student").then(() => {
   $("sort").addEventListener("change", e => { state.sort = e.target.value; renderCards(); });
 
 
-  $("greeting").textContent = `${account.displayName}'s Subjects`;
   $("userName").textContent = currentUser;
   $("avatar").textContent = account.displayName.charAt(0).toUpperCase();
   // If this page is restored from cache via Forward after signing out (or switching
