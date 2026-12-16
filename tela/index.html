@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>try { if (localStorage.getItem("tela.motionOff")) document.documentElement.classList.add("no-motion"); } catch (e) {}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TutorsElevateLearningApp — Subjects</title>
@@ -839,6 +840,13 @@
   .d-section { margin-bottom: 26px; }
   .d-section h3 { font-size: var(--fs-base); font-weight: 700; color: var(--ink); margin-bottom: 10px; }
   .d-note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .d-switch { display: flex; align-items: center; gap: 10px; font-size: var(--fs-base); font-weight: 600; cursor: pointer; }
+  .d-switch input { width: 20px; height: 20px; accent-color: var(--green-700); cursor: pointer; }
+  /* Settings > Display > Turn off all animations: everything jumps straight to its end state */
+  .no-motion *, .no-motion *::before, .no-motion *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
   /* Progress pop-up: a tree with a twig for every topic */
   .progress-modal {
     background: var(--white); border-radius: 18px; width: 100%; max-width: 720px; max-height: calc(100vh - 32px);
@@ -4018,7 +4026,7 @@ TelaDB.start("student").then(() => {
     const parts = [...$("practiceBody").querySelectorAll(".part")];
     const next = parts[parts.indexOf(partEl) + 1];
     setTimeout(() => {
-      (next || $("practiceDone")).scrollIntoView({ behavior: "smooth", block: "center" });
+      (next || $("practiceDone")).scrollIntoView({ behavior: scrollMotion(), block: "center" });
       const field = next && (next.querySelector(".col-cell[data-start]") ||
         next.querySelector("input:not([type=hidden]):not(.col-carry), textarea"));
       if (field) field.focus({ preventScroll: true });
@@ -4361,7 +4369,7 @@ TelaDB.start("student").then(() => {
   $("finishOther").addEventListener("click", () => {
     closeFinish();
     hidePractice();
-    $("grid").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("grid").scrollIntoView({ behavior: scrollMotion(), block: "start" });
   });
   $("finishReview").addEventListener("click", closeFinish);
   $("finishOverlay").addEventListener("click", e => { if (e.target === $("finishOverlay")) closeFinish(); });
@@ -4622,11 +4630,29 @@ TelaDB.start("student").then(() => {
       </div>`;
   }
 
+  // Settings > Display can turn every animation off (kv "motionOff"). It's also copied to this browser's storage so
+  // the next visit starts still before the account has loaded (see the first script in the page head).
+  const MOTION_OFF_KEY = "motionOff";
+  // Scrolling done from script glides, unless animations are off.
+  function scrollMotion() { return document.documentElement.classList.contains("no-motion") ? "instant" : "smooth"; }
+  function setMotionOff(off) {
+    document.documentElement.classList.toggle("no-motion", off);
+    try { localStorage.setItem("tela.motionOff", off ? "1" : ""); } catch (e) {}
+    TelaDB.kvSet(MOTION_OFF_KEY, off);
+  }
+  document.documentElement.classList.toggle("no-motion", !!TelaDB.kvGet(MOTION_OFF_KEY));
+  try { localStorage.setItem("tela.motionOff", TelaDB.kvGet(MOTION_OFF_KEY) ? "1" : ""); } catch (e) {}
+
   function renderSettings() {
     return `
       <div class="d-section"><h3>Account</h3>
         <label class="d-field">Username<input value="${esc(currentUser)}" readonly></label>
         <label class="d-field">Name<input value="${esc(account.displayName)}" readonly></label>
+      </div>
+      <div class="d-section"><h3>Display</h3>
+        <label class="d-switch"><input type="checkbox" id="setMotionOff"${TelaDB.kvGet(MOTION_OFF_KEY) ? " checked" : ""}>
+          <span>Turn off all animations</span></label>
+        <p class="d-note">Stops the moving sprout, pop-ups and growing trees. Everything still works, it just appears straight away.</p>
       </div>
       <div class="d-section"><h3>Progress</h3>
         <div class="d-actions">
@@ -4734,7 +4760,7 @@ TelaDB.start("student").then(() => {
     const strip = $("treeStrip");
     return strip ? Math.round(strip.scrollLeft / (strip.clientWidth || 1)) : 0;
   }
-  function showTree(i, behavior = "smooth") {
+  function showTree(i, behavior = scrollMotion()) {
     const strip = $("treeStrip");
     if (!strip) return;
     i = Math.max(0, Math.min(i, strip.children.length - 1));
@@ -4911,6 +4937,7 @@ TelaDB.start("student").then(() => {
     $("maraList").innerHTML = marathonListHTML();
   });
   $("drawerBody").addEventListener("change", e => {
+    if (e.target.id === "setMotionOff") { setMotionOff(e.target.checked); return; }
     if (e.target.id === "maraGroup") {
       marathonFilter.group = e.target.value;
       $("maraList").innerHTML = marathonListHTML();
