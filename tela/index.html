@@ -142,6 +142,9 @@
   .btn-ghost:hover { background: var(--grey-bg); }
   .btn-danger { background: transparent; color: var(--danger); }
   .btn-danger:hover { background: #fdecea; }
+  /* Red go-ahead for things that can't be undone (askConfirm danger), and a red outline for the button that leads there */
+  .btn-danger-solid { background: var(--danger); color: #fff; }
+  .btn-danger-solid:hover { filter: brightness(.92); }
 
   .stats {
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
@@ -946,6 +949,8 @@
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .btn-line { background: var(--white); color: var(--ink); border: 1.5px solid var(--line); }
   .btn-line:hover { border-color: var(--green-600); }
+  .btn-line.danger { color: var(--danger); border-color: var(--bad-line); }
+  .btn-line.danger:hover { border-color: var(--danger); background: #fdecea; }
 
   @media (max-width: 720px) {
     /* A tighter fan so the outer labels stay on screen */
@@ -1134,15 +1139,14 @@
   </div>
 </div>
 
-<!-- Save-before-leaving prompt for practice questions -->
-<div class="overlay confirm-overlay" id="saveOverlay">
-  <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="saveTitle" aria-describedby="saveText">
-    <h3 id="saveTitle">Save your progress?</h3>
-    <p id="saveText">You've answered questions since you last saved. Save your answers so you can carry on where you left off next time?</p>
+<!-- Asks before anything that throws work away (see askConfirm) -->
+<div class="overlay confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <h3 id="confirmTitle"></h3>
+    <p id="confirmText"></p>
     <div class="confirm-actions">
-      <button type="button" class="btn btn-ghost" id="saveCancel">Keep practising</button>
-      <button type="button" class="btn btn-danger" id="saveDiscard">Don't save</button>
-      <button type="button" class="btn btn-primary" id="saveConfirm">Save progress</button>
+      <button type="button" class="btn btn-ghost" id="confirmCancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="confirmOk"></button>
     </div>
   </div>
 </div>
@@ -1843,15 +1847,15 @@ TelaDB.start("student").then(() => {
   const practiceKey = t => t.title.trim().toLowerCase();
   // practiceSaved holds the open set's answers; each is saved as soon as it's given.
   // practicePicked lists the ids of the questions chosen for this student's current set.
-  let practiceOpen = null, practiceSaved = {}, practiceSpecs = {}, practiceDirty = false, practicePicked = [];
-  let practiceTopicId = null, practiceStatusAtOpen = null, practicePerSet = 0;
+  let practiceOpen = null, practiceSaved = {}, practiceSpecs = {}, practicePicked = [];
+  let practiceTopicId = null, practicePerSet = 0;
   // Marathon mode gives every question in the topic, kept apart from the student's usual set.
   let practiceMarathon = false;
   // A homework redo: the set cut down to the questions answered wrong (saved with retry: true, so it isn't topped
   // back up to full size).
   let practiceRetry = false;
   // Active time spent on the open set (activity.js counts it), and how long it took once every answer was right.
-  let practiceTime = { ms: 0, doneIn: null }, practiceDoneAtOpen = null;
+  let practiceTime = { ms: 0, doneIn: null };
 
   // Reads an expression like "3a − 2b + a²" into like terms. Returns null if it can't be read.
   // "simplified" is false if a like term appears twice or a term is zero.
@@ -1925,7 +1929,6 @@ TelaDB.start("student").then(() => {
     practiceSaved = answers;
     practiceRetry = true;
     savePractice();
-    practiceDirty = false;
     return true;
   }
   // Homework finished with some answers wrong: true if the open set is fully answered, not all right, and its
@@ -3879,7 +3882,6 @@ TelaDB.start("student").then(() => {
     }
     practiceSaved[id] = saved;
     savePractice();
-    practiceDirty = false;
     partEl.classList.toggle("correct", !!result && result.correct);
     partEl.classList.toggle("incorrect", !!result && !result.correct);
     partEl.querySelector(".feedback").innerHTML = feedbackHTML(spec, result, saved);
@@ -3970,16 +3972,13 @@ TelaDB.start("student").then(() => {
     practicePerSet = marathon ? set.items.length : Math.min(homeworkQuestionCount(topic) || set.perSet, set.items.length);
     const data = loadPractice();
     practiceSaved = data.answers || {};
-    practiceDirty = false;
     practiceTime = loadTopicTime();
-    practiceDoneAtOpen = practiceTime.doneIn;
     practiceRetry = !marathon && !!data.retry;
     if (marathon) {
       // Every question, in the order they're written in questions.js.
       practicePicked = set.items.map(it => it.id);
       $("practiceNew").textContent = "Start again";
       practiceTopicId = topic.id;
-      practiceStatusAtOpen = topic.status;
       $("practiceTitle").textContent = "Marathon: " + set.title;
       return showPractice();
     }
@@ -4001,7 +4000,6 @@ TelaDB.start("student").then(() => {
     // With more questions than fit in a set, a new attempt gets different ones; otherwise it's the same questions again.
     $("practiceNew").textContent = practicePerSet < set.items.length ? "New questions" : "Start again";
     practiceTopicId = topic.id;
-    practiceStatusAtOpen = topic.status;
     // Finished homework with some answers wrong comes back as just the wrong questions.
     const redo = needsRedo(topic) && redoWrong();
     $("practiceTitle").textContent = PRACTICE[practiceOpen].title + (practiceRetry ? ": redo" : "");
@@ -4016,51 +4014,40 @@ TelaDB.start("student").then(() => {
     const firstOpen = $("practiceBody").querySelector(".part:not(.correct) :is(input:not([type=hidden]), textarea)");
     if (firstOpen) setTimeout(() => firstOpen.focus({ preventScroll: true }), 50);
   }
-  // Leaving with unsaved answers asks first; otherwise it just closes.
+  // The app's own "Are you sure?" box, in place of the browser's. Resolves true if the student goes ahead.
+  // danger: true makes the go-ahead button red, for things that can't be undone.
+  function askConfirm({ title, text, ok, danger = false }) {
+    $("confirmTitle").textContent = title;
+    $("confirmText").textContent = text;
+    $("confirmOk").textContent = ok;
+    $("confirmOk").className = `btn ${danger ? "btn-danger-solid" : "btn-primary"}`;
+    const back = document.activeElement;
+    $("confirmOverlay").classList.add("open");
+    $("confirmCancel").focus();
+    return new Promise(resolve => {
+      const done = yes => {
+        $("confirmOverlay").classList.remove("open");
+        $("confirmOk").onclick = $("confirmCancel").onclick = $("confirmOverlay").onclick = null;
+        if (back && back.isConnected) back.focus();
+        resolve(yes);
+      };
+      $("confirmOk").onclick = () => done(true);
+      $("confirmCancel").onclick = () => done(false);
+      $("confirmOverlay").onclick = e => { if (e.target === $("confirmOverlay")) done(false); };
+    });
+  }
+  // Answers save the moment they're marked, so closing never needs to ask.
   function closePractice() {
     if (!practiceOpen) return;
-    if (practiceDirty) {
-      $("saveOverlay").classList.add("open");
-      $("saveConfirm").focus();
-      return;
-    }
     hidePractice();
   }
   function hidePractice() {
-    $("saveOverlay").classList.remove("open");
     $("practiceOverlay").classList.remove("open");
     document.body.style.overflow = "";
     saveTopicTime();
     practiceOpen = null;
-    practiceDirty = false;
     practiceMarathon = false;
   }
-  function savePracticeProgress() {
-    savePractice();
-    practiceDirty = false;
-    updatePracticeScore();
-    toast("Progress saved");
-  }
-
-  $("saveConfirm").addEventListener("click", () => { savePracticeProgress(); hidePractice(); });
-  $("saveDiscard").addEventListener("click", () => {
-    // Throwing the answers away also undoes any status change they caused.
-    const topic = topics.find(t => t.id === practiceTopicId);
-    if (topic && topic.status !== practiceStatusAtOpen) {
-      topic.status = practiceStatusAtOpen;
-      save();
-      render();
-    }
-    // ...and a finish time the thrown-away answers set (the time spent still counts).
-    if (practiceDoneAtOpen === null) practiceTime.doneIn = null;
-    hidePractice();
-  });
-  $("saveCancel").addEventListener("click", () => $("saveOverlay").classList.remove("open"));
-
-  // Closing the tab or navigating away can't show the custom pop-up, so use the browser's own warning.
-  window.addEventListener("beforeunload", e => {
-    if (practiceOpen && practiceDirty) { e.preventDefault(); e.returnValue = ""; }
-  });
 
   $("practiceBody").addEventListener("click", e => {
     const part = e.target.closest(".part");
@@ -4228,13 +4215,24 @@ TelaDB.start("student").then(() => {
     const pts = svg && readPoints(e.target.value);
     if (svg) drawPlotted(svg, pts || []);
   });
+  // Each question has one try, so Enter asks first: the first press says what will happen, a second press checks.
+  // (The Check button checks straight away.) Typing again cancels the first press.
   $("practiceBody").addEventListener("keydown", e => {
-    if (e.key === "Enter" && e.target.matches(".part:not(.locked) input")) { e.preventDefault(); checkPart(e.target.closest(".part")); }
+    if (e.key !== "Enter" || !e.target.matches(".part:not(.locked) input")) return;
+    e.preventDefault();
+    const part = e.target.closest(".part"), value = e.target.value.trim();
+    if (!value || part.dataset.armed === value) { delete part.dataset.armed; checkPart(part); return; }
+    part.dataset.armed = value;
+    part.querySelector(".feedback").textContent = "Press Enter again to check. You get one try.";
+  });
+  $("practiceBody").addEventListener("input", e => {
+    const part = e.target.closest(".part[data-armed]");
+    if (part) { delete part.dataset.armed; part.querySelector(".feedback").textContent = ""; }
   });
   $("practiceClose").addEventListener("click", closePractice);
   $("practiceOverlay").addEventListener("click", e => { if (e.target === $("practiceOverlay")) closePractice(); });
-  $("practiceNew").addEventListener("click", () => {
-    if (Object.keys(practiceSaved).length && !confirm("Start a new attempt? Your answers here will be cleared, but your best score is kept.")) return;
+  $("practiceNew").addEventListener("click", async () => {
+    if (Object.keys(practiceSaved).length && !await askConfirm({ title: "Start a new attempt?", text: "Your answers here will be cleared. Your best score is kept.", ok: "Start again" })) return;
     newAttempt();
   });
   // A fresh attempt at the open topic: new questions when there are more than fit in a set, otherwise the same ones again.
@@ -4256,7 +4254,6 @@ TelaDB.start("student").then(() => {
     practiceRetry = false;
     $("practiceTitle").textContent = set.title;
     savePractice();
-    practiceDirty = false;
     restartTopicTime();
     renderPractice();
     $("practiceBody").scrollTop = 0;
@@ -4572,12 +4569,12 @@ TelaDB.start("student").then(() => {
       </div>
       <div class="d-section"><h3>Progress</h3>
         <div class="d-actions">
-          <button type="button" class="btn btn-line" id="setReset">Reset all progress</button>
+          <button type="button" class="btn btn-line danger" id="setReset">Reset all progress</button>
         </div>
         <p class="d-note">Resetting sets every topic back to "Not started" and clears your saved practice answers and best scores.</p>
       </div>
       <div class="d-section"><h3>Session</h3>
-        <div class="d-actions"><button type="button" class="btn btn-danger" id="setLogout">Sign out</button></div>
+        <div class="d-actions"><button type="button" class="btn btn-line" id="setLogout">Sign out</button></div>
       </div>`;
   }
 
@@ -4698,7 +4695,10 @@ TelaDB.start("student").then(() => {
     else if (board || course) {
       // Redraw the trees for the new board or course, staying on the same tree and keeping the chip focused.
       const at = treeIndex(), scroll = $("progressBody").scrollTop, attr = board ? "data-tree-board" : "data-tree-course";
-      setScope(board ? "board" : "course", (board || course).getAttribute(attr));
+      const value = (board || course).getAttribute(attr), changed = state[board ? "board" : "course"] !== value;
+      setScope(board ? "board" : "course", value);
+      // The dashboard follows the tree's board and course, so say so rather than change it silently.
+      if (changed) toast(`Your Biology topics now show ${value}`);
       $("progressBody").innerHTML = renderProgress();
       $("treeStrip").addEventListener("scroll", () => { hideTreeTip(); markTreeTab(); }, { passive: true });
       showTree(at, "instant");
@@ -4782,7 +4782,8 @@ TelaDB.start("student").then(() => {
   }
   document.addEventListener("keydown", e => {
     if (e.key !== "Tab") return;
-    const box = $("drawerOverlay").classList.contains("open") ? $("drawer")
+    const box = $("confirmOverlay").classList.contains("open") ? $("confirmOverlay").firstElementChild
+      : $("drawerOverlay").classList.contains("open") ? $("drawer")
       : $("progressOverlay").classList.contains("open") ? $("progressOverlay").firstElementChild : null;
     if (!box) return;
     const els = [...box.querySelectorAll('button, [href], input, select, textarea, [tabindex]')]
@@ -4831,12 +4832,15 @@ TelaDB.start("student").then(() => {
       return;
     }
     const id = e.target.id;
-    if (id === "setReset" && confirm("Set every topic back to Not started and clear all your saved practice answers? This can't be undone.")) {
+    if (id === "setReset") askConfirm({ title: "Reset all your progress?",
+      text: "Every topic goes back to Not started, and your saved answers and best scores are deleted. This can't be undone.",
+      ok: "Reset everything", danger: true }).then(yes => {
+      if (!yes) return;
       topics.forEach(t => { t.status = "todo"; });
       TelaDB.kvKeys().filter(k => k.startsWith(PRACTICE_PREFIX) || k.startsWith(MARATHON_PREFIX) || k.startsWith(STORAGE_KEY + ".seen.")
         || k.startsWith(TIME_PREFIX) || k.startsWith(MARATHON_TIME_PREFIX) || k.startsWith(BEST_PREFIX)).forEach(TelaDB.kvRemove);
       save(); render(); toast("Progress reset");
-    }
+    });
     if (id === "setLogout") signOut();
   });
   // ---------- Messages: switching conversation, sending, quick "Ask about" buttons ----------
@@ -4889,10 +4893,10 @@ TelaDB.start("student").then(() => {
   // ---------- Keyboard shortcuts ----------
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
+      if ($("confirmOverlay").classList.contains("open")) { $("confirmCancel").click(); return; }
       if ($("menuWrap").classList.contains("open")) { setMenuOpen(false); $("menuBtn").focus(); return; }
       if ($("progressOverlay").classList.contains("open")) { closeProgress(); return; }
       if (drawerView) { closeDrawer(); return; }
-      if ($("saveOverlay").classList.contains("open")) { $("saveOverlay").classList.remove("open"); return; }
       if ($("finishOverlay").classList.contains("open")) { closeFinish(); return; }
       closePractice();
     }
