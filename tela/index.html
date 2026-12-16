@@ -197,6 +197,14 @@
   .today { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px 32px; margin-bottom: 16px; }
   .today[hidden] { display: none; }
   .today h2 { font-size: var(--fs-md); font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
+  .today-toggle { all: unset; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; border-radius: 6px; }
+  .today-toggle:focus-visible { outline: 3px solid var(--green-600); outline-offset: 3px; }
+  .today-count { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--brown-100); font-size: var(--fs-xs); text-align: center; }
+  .today-chev { color: var(--muted); transition: transform .2s ease; }
+  .today.collapsed .today-chev { transform: rotate(-90deg); }
+  .today.collapsed .today-list, .today.collapsed .today-more { display: none; }
+  .today.collapsed h2 { margin-bottom: 0; }
+  @media (prefers-reduced-motion: reduce) { .today-chev { transition: none; } }
   .today-list { list-style: none; }
   .today-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
   .today-item:first-child { border-top: none; padding-top: 2px; }
@@ -1659,9 +1667,14 @@ TelaDB.start("student").then(() => {
       </li>`;
     });
     const more = open.length > 3 ? `<button type="button" class="today-more" data-all-hw>See all ${open.length} pieces of homework</button>` : "";
+    // Either heading folds the whole panel down to just its headings (kv "todayCollapsed", remembered between visits).
+    const collapsed = !!TelaDB.kvGet("todayCollapsed");
+    const head = (text, n) => `<h2><button type="button" class="today-toggle" aria-expanded="${!collapsed}">${text}<span class="today-count">${n}</span>
+      <svg class="today-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>`;
+    $("today").classList.toggle("collapsed", collapsed);
     $("today").innerHTML =
-      (hwRows.length ? `<div class="today-col"><h2>Homework to do</h2><ul class="today-list">${hwRows.join("")}</ul>${more}</div>` : "") +
-      (carryRows.length ? `<div class="today-col"><h2>Pick up where you left off</h2><ul class="today-list">${carryRows.join("")}</ul></div>` : "");
+      (hwRows.length ? `<div class="today-col">${head("Homework to do", open.length)}<ul class="today-list">${hwRows.join("")}</ul>${more}</div>` : "") +
+      (carryRows.length ? `<div class="today-col">${head("Pick up where you left off", carryRows.length)}<ul class="today-list">${carryRows.join("")}</ul></div>` : "");
   }
 
   // Starting homework opens that topic's questions, adding the topic to the dashboard first if it isn't there.
@@ -5020,6 +5033,12 @@ TelaDB.start("student").then(() => {
   }
 
   $("today").addEventListener("click", e => {
+    if (e.target.closest(".today-toggle")) {
+      const collapsed = $("today").classList.toggle("collapsed");
+      TelaDB.kvSet("todayCollapsed", collapsed);
+      $("today").querySelectorAll(".today-toggle").forEach(b => b.setAttribute("aria-expanded", String(!collapsed)));
+      return;
+    }
     const hw = e.target.closest("[data-hw]"), topic = e.target.closest("[data-topic]");
     if (hw) startHomework(hw.dataset.hw);
     else if (topic) { const t = topics.find(x => x.id === topic.dataset.topic); if (t) openPractice(t); }
