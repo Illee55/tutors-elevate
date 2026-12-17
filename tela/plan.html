@@ -78,7 +78,7 @@
   .cal-head h2 { font-size: var(--fs-lg); letter-spacing: -.01em; min-width: 9em; }
   .cal-tools { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   /* Both lists use the site's own drop-down (dropdown.js), like the dashboard */
-  .cal-tools .dd { min-width: 160px; }
+  .cal-tools .dd { min-width: 130px; }
   .cal-tools .dd-btn, .add .dd-btn { font-size: 14px; }
   .weekdays, .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
   .weekdays { margin-bottom: 6px; }
@@ -122,6 +122,9 @@
   .add { display: flex; gap: 8px; margin-top: 16px; }
   .add .dd { flex: 1; }
   .note { font-size: var(--fs-sm); color: var(--green-800); margin-top: 10px; min-height: 1.2em; }
+  .note .link-btn { margin-left: 4px; padding: 2px 6px; }
+  .btn-remove { color: var(--danger); }
+  .btn-remove:hover:not(:disabled) { border-color: var(--danger); background: var(--bad-bg); }
 
   /* Phones: the days get small, so each shows coloured marks instead of names; the day's details sit underneath */
   @media (max-width: 900px) {
@@ -133,6 +136,8 @@
     main { padding: 0 16px 48px; }
     .panel { padding: 14px; }
     .weekdays, .month { gap: 3px; }
+    .cal-tools { width: 100%; margin-left: 0; display: grid; grid-template-columns: 1fr 1fr; }
+    .cal-tools .dd { min-width: 0; }
     .day { min-height: 54px; padding: 4px; align-items: center; }
     .day .num { align-self: center; }
     .chip { font-size: 0; width: 8px; height: 8px; padding: 0; border-radius: 50%; display: inline-block; }
@@ -227,6 +232,7 @@
           <button type="button" class="btn btn-line" id="todayBtn">Today</button>
           <label class="visually-hidden" for="subjectSelect">Subject</label>
           <select id="subjectSelect"></select>
+          <button type="button" class="btn btn-line btn-remove" id="clearPlan">Remove all</button>
           <button type="button" class="btn btn-primary" id="autoFill">Plan my weeks</button>
         </div>
       </div>
@@ -362,7 +368,21 @@ TelaDB.start("student").then(() => {
         <button type="button" class="btn btn-primary" id="addBtn"${options.length ? "" : " disabled"}>Add</button></div>`}`;
   }
 
-  function render() { renderMonth(); renderDay(); }
+  function render() { renderMonth(); renderDay(); $("clearPlan").disabled = !Object.keys(plan).length; }
+
+  // Remove all: takes every planned topic off the calendar (homework and what was practised stay). Undo puts them back.
+  $("clearPlan").addEventListener("click", () => {
+    const before = plan, count = Object.values(plan).reduce((n, list) => n + list.length, 0);
+    plan = {};
+    savePlan(); render();
+    $("note").innerHTML = `Removed ${count} planned topic${count === 1 ? "" : "s"}. <button type="button" class="link-btn" id="undoClear">Undo</button>`;
+    $("undoClear").addEventListener("click", () => {
+      plan = before;
+      savePlan(); render();
+      $("note").textContent = "Your plan is back.";
+    });
+    $("undoClear").focus();
+  });
 
   $("month").addEventListener("click", e => {
     const b = e.target.closest("[data-day]");
