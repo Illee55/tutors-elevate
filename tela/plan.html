@@ -183,11 +183,20 @@
   .topic-tools span { margin-right: auto; }
   .link-btn { border: none; background: none; color: var(--green-700); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; padding: 4px 8px; border-radius: 6px; }
   .link-btn:hover { background: var(--green-50); }
-  .topic-list { list-style: none; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
-  .topic-list label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-  .topic-list label:hover { background: var(--brown-50); }
+  /* Topics as a grid of tiles; a ticked tile is tinted green */
+  .topic-list {
+    list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); gap: 8px;
+    max-height: 340px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 2px 2px;
+  }
+  .topic-list li { display: flex; }
+  .topic-list label {
+    flex: 1; display: flex; gap: 10px; align-items: flex-start; padding: 10px; min-height: 64px; cursor: pointer; font-size: 14px; font-weight: 500;
+    border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); transition: border-color .15s, background .15s;
+  }
+  .topic-list label:hover { border-color: var(--green-600); }
+  .topic-list label:has(input:checked) { border-color: var(--green-600); background: var(--green-50); }
   .topic-list input { margin-top: 2px; }
-  .topic-list small { display: block; font-size: var(--fs-xs); color: var(--muted); }
+  .topic-list small { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
   @media (max-width: 620px) {
     .overlay { padding: 0; align-items: flex-end; }
     .planner { border-radius: 16px 16px 0 0; max-height: 92vh; }
@@ -494,7 +503,7 @@ TelaDB.start("student").then(() => {
       ${list.length ? `<div class="topic-tools"><span id="pTicked">${ticked} of ${list.length} ticked</span>
         <button type="button" class="link-btn" data-tick="all">Tick all</button><button type="button" class="link-btn" data-tick="none">Untick all</button></div>
         <ul class="topic-list">${list.map(t => `<li><label><input type="checkbox" data-topic="${esc(t.title)}"${skip.has(norm(t.title)) ? "" : " checked"}>
-          <span>${esc(t.title)}<small>${esc([subjects.length > 1 && t.subject, t.grade, STATUS_TEXT[t.status || "todo"]].filter(Boolean).join(" · "))}</small></span></label></li>`).join("")}</ul>`
+          <span>${esc(t.title)}<small>${esc([prefs.subjects.length > 1 && t.subject, t.grade, STATUS_TEXT[t.status || "todo"]].filter(Boolean).join(" · "))}</small></span></label></li>`).join("")}</ul>`
         : `<p class="empty">No topics match. Turn on more of the options above.</p>`}
 
       <h3>Order</h3>
