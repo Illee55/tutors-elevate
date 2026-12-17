@@ -149,6 +149,8 @@
   }
   .stat-num { font-size: var(--fs-xl); font-weight: 700; color: var(--white); line-height: 1.3; }
   .stat-label { font-size: 13px; font-weight: 400; color: rgba(255,255,255,.8); }
+  /* The number and label take the same width in every tile, so the numbers and pies line up across the row */
+  .stat > div:first-child { flex: none; width: 7.5em; }
   .stat-pie { flex: none; width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.22); }
 
   /* ---------- Controls ---------- */
