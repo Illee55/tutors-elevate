@@ -99,7 +99,8 @@
   }
   .chip.hw { background: var(--bad-bg); color: var(--danger); }
   .chip.hw.done { background: var(--green-100); color: var(--green-800); }
-  .chip.plan { background: #e8eef7; color: #2b4a77; }
+  /* Each plan sets --pc (text), --pbg (tint) and --pdot (solid) from its colour */
+  .chip.plan { background: var(--pbg, #e8eef7); color: var(--pc, #2b4a77); }
   .chip.did { background: var(--green-50); color: var(--green-800); }
   .marks { display: flex; flex-direction: column; gap: 3px; min-width: 0; width: 100%; }
   .more { font-size: 11px; color: var(--muted); padding-left: 4px; }
@@ -142,7 +143,7 @@
     .marks { flex-direction: row; gap: 3px; flex-wrap: wrap; justify-content: center; }
     .more { display: none; }
     .chip.hw { background: var(--danger); } .chip.hw.done { background: var(--green-700); }
-    .chip.plan { background: #4b6fa8; } .chip.did { background: var(--green-600); }
+    .chip.plan { background: var(--pdot, #4b6fa8); } .chip.did { background: var(--green-600); }
   }
   @media (pointer: coarse) { .btn, .icon-btn, .dd-btn, .pill, .date-input { min-height: 44px; } .icon-btn { min-width: 44px; } }
 
@@ -150,6 +151,7 @@
   .overlay { position: fixed; inset: 0; background: rgba(10, 30, 22, .5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
   .overlay.open { display: flex; animation: fade .18s ease; }
   @keyframes fade { from { opacity: 0; } }
+  .planner.end-planner { width: min(540px, 100%); }
   .planner {
     background: var(--white); border-radius: var(--radius); box-shadow: 0 24px 60px rgba(10, 61, 44, .25);
     width: min(660px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column;
@@ -199,6 +201,21 @@
   .day-count { font-size: var(--fs-sm); color: var(--muted); margin: 14px 0 8px; }
   .day-planner .topic-list { max-height: none; overflow: visible; }
   .plan-day-btn { width: 100%; margin-top: 16px; }
+  .plan-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pdot); flex: none; display: inline-block; }
+  .plan-item .plan-dot { align-self: center; }
+  .plan-pill { display: inline-flex; align-items: center; gap: 7px; }
+  .plan-pill[aria-pressed="true"] .plan-dot { box-shadow: 0 0 0 2px var(--white); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 3px; }
+  .swatch { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--white); box-shadow: 0 0 0 1.5px var(--line); cursor: pointer; }
+  .swatch[aria-pressed="true"] { box-shadow: 0 0 0 2.5px var(--ink); }
+  .swatch:focus-visible { outline: 3px solid var(--green-600); outline-offset: 3px; }
+  /* End plan pop-up: one row per running plan */
+  .end-list { list-style: none; display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
+  .end-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--line); border-left: 6px solid var(--pdot); border-radius: 10px; }
+  .end-row .plan-dot { display: none; }
+  .end-row .t { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; }
+  .end-row small { display: block; font-weight: 400; font-size: var(--fs-sm); color: var(--muted); }
+  .end-row .btn { flex: none; }
   @media (max-width: 620px) {
     .overlay { padding: 0; align-items: flex-end; }
     .planner { border-radius: 16px 16px 0 0; max-height: 92vh; }
@@ -247,10 +264,7 @@
       </div>
       <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
       <div class="month" id="month"></div>
-      <div class="legend">
-        <span><i style="background:var(--danger)"></i>Homework due</span>
-        <span><i style="background:#4b6fa8"></i>Planned</span>
-        <span><i style="background:var(--green-600)"></i>Practised</span>
+      <div class="legend" id="legend">
       </div>
       <p class="note" id="note" role="status"></p>
     </section>
@@ -270,7 +284,7 @@
     <div class="planner-body" id="plannerBody"></div>
     <div class="planner-foot">
       <button type="button" class="btn btn-line" id="planCancel">Cancel</button>
-      <button type="button" class="btn btn-primary" id="planApply">Add to calendar</button>
+      <button type="button" class="btn btn-primary" id="planApply">Start plan</button>
     </div>
   </div>
 </div>
@@ -283,6 +297,7 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="planner-body">
+      <div class="p-field" id="dayPlans"></div>
       <div class="p-field" id="daySubjects"></div>
       <div class="p-field">
         <label class="visually-hidden" for="daySearch">Search topics</label>
@@ -293,6 +308,21 @@
     </div>
     <div class="planner-foot">
       <button type="button" class="btn btn-primary" id="dayDone">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="planner end-planner" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="planner-head">
+      <h2 id="endTitle">Which plan do you want to end?</h2>
+      <button type="button" class="icon-btn" id="endClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="planner-body"><ul class="end-list" id="endList"></ul></div>
+    <div class="planner-foot">
+      <button type="button" class="btn btn-line" id="endCancel">Cancel</button>
+      <button type="button" class="btn btn-line btn-remove" id="endAll">End all plans</button>
     </div>
   </div>
 </div>
@@ -308,15 +338,24 @@ TelaDB.start("student").then(() => {
 
   // The same data the dashboard uses: the student's topics, their homework, which homework is finished
   // (kv "hwDone"), and what they practised each day (kv "daylog": { "2026-12-17": { "<topic title>": "doing" | "done" } }).
-  // Their own plan is kv "studyPlan": { "2026-12-18": ["<topic title>", ...] }.
-  const PLAN_KEY = "studyPlan";
+  // Their plans are kv "studyPlans": [{ id, name, colour (index into PLAN_COLOURS), items: { "2026-12-18": ["<topic title>", ...] } }].
+  // Several can run at once; each shows in its own colour.
+  const PLANS_KEY = "studyPlans";
+  const PLAN_COLOURS = [
+    { name: "Blue",   text: "#2b4a77", bg: "#e8eef7", dot: "#4b6fa8" },
+    { name: "Purple", text: "#5b3a8a", bg: "#f0eaf8", dot: "#8159c0" },
+    { name: "Teal",   text: "#145c63", bg: "#e1f2f3", dot: "#1f8f99" },
+    { name: "Orange", text: "#8a4a12", bg: "#fcefe1", dot: "#d17a26" },
+    { name: "Pink",   text: "#8a2f5c", bg: "#fae7f0", dot: "#c4528a" },
+    { name: "Gold",   text: "#5c5410", bg: "#f6f1d4", dot: "#b39b1b" }
+  ];
   const topics = (TelaDB.topicsOf(me) || []).filter(t => isShownSubject(t.subject));
   const norm = s => String(s).trim().toLowerCase();
   const topicByTitle = title => topics.find(t => norm(t.title) === norm(title));
   const homework = TelaDB.homeworkOf(me).filter(hw => isShownSubject(hw.subject));
   const hwDone = hw => !!(TelaDB.kvGet("hwDone") || {})[hw.id] || !!((topicByTitle(hw.title) || {}).hwDone || {})[hw.id];
   const daylog = TelaDB.kvGet("daylog") || {};
-  let plan = { ...(TelaDB.kvGet(PLAN_KEY) || {}) };
+  let plans = TelaDB.kvGet(PLANS_KEY);
 
   const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const fromKey = k => new Date(k + "T12:00");
@@ -331,10 +370,33 @@ TelaDB.start("student").then(() => {
     subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
   $("subjectSelect").value = subjects.includes(last) ? last : (subjects.length > 1 ? "All" : subjects[0] || "");
 
-  function savePlan() {
-    Object.keys(plan).forEach(k => { if (!plan[k].length) delete plan[k]; });
-    TelaDB.kvSet(PLAN_KEY, plan);
+  // Empty days are dropped, and a plan with nothing left in it ends by itself.
+  function savePlans() {
+    plans.forEach(p => Object.keys(p.items).forEach(k => { if (!p.items[k].length) delete p.items[k]; }));
+    plans = plans.filter(p => Object.keys(p.items).length);
+    TelaDB.kvSet(PLANS_KEY, plans);
   }
+  // The single plan from before plans had names (kv "studyPlan") becomes "My plan".
+  if (!Array.isArray(plans)) {
+    const old = TelaDB.kvGet("studyPlan") || {};
+    plans = Object.keys(old).length ? [{ id: "p" + Date.now().toString(36), name: "My plan", colour: 0, items: old }] : [];
+    savePlans();
+    TelaDB.kvSet("studyPlan", {});
+  }
+  const planById = id => plans.find(p => p.id === id);
+  const colourOf = p => PLAN_COLOURS[p.colour % PLAN_COLOURS.length];
+  const planVars = p => { const c = colourOf(p); return `--pc:${c.text};--pbg:${c.bg};--pdot:${c.dot}`; };
+  // The first colour no running plan uses, and a name no running plan has ("My plan", "My plan 2", ...).
+  const freeColour = () => { const used = plans.map(p => p.colour); const i = PLAN_COLOURS.findIndex((c, n) => !used.includes(n)); return i < 0 ? plans.length % PLAN_COLOURS.length : i; };
+  const freeName = base => { let name = base, n = 2; while (plans.some(p => norm(p.name) === norm(name))) name = `${base} ${n++}`; return name; };
+  function newPlan(name, colour = freeColour()) {
+    const p = { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: freeName(name), colour, items: {} };
+    plans.push(p);
+    return p;
+  }
+  const topicCount = p => Object.values(p.items).reduce((n, list) => n + list.length, 0);
+  const shortDate = k => fromKey(k).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  const planDates = p => { const ks = Object.keys(p.items).sort(); return ks.length ? shortDate(ks[0]) + (ks.length > 1 ? ` to ${shortDate(ks[ks.length - 1])}` : "") : ""; };
 
   // Everything on one day in the subject picked in the toolbar ("All" shows every subject): homework due,
   // planned topics, and topics practised. (A planned topic no longer on the dashboard has no subject, so shows under All.)
@@ -342,7 +404,8 @@ TelaDB.start("student").then(() => {
   function itemsFor(k) {
     return {
       hw: homework.filter(hw => hw.due === k && inShown(hw.subject)),
-      planned: (plan[k] || []).map(title => topicByTitle(title) || { title, subject: "", missing: true }).filter(t => inShown(t.subject)),
+      planned: plans.flatMap(p => (p.items[k] || []).map(title => ({ ...(topicByTitle(title) || { title, subject: "", missing: true }), plan: p })))
+        .filter(t => inShown(t.subject)),
       did: Object.keys(daylog[k] || {}).filter(title => inShown((topicByTitle(title) || {}).subject))
         .map(title => ({ title, status: daylog[k][title] }))
     };
@@ -359,7 +422,7 @@ TelaDB.start("student").then(() => {
       const { hw, planned, did } = itemsFor(k);
       const chips = [
         ...hw.map(h => `<span class="chip hw${hwDone(h) ? " done" : ""}">${esc(h.title)}</span>`),
-        ...planned.map(t => `<span class="chip plan">${esc(t.title)}</span>`),
+        ...planned.map(t => `<span class="chip plan" style="${planVars(t.plan)}">${esc(t.title)}</span>`),
         ...(did.length ? [`<span class="chip did">${did.length} practised</span>`] : [])
       ];
       const label = [d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }),
@@ -369,6 +432,11 @@ TelaDB.start("student").then(() => {
         <span class="num">${d.getDate()}</span><span class="marks">${chips.slice(0, 3).join("")}</span>${chips.length > 3 ? `<span class="more">+${chips.length - 3} more</span>` : ""}</button>`);
     }
     $("month").innerHTML = cells.join("");
+    // The key: homework, each running plan in its colour, then practised.
+    $("legend").innerHTML = `<span><i style="background:var(--danger)"></i>Homework due</span>` +
+      (plans.length ? plans.map(p => `<span><i style="background:${colourOf(p).dot}"></i>${esc(p.name)}</span>`).join("")
+        : `<span><i style="background:${PLAN_COLOURS[0].dot}"></i>Planned</span>`) +
+      `<span><i style="background:var(--green-600)"></i>Practised</span>`;
   }
 
   function renderDay() {
@@ -378,8 +446,8 @@ TelaDB.start("student").then(() => {
       const done = hwDone(h), late = !done && k < today;
       return `<li class="plan-item"><span class="t">${esc(h.title)}<small class="${late ? "late" : ""}">${done ? "Finished" : late ? "Overdue" : "Homework due"}${h.subject ? ` · ${esc(h.subject)}` : ""}</small></span>${done ? "" : practise(h)}</li>`;
     });
-    const planList = planned.map(t => `<li class="plan-item"><span class="t">${esc(t.title)}<small>${t.missing ? "No longer on your dashboard" : esc(t.grade || t.subject)}</small></span>
-      ${practise(t)}<button type="button" class="icon-btn" data-remove="${esc(t.title)}" aria-label="Take ${esc(t.title)} off this day">
+    const planList = planned.map(t => `<li class="plan-item" style="${planVars(t.plan)}"><i class="plan-dot" aria-hidden="true"></i><span class="t">${esc(t.title)}<small>${esc(t.plan.name)} · ${t.missing ? "No longer on your dashboard" : esc(t.grade || t.subject)}</small></span>
+      ${practise(t)}<button type="button" class="icon-btn" data-remove="${esc(t.title)}" data-plan="${esc(t.plan.id)}" aria-label="Take ${esc(t.title)} off this day">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`);
     const didList = did.map(x => `<li class="plan-item"><span class="t">${esc(x.title)}<small>${x.status === "done" ? "Confident" : "In progress"}</small></span></li>`);
     $("dayPanel").innerHTML = `
@@ -392,21 +460,45 @@ TelaDB.start("student").then(() => {
       ${isPast ? "" : `<button type="button" class="btn btn-primary plan-day-btn" id="dayPlanBtn">Plan a topic</button>`}`;
   }
 
-  function render() { renderMonth(); renderDay(); $("clearPlan").disabled = !Object.keys(plan).length; }
+  function render() { renderMonth(); renderDay(); $("clearPlan").disabled = !plans.length; }
 
-  // End plan: takes every planned topic off the calendar (homework and what was practised stay). Undo puts them back.
-  $("clearPlan").addEventListener("click", () => {
-    const before = plan, count = Object.values(plan).reduce((n, list) => n + list.length, 0);
-    plan = {};
-    savePlan(); render();
-    $("note").innerHTML = `Removed ${count} planned topic${count === 1 ? "" : "s"}. <button type="button" class="link-btn" id="undoClear">Undo</button>`;
+  // End plan: with one plan running it ends straight away; with more, a pop-up asks which. Its topics come off the
+  // calendar (homework and what was practised stay). Undo puts them back.
+  function endPlans(ids) {
+    const before = JSON.parse(JSON.stringify(plans)), ended = plans.filter(p => ids.includes(p.id));
+    plans = plans.filter(p => !ids.includes(p.id));
+    savePlans(); render();
+    $("note").innerHTML = `${ended.length === 1 ? `Ended ${esc(ended[0].name)}.` : `Ended ${ended.length} plans.`} <button type="button" class="link-btn" id="undoClear">Undo</button>`;
     $("undoClear").addEventListener("click", () => {
-      plan = before;
-      savePlan(); render();
-      $("note").textContent = "Your plan is back.";
+      plans = before;
+      savePlans(); render();
+      $("note").textContent = ended.length === 1 ? `${ended[0].name} is back.` : "Your plans are back.";
     });
     $("undoClear").focus();
+  }
+  function closeEnd(focusBack = true) {
+    $("endOverlay").classList.remove("open");
+    document.querySelectorAll("header, main").forEach(el => el.inert = false);
+    if (focusBack) $("clearPlan").focus();
+  }
+  $("clearPlan").addEventListener("click", () => {
+    if (plans.length === 1) { endPlans([plans[0].id]); return; }
+    $("endList").innerHTML = plans.map(p => `<li class="end-row" style="${planVars(p)}"><i class="plan-dot" aria-hidden="true"></i>
+      <span class="t">${esc(p.name)}<small>${topicCount(p)} topic${topicCount(p) === 1 ? "" : "s"} · ${planDates(p)}</small></span>
+      <button type="button" class="btn btn-line btn-remove" data-end="${esc(p.id)}">End this plan</button></li>`).join("");
+    $("endOverlay").classList.add("open");
+    document.querySelectorAll("header, main").forEach(el => el.inert = true);
+    $("endList").querySelector("[data-end]").focus();
   });
+  $("endList").addEventListener("click", e => {
+    const b = e.target.closest("[data-end]");
+    if (b) { closeEnd(false); endPlans([b.dataset.end]); }
+  });
+  $("endAll").addEventListener("click", () => { closeEnd(false); endPlans(plans.map(p => p.id)); });
+  $("endCancel").addEventListener("click", () => closeEnd());
+  $("endClose").addEventListener("click", () => closeEnd());
+  $("endOverlay").addEventListener("click", e => { if (e.target === $("endOverlay")) closeEnd(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("endOverlay").classList.contains("open")) closeEnd(); });
 
   $("month").addEventListener("click", e => {
     const b = e.target.closest("[data-day]");
@@ -424,17 +516,20 @@ TelaDB.start("student").then(() => {
     if (e.target.closest("#dayPlanBtn")) { openDayPlanner(selected); return; }
     const rm = e.target.closest("[data-remove]");
     if (rm) {
-      plan[selected] = (plan[selected] || []).filter(t => norm(t) !== norm(rm.dataset.remove));
-      savePlan(); render();
+      const p = planById(rm.dataset.plan);
+      if (p) p.items[selected] = (p.items[selected] || []).filter(t => norm(t) !== norm(rm.dataset.remove));
+      savePlans(); render();
       $("note").textContent = `Took ${rm.dataset.remove} off.`;
     }
   });
 
   // ---------- "Plan for <day>": opens on clicking a date (today or later). Clicking a topic tile puts it on that day or
   // takes it off, straight away; subject pills and a search narrow the tiles.
-  let dayFor = null, daySubject = null;
+  // "Add to" picks which plan the ticks go in ("new" starts one on the first tick).
+  let dayFor = null, daySubject = null, dayPlanId = null;
   function openDayPlanner(k) {
     dayFor = k;
+    if (!planById(dayPlanId)) dayPlanId = plans.length ? plans[plans.length - 1].id : "new";
     if (!daySubject) daySubject = $("subjectSelect").value || "All";
     $("dayTitle").textContent = "Plan for " + fromKey(k).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
     $("daySearch").value = "";
@@ -449,12 +544,22 @@ TelaDB.start("student").then(() => {
     const day = document.querySelector(`[data-day="${dayFor}"]`);
     if (day) day.focus();
   }
+  const dayCountText = () => {
+    const p = planById(dayPlanId), n = p ? (p.items[dayFor] || []).length : 0;
+    return n ? `${n} from ${p.name} on this day` : "Pick a topic to plan for this day";
+  };
+  function renderDayPlans() {
+    $("dayPlans").innerHTML = `<span class="p-label">Add to</span><div class="pills" role="group">` +
+      plans.map(p => `<button type="button" class="pill plan-pill" style="${planVars(p)}" data-plan-pick="${esc(p.id)}" aria-pressed="${p.id === dayPlanId}"><i class="plan-dot" aria-hidden="true"></i>${esc(p.name)}</button>`).join("") +
+      `<button type="button" class="pill" data-plan-pick="new" aria-pressed="${dayPlanId === "new"}">+ New plan</button></div>`;
+  }
   function renderDayPlanner() {
-    const chosen = new Set((plan[dayFor] || []).map(norm)), q = norm($("daySearch").value);
+    const p = planById(dayPlanId), chosen = new Set(((p && p.items[dayFor]) || []).map(norm)), q = norm($("daySearch").value);
+    renderDayPlans();
     $("daySubjects").innerHTML = subjects.length > 1
       ? pills("daySubject", [["All", "All subjects"], ...subjects.map(s => [s, s])], v => v === daySubject) : "";
     const list = topics.filter(t => (daySubject === "All" || t.subject === daySubject) && (!q || norm(t.title).includes(q)));
-    $("dayCount").textContent = chosen.size ? `${chosen.size} planned for this day` : "Pick a topic to plan for this day";
+    $("dayCount").textContent = dayCountText();
     $("dayTopics").innerHTML = list.length ? list.map(t => `<li><label><input type="checkbox" data-plan-topic="${esc(t.title)}"${chosen.has(norm(t.title)) ? " checked" : ""}>
       <span>${esc(t.title)}<small>${esc([daySubject === "All" && subjects.length > 1 && t.subject, t.grade, STATUS_TEXT[t.status || "todo"]].filter(Boolean).join(" · "))}</small></span></label></li>`).join("")
       : `<li class="empty">No topics match “${esc($("daySearch").value)}”.</li>`;
@@ -466,15 +571,25 @@ TelaDB.start("student").then(() => {
     renderDayPlanner();
     $("daySubjects").querySelector(`[data-value="${CSS.escape(daySubject)}"]`).focus();
   });
+  $("dayPlans").addEventListener("click", e => {
+    const pill = e.target.closest("[data-plan-pick]");
+    if (!pill) return;
+    dayPlanId = pill.dataset.planPick;
+    renderDayPlanner();
+    $("dayPlans").querySelector(`[data-plan-pick="${CSS.escape(dayPlanId)}"]`).focus();
+  });
   $("daySearch").addEventListener("input", renderDayPlanner);
   $("dayTopics").addEventListener("change", e => {
     const title = e.target.dataset.planTopic;
     if (title === undefined) return;
-    const list = (plan[dayFor] || []).filter(t => norm(t) !== norm(title));
-    plan[dayFor] = e.target.checked ? [...list, title] : list;
-    savePlan(); render();
-    const chosen = (plan[dayFor] || []).length;
-    $("dayCount").textContent = chosen ? `${chosen} planned for this day` : "Pick a topic to plan for this day";
+    let p = planById(dayPlanId);
+    if (!p) { p = newPlan("My plan"); dayPlanId = p.id; }
+    const list = (p.items[dayFor] || []).filter(t => norm(t) !== norm(title));
+    p.items[dayFor] = e.target.checked ? [...list, title] : list;
+    savePlans(); render();
+    if (!planById(dayPlanId)) dayPlanId = "new";   // (its last topic came off, so the plan ended)
+    renderDayPlans();
+    $("dayCount").textContent = dayCountText();
   });
   $("dayClose").addEventListener("click", closeDayPlanner);
   $("dayDone").addEventListener("click", closeDayPlanner);
@@ -493,15 +608,17 @@ TelaDB.start("student").then(() => {
   const STATUSES = [["todo", "Not started"], ["doing", "In progress"], ["done", "Confident"]];
   const STATUS_TEXT = Object.fromEntries(STATUSES);
   const ORDERS = [["started", "Started ones first, then easiest"], ["course", "Course order"], ["mixed", "Mixed up"]];
-  const EXISTING = [["keep", "Leave them as they are"], ["add", "Add to them"], ["replace", "Replace what's there"]];
+  const EXISTING = [["share", "Use them too"], ["skip", "Skip them"]];
   // Grades in order, then papers by number ("Paper 1 & 2" counts as paper 1).
   const levelRank = g => GRADES.includes(g) ? GRADES.indexOf(g) : 20 + (parseInt(String(g).replace(/\D/g, ""), 10) || 9);
   const defaults = () => ({
     subjects: $("subjectSelect").value === "All" ? subjects : [$("subjectSelect").value].filter(Boolean),
     offLevels: [], offAreas: [], statuses: ["todo", "doing"], skipHw: true, skip: [],
-    weeks: 2, perDay: 1, days: [1, 2, 3, 4, 5], order: "started", existing: "keep"
+    weeks: 2, perDay: 1, days: [1, 2, 3, 4, 5], order: "started", existing: "share"
   });
-  let prefs, startDay;
+  // Each run starts a new plan: its name and colour are picked here (not remembered, since every plan gets its own).
+  let prefs, startDay, newName, newColour, nameEdited;   // (until the student types a name, it follows the subjects picked)
+  const suggestedName = () => freeName((prefs.subjects.length === 1 ? prefs.subjects[0] : prefs.subjects.length ? prefs.subjects.join(" and ") : "My") + " plan");
 
   const inSubjects = () => topics.filter(t => prefs.subjects.includes(t.subject));
   const levelsOf = list => [...new Set(list.map(t => t.grade).filter(Boolean))].sort((a, b) => levelRank(a) - levelRank(b));
@@ -520,8 +637,9 @@ TelaDB.start("student").then(() => {
       const d = fromKey(startDay); d.setDate(d.getDate() + i);
       if (prefs.days.includes(d.getDay())) dates.push(dayKey(d));
     }
-    const replacing = new Set(prefs.existing === "replace" ? dates : []);
-    const planned = new Set(Object.keys(plan).filter(k => k >= today && !replacing.has(k)).flatMap(k => plan[k].map(norm)));
+    // Topics already in a running plan from today on aren't planned twice.
+    const planned = new Set(plans.flatMap(p => Object.keys(p.items).filter(k => k >= today).flatMap(k => p.items[k].map(norm))));
+    const busy = k => plans.some(p => (p.items[k] || []).length);
     const skip = new Set(prefs.skip.map(norm));
     let pool = matching().filter(t => !skip.has(norm(t.title)) && !planned.has(norm(t.title))).map((t, i) => [t, i]);
     if (prefs.order === "mixed") pool.forEach((x, i) => { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; });
@@ -531,11 +649,10 @@ TelaDB.start("student").then(() => {
     const changes = {};
     let added = 0;
     for (const k of dates) {
-      const had = replacing.has(k) ? [] : plan[k] || [];
-      if (prefs.existing === "keep" && had.length) continue;
+      if (prefs.existing === "skip" && busy(k)) continue;
       const add = pool.splice(0, prefs.perDay);
-      if (!add.length) { if (replacing.has(k) && (plan[k] || []).length) changes[k] = []; continue; }
-      changes[k] = [...had, ...add];
+      if (!add.length) break;
+      changes[k] = add;
       added += add.length;
     }
     return { changes, added };
@@ -549,6 +666,13 @@ TelaDB.start("student").then(() => {
     const levels = levelsOf(inSubjects()), areas = areasOf(inSubjects()), list = matching(), skip = new Set(prefs.skip.map(norm));
     const ticked = list.filter(t => !skip.has(norm(t.title))).length;
     $("plannerBody").innerHTML = `
+      <h3>Plan</h3>
+      <div class="p-row two">
+        <div><label class="p-label" for="pName">Name</label><input type="text" class="date-input" id="pName" value="${esc(newName)}" maxlength="40" autocomplete="off"></div>
+        <div><span class="p-label">Colour</span><div class="swatches" role="group" aria-label="Colour">${PLAN_COLOURS.map((c, i) =>
+          `<button type="button" class="swatch" data-colour="${i}" style="background:${c.dot}" aria-label="${c.name}" aria-pressed="${i === newColour}"></button>`).join("")}</div></div>
+      </div>
+
       <h3>When</h3>
       <div class="p-row">
         <div><label class="p-label" for="pStart">Start</label><input type="date" class="date-input" id="pStart" value="${startDay}" min="${today}"></div>
@@ -574,7 +698,7 @@ TelaDB.start("student").then(() => {
       <h3>Order</h3>
       <div class="p-row two">
         <div><label class="p-label" for="pOrder">Which topics first</label><select id="pOrder">${options(ORDERS, prefs.order)}</select></div>
-        <div><label class="p-label" for="pExisting">Days that already have topics</label><select id="pExisting">${options(EXISTING, prefs.existing)}</select></div>
+        <div><label class="p-label" for="pExisting">Days other plans already use</label><select id="pExisting">${options(EXISTING, prefs.existing)}</select></div>
       </div>`;
     renderPreview();
   }
@@ -588,7 +712,9 @@ TelaDB.start("student").then(() => {
     prefs = { ...defaults(), ...(TelaDB.kvGet(PREFS_KEY) || {}) };
     prefs.subjects = prefs.subjects.filter(s => subjects.includes(s));
     if (!prefs.subjects.length) prefs.subjects = defaults().subjects;
+    if (!EXISTING.some(([v]) => v === prefs.existing)) prefs.existing = prefs.existing === "keep" ? "skip" : "share";   // (older choices)
     startDay = today;
+    newName = suggestedName(); newColour = freeColour(); nameEdited = false;
     renderPlanner();
     $("planOverlay").classList.add("open");
     document.querySelectorAll("header, main").forEach(el => el.inert = true);
@@ -615,11 +741,18 @@ TelaDB.start("student").then(() => {
       if (g === "levels") prefs.offLevels = flip(prefs.offLevels);
       else if (g === "areas") prefs.offAreas = flip(prefs.offAreas);
       else prefs[g] = flip(prefs[g]);
+      if (g === "subjects" && !nameEdited) newName = suggestedName();
       const scroll = $("plannerBody").scrollTop;
       renderPlanner();
       $("plannerBody").scrollTop = scroll;
       const again = $("plannerBody").querySelector(`[data-pill="${g}"][data-value="${CSS.escape(String(v))}"]`);
       if (again) again.focus();
+      return;
+    }
+    const swatch = e.target.closest("[data-colour]");
+    if (swatch) {
+      newColour = +swatch.dataset.colour;
+      $("plannerBody").querySelectorAll("[data-colour]").forEach(b => b.setAttribute("aria-pressed", b === swatch));
       return;
     }
     const tick = e.target.closest("[data-tick]");
@@ -651,15 +784,19 @@ TelaDB.start("student").then(() => {
     }
     renderPreview();
   });
+  $("plannerBody").addEventListener("input", e => {
+    if (e.target.id === "pName") { newName = e.target.value; nameEdited = true; }
+  });
   $("planApply").addEventListener("click", () => {
     const r = buildPlan();
-    Object.assign(plan, r.changes);
-    savePlan();
+    const p = newPlan(newName.trim() || suggestedName(), newColour);
+    p.items = r.changes;
+    savePlans();
     TelaDB.kvSet(PREFS_KEY, prefs);
-    const first = Object.keys(r.changes).filter(k => r.changes[k].length).sort()[0];
+    const first = Object.keys(r.changes).sort()[0];
     if (first) { selected = first; const d = fromKey(first); shown = new Date(d.getFullYear(), d.getMonth(), 1); }
     closePlanner(); render();
-    $("note").textContent = `Added ${r.added} topic${r.added === 1 ? "" : "s"} to your calendar.`;
+    $("note").textContent = `Started ${p.name} with ${r.added} topic${r.added === 1 ? "" : "s"}.`;
   });
 
 
