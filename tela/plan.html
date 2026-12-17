@@ -193,7 +193,7 @@
   .date-field { position: relative; }
   .date-field .dd-btn { font-size: 14px; }
   .date-pop {
-    position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 284px; padding: 10px;
+    position: fixed; z-index: 60; width: 284px; max-width: calc(100vw - 16px); padding: 10px;   /* placed by placeDatePop() */
     background: var(--white); border: 1px solid var(--line); border-radius: 12px;
     box-shadow: 0 14px 34px rgba(10, 61, 44, .18), 0 2px 6px rgba(10, 61, 44, .08); animation: popIn .12s ease;
   }
@@ -836,13 +836,24 @@ TelaDB.start("student").then(() => {
         <button type="button" class="dp-nav" data-dp="1" aria-label="Next month">${arrow("M9 6l6 6-6 6")}</button></div>
       <div class="dp-week" aria-hidden="true">${["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(w => `<span>${w}</span>`).join("")}</div>
       <div class="dp-grid">${days}</div>`;
+    if (!$("pStartPop").hidden) placeDatePop();
   }
+  // Floats over the panel (so its scrolling can't hide or cut it off): under the button, or above it if there's no room.
+  function placeDatePop() {
+    const pop = $("pStartPop"), b = $("pStart").getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
+    const below = b.bottom + 6, above = b.top - 6 - h;
+    pop.style.top = (below + h <= innerHeight - 8 ? below : above >= 8 ? above : Math.max(8, innerHeight - h - 8)) + "px";   // (no room either side: kept on screen)
+    pop.style.left = Math.max(8, Math.min(b.left, innerWidth - w - 8)) + "px";
+  }
+  $("plannerBody").addEventListener("scroll", () => closeDatePop(false));
+  addEventListener("resize", () => { if ($("pStartPop") && !$("pStartPop").hidden) placeDatePop(); });   // (phones resize as the address bar slides away)
   function openDatePop() {
     popMonth = fromKey(startDay); popMonth.setDate(1);
     renderDatePop();
     $("pStartPop").hidden = false;
+    placeDatePop();
     $("pStart").setAttribute("aria-expanded", "true");
-    $("pStartPop").querySelector('.dp-day[aria-pressed="true"]').focus();
+    $("pStartPop").querySelector('.dp-day[aria-pressed="true"]').focus({ preventScroll: true });
   }
   function closeDatePop(focusButton) {
     if (!$("pStartPop") || $("pStartPop").hidden) return;
@@ -860,7 +871,7 @@ TelaDB.start("student").then(() => {
     const k = dayKey(d);
     if (k < today) return;
     if (d.getMonth() !== popMonth.getMonth() || d.getFullYear() !== popMonth.getFullYear()) { popMonth = new Date(d.getFullYear(), d.getMonth(), 1); renderDatePop(); }
-    $("pStartPop").querySelector(`[data-pick="${k}"]`).focus();
+    $("pStartPop").querySelector(`[data-pick="${k}"]`).focus({ preventScroll: true });
   });
 
   $("plannerBody").addEventListener("click", e => {
@@ -870,7 +881,7 @@ TelaDB.start("student").then(() => {
       popMonth = new Date(popMonth.getFullYear(), popMonth.getMonth() + Number(nav.dataset.dp), 1);
       renderDatePop();
       const again = $("pStartPop").querySelector(`[data-dp="${nav.dataset.dp}"]`);
-      (again.disabled ? $("pStartPop").querySelector(".dp-day:not(:disabled)") : again).focus();
+      (again.disabled ? $("pStartPop").querySelector(".dp-day:not(:disabled)") : again).focus({ preventScroll: true });
       return;
     }
     const pick = e.target.closest("[data-pick]");
