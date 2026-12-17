@@ -232,7 +232,7 @@
           <button type="button" class="btn btn-line" id="todayBtn">Today</button>
           <label class="visually-hidden" for="subjectSelect">Subject</label>
           <select id="subjectSelect"></select>
-          <button type="button" class="btn btn-line btn-remove" id="clearPlan">Remove all</button>
+          <button type="button" class="btn btn-line btn-remove" id="clearPlan">End plan</button>
           <button type="button" class="btn btn-primary" id="autoFill">Plan my weeks</button>
         </div>
       </div>
@@ -370,7 +370,7 @@ TelaDB.start("student").then(() => {
 
   function render() { renderMonth(); renderDay(); $("clearPlan").disabled = !Object.keys(plan).length; }
 
-  // Remove all: takes every planned topic off the calendar (homework and what was practised stay). Undo puts them back.
+  // End plan: takes every planned topic off the calendar (homework and what was practised stay). Undo puts them back.
   $("clearPlan").addEventListener("click", () => {
     const before = plan, count = Object.values(plan).reduce((n, list) => n + list.length, 0);
     plan = {};
