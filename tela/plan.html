@@ -189,6 +189,29 @@
   .date-input { width: 100%; font-size: 14px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--white); }
   .date-input:hover { border-color: var(--green-600); }
   .date-input:focus { outline: none; border-color: var(--green-600); box-shadow: 0 0 0 4px rgba(25, 135, 84, .12); }
+  /* Start date picker: the site's drop-down button, opening a month of days styled like the drop-down lists */
+  .date-field { position: relative; }
+  .date-field .dd-btn { font-size: 14px; }
+  .date-pop {
+    position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; width: 284px; padding: 10px;
+    background: var(--white); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(10, 61, 44, .18), 0 2px 6px rgba(10, 61, 44, .08); animation: popIn .12s ease;
+  }
+  @keyframes popIn { from { opacity: 0; transform: translateY(-4px); } }
+  .dp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .dp-head b { font-size: 14px; }
+  .dp-nav { width: 32px; height: 32px; border: none; border-radius: 8px; background: none; color: var(--green-700); cursor: pointer; display: grid; place-items: center; }
+  .dp-nav:hover:not(:disabled) { background: var(--green-50); }
+  .dp-nav:disabled { opacity: .3; cursor: default; }
+  .dp-week, .dp-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+  .dp-week span { font-size: 11px; font-weight: 600; color: var(--muted); text-align: center; padding: 4px 0; }
+  .dp-day { height: 34px; border: none; border-radius: 8px; background: none; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+  .dp-day:hover:not(:disabled) { background: var(--green-50); }
+  .dp-day.other { color: var(--muted); }
+  .dp-day.today { box-shadow: inset 0 0 0 1.5px var(--green-600); }
+  .dp-day[aria-pressed="true"] { background: var(--green-700); color: var(--white); font-weight: 600; }
+  .dp-day:disabled { color: #c9bfb3; cursor: default; }
+  .dp-day:focus-visible, .dp-nav:focus-visible { outline: 2px solid var(--green-600); outline-offset: 1px; }
   .check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 14px; cursor: pointer; }
   .check input, .topic-list input { accent-color: var(--green-700); width: 16px; height: 16px; flex: none; }
   .topic-tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; font-size: var(--fs-sm); color: var(--muted); }
@@ -658,6 +681,8 @@ TelaDB.start("student").then(() => {
   // ---------- "Plan my weeks": the student picks what goes in (subjects, papers or grades, areas, status, the topics
   // themselves) and when (start, how many weeks, which days, how many a day). Their choices are kept in kv "planPrefs".
   const PREFS_KEY = "planPrefs";
+  const longDate = k => fromKey(k).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const CAL_ICON = `<svg class="dd-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`;
   const WEEKDAYS = [[1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [0, "Sun"]];
   const STATUSES = [["todo", "Not started"], ["doing", "In progress"], ["done", "Confident"]];
   const STATUS_TEXT = Object.fromEntries(STATUSES);
@@ -729,7 +754,9 @@ TelaDB.start("student").then(() => {
 
       <h3>When</h3>
       <div class="p-row">
-        <div><label class="p-label" for="pStart">Start</label><input type="date" class="date-input" id="pStart" value="${startDay}" min="${today}"></div>
+        <div class="date-field"><span class="p-label" id="pStartLabel">Start</span>
+          <button type="button" class="dd-btn" id="pStart" aria-labelledby="pStartLabel pStart" aria-haspopup="dialog" aria-expanded="false"><span class="dd-label">${esc(longDate(startDay))}</span>${CAL_ICON}</button>
+          <div class="date-pop" id="pStartPop" role="dialog" aria-label="Choose a start date" hidden></div></div>
         <div><label class="p-label" for="pWeeks">How long</label><select id="pWeeks">${options([[1, "1 week"], [2, "2 weeks"], [3, "3 weeks"], [4, "4 weeks"], [6, "6 weeks"]], prefs.weeks)}</select></div>
         <div><label class="p-label" for="pPerDay">Topics a day</label><select id="pPerDay">${options([[1, "1"], [2, "2"], [3, "3"]], prefs.perDay)}</select></div>
       </div>
@@ -785,9 +812,75 @@ TelaDB.start("student").then(() => {
   $("planCancel").addEventListener("click", closePlanner);
   $("planOverlay").addEventListener("click", e => { if (e.target === $("planOverlay")) closePlanner(); });
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && $("planOverlay").classList.contains("open") && !document.querySelector(".dd-list")) closePlanner();
+    if (e.key !== "Escape" || !$("planOverlay").classList.contains("open")) return;
+    // Escape closes an open date picker first, then the panel.
+    if ($("pStartPop") && !$("pStartPop").hidden) { e.stopPropagation(); closeDatePop(true); return; }
+    if (!document.querySelector(".dd-list")) closePlanner();
   }, true);   // (before the drop-down's own handler, so Escape closes an open list first, not the whole panel)
+  // ---------- The Start date: the site's own date picker (a drop-down button and a month of days) instead of the browser's.
+  let popMonth = null;
+  function renderDatePop() {
+    const y = popMonth.getFullYear(), m = popMonth.getMonth(), now = new Date();
+    const start = new Date(y, m, 1 - (new Date(y, m, 1).getDay() + 6) % 7);
+    const arrow = path => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+    let days = "";
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = dayKey(d);
+      if (i >= 35 && d.getMonth() !== m) break;
+      days += `<button type="button" class="dp-day${d.getMonth() !== m ? " other" : ""}${k === today ? " today" : ""}" data-pick="${k}" aria-pressed="${k === startDay}"
+        aria-label="${d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}"${k < today ? " disabled" : ""}>${d.getDate()}</button>`;
+    }
+    $("pStartPop").innerHTML = `<div class="dp-head">
+        <button type="button" class="dp-nav" data-dp="-1" aria-label="Previous month"${y * 12 + m > now.getFullYear() * 12 + now.getMonth() ? "" : " disabled"}>${arrow("M15 6l-6 6 6 6")}</button>
+        <b>${new Date(y, m, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" })}</b>
+        <button type="button" class="dp-nav" data-dp="1" aria-label="Next month">${arrow("M9 6l6 6-6 6")}</button></div>
+      <div class="dp-week" aria-hidden="true">${["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map(w => `<span>${w}</span>`).join("")}</div>
+      <div class="dp-grid">${days}</div>`;
+  }
+  function openDatePop() {
+    popMonth = fromKey(startDay); popMonth.setDate(1);
+    renderDatePop();
+    $("pStartPop").hidden = false;
+    $("pStart").setAttribute("aria-expanded", "true");
+    $("pStartPop").querySelector('.dp-day[aria-pressed="true"]').focus();
+  }
+  function closeDatePop(focusButton) {
+    if (!$("pStartPop") || $("pStartPop").hidden) return;
+    $("pStartPop").hidden = true;
+    $("pStart").setAttribute("aria-expanded", "false");
+    if (focusButton) $("pStart").focus();
+  }
+  document.addEventListener("click", e => { if (!e.target.closest(".date-field")) closeDatePop(false); });
+  // Arrow keys move a day (left/right) or a week (up/down), turning the month when needed.
+  $("plannerBody").addEventListener("keydown", e => {
+    const day = e.target.closest(".dp-day"), step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (!day || !step) return;
+    e.preventDefault();
+    const d = fromKey(day.dataset.pick); d.setDate(d.getDate() + step);
+    const k = dayKey(d);
+    if (k < today) return;
+    if (d.getMonth() !== popMonth.getMonth() || d.getFullYear() !== popMonth.getFullYear()) { popMonth = new Date(d.getFullYear(), d.getMonth(), 1); renderDatePop(); }
+    $("pStartPop").querySelector(`[data-pick="${k}"]`).focus();
+  });
+
   $("plannerBody").addEventListener("click", e => {
+    if (e.target.closest("#pStart")) { $("pStartPop").hidden ? openDatePop() : closeDatePop(true); return; }
+    const nav = e.target.closest("[data-dp]");
+    if (nav) {
+      popMonth = new Date(popMonth.getFullYear(), popMonth.getMonth() + Number(nav.dataset.dp), 1);
+      renderDatePop();
+      const again = $("pStartPop").querySelector(`[data-dp="${nav.dataset.dp}"]`);
+      (again.disabled ? $("pStartPop").querySelector(".dp-day:not(:disabled)") : again).focus();
+      return;
+    }
+    const pick = e.target.closest("[data-pick]");
+    if (pick) {
+      startDay = pick.dataset.pick;
+      $("pStart").querySelector(".dd-label").textContent = longDate(startDay);
+      closeDatePop(true);
+      renderPreview();
+      return;
+    }
     const pill = e.target.closest("[data-pill]");
     if (pill) {
       const g = pill.dataset.pill, v = g === "days" ? +pill.dataset.value : pill.dataset.value;
@@ -825,7 +918,6 @@ TelaDB.start("student").then(() => {
       const boxes = [...$("plannerBody").querySelectorAll("[data-topic]")];
       $("pTicked").textContent = `${boxes.filter(c => c.checked).length} of ${boxes.length} ticked`;
     }
-    else if (el.id === "pStart") startDay = el.value && el.value >= today ? el.value : today;
     else if (el.id === "pWeeks") prefs.weeks = +el.value;
     else if (el.id === "pPerDay") prefs.perDay = +el.value;
     else if (el.id === "pOrder") prefs.order = el.value;
