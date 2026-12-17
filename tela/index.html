@@ -839,9 +839,6 @@
   .d-section { margin-bottom: 26px; }
   .d-section h3 { font-size: var(--fs-base); font-weight: 700; color: var(--ink); margin-bottom: 10px; }
   .d-note { font-size: 13px; color: var(--muted); margin-top: 6px; }
-  .plan-intro { margin: 0 0 18px; }
-  .plan-why { margin: -4px 0 10px; }
-  .d-list small.hw-late { color: var(--danger); }
   .d-switch { display: flex; align-items: center; gap: 10px; font-size: var(--fs-base); font-weight: 600; cursor: pointer; }
   .d-switch input { width: 20px; height: 20px; accent-color: var(--green-700); cursor: pointer; }
   /* Settings > Display > Turn off all animations: everything jumps straight to its end state */
@@ -4748,42 +4745,7 @@ TelaDB.start("student").then(() => {
       <div id="maraList">${marathonListHTML()}</div>`;
   }
 
-  // ---------- Learning plan: what to work on, in order, for the subject picked on the dashboard ----------
-  // Homework first (overdue at the top), then topics already started, then the next new topics (easiest grade or
-  // first paper first), then confident topics whose best score is still under 70%.
-  function renderPlan() {
-    const inSubject = t => state.subject === "All" || t.subject === state.subject;
-    const list = shownTopics().filter(t => inSubject(t) && PRACTICE[practiceKey(t)]);
-    const homework = loadHomework().filter(hw => homeworkStatus(hw) !== "done" && (state.subject === "All" || !hw.subject || hw.subject === state.subject))
-      .sort((a, b) => isOverdue(b) - isOverdue(a) || (a.due || "9999").localeCompare(b.due || "9999"));
-    const hwTitles = new Set(homework.map(hw => hw.title.trim().toLowerCase()));
-    const notHomework = t => !hwTitles.has(t.title.trim().toLowerCase());
-    const gradeOrder = t => GRADES.indexOf(t.grade) + 1 || 99;
-    const going = list.filter(t => t.status === "doing" && notHomework(t)).slice(0, 5);
-    const next = list.filter(t => t.status === "todo" && notHomework(t))
-      .map((t, i) => [t, i]).sort((a, b) => gradeOrder(a[0]) - gradeOrder(b[0]) || a[1] - b[1]).map(([t]) => t).slice(0, 5);
-    const brushUp = list.filter(t => t.status === "done" && bestScore(t) !== null && bestScore(t) < 70).slice(0, 3);
-
-    const row = (attr, title, note, late) => `<li><button type="button" ${attr}><span>${esc(title)}</span>
-      <small class="${late ? "hw-late" : ""}">${note}</small></button></li>`;
-    const section = (title, why, rows) => rows.length
-      ? `<div class="d-section"><h3>${title}</h3><p class="d-note plan-why">${why}</p><ul class="d-list">${rows.join("")}</ul></div>` : "";
-    const body =
-      section("Homework", "Set by your tutor. Overdue first.",
-        homework.map(hw => row(`data-hw="${esc(hw.id)}"`, hw.title, hw.due ? dueText(hw.due) : esc(hw.subject || ""), isOverdue(hw)))) +
-      section("Keep going", "You've started these. Finishing a set is the quickest win.",
-        going.map(t => row(`data-open="${esc(t.id)}"`, t.title, esc(t.grade || t.subject)))) +
-      section("Learn next", "New topics, easiest first.",
-        next.map(t => row(`data-open="${esc(t.id)}"`, t.title, esc(t.grade || t.subject)))) +
-      section("Brush up", "Marked confident, but your best score is under 70%.",
-        brushUp.map(t => row(`data-open="${esc(t.id)}"`, t.title, `Best ${bestScore(t)}%`)));
-    const scope = state.subject === "All" ? "all your subjects" : esc(state.subject);
-    return `<p class="d-note plan-intro">Your plan for <b>${scope}</b>. Work down the list from the top; it updates as you go.
-        Pick a different subject on the dashboard to see its plan.</p>` +
-      (body || `<p class="d-note">Nothing to plan here yet. Choose a subject with practice questions on the dashboard.</p>`);
-  }
-
-  const DRAWER_VIEWS = { homework: ["Homework", homeworkHTML], plan: ["Learning plan", renderPlan], marathon: ["Marathon: every question in a topic", renderMarathon], messages: ["Messages", renderMessages], settings: ["Settings", renderSettings] };
+  const DRAWER_VIEWS = { homework: ["Homework", homeworkHTML], marathon: ["Marathon: every question in a topic", renderMarathon], messages: ["Messages", renderMessages], settings: ["Settings", renderSettings] };
 
   // Progress opens as a pop-up in the middle of the screen rather than a side panel.
   function openProgress() {
@@ -4961,6 +4923,7 @@ TelaDB.start("student").then(() => {
 
   document.querySelectorAll(".side-btn").forEach(b => b.addEventListener("click", () => {
     setMenuOpen(false);
+    if (b.dataset.view === "plan") { location.href = "plan.html"; return; }   // the calendar is its own page
     if (b.dataset.view === "progress") { openProgress(); return; }
     closeProgress();
     if (drawerView === b.dataset.view) closeDrawer(); else openDrawer(b.dataset.view);
@@ -5171,6 +5134,14 @@ TelaDB.start("student").then(() => {
   topics.filter(t => t.status === "doing" && !progress[t.title]).forEach(t => { const s = setState(t); if (s) noteProgress(t.title, s); });
 
   render();
+  // The learning plan's "Practise" links come back here as index.html?topic=<title>: open that topic's questions.
+  const askedFor = new URLSearchParams(location.search).get("topic");
+  if (askedFor) {
+    history.replaceState(null, "", location.pathname);
+    const topic = findTopicByTitle(askedFor);
+    if (topic && PRACTICE[practiceKey(topic)]) openPractice(topic);
+    else toast("That topic doesn't have questions yet");
+  }
 });
 </script>
 </body>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>try { if (localStorage.getItem("tela.motionOff")) document.documentElement.classList.add("no-motion"); } catch (e) {}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TutorsElevateLearningApp — Learning plan</title>
+<link rel="icon" href="logo.png.svg" type="image/svg+xml">
+<script>
+  // (Only a signed-in student can see this page: TelaDB.start("student") below sends anyone else to the sign-in page.)
+</script>
+<style>@font-face{font-family:"Inter";src:url("../assets/fonts/inter-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap;}</style>
+<style>
+  :root {
+    --green-900: #0a3d2c;
+    --green-800: #0f5132;
+    --green-700: #146c43;
+    --green-600: #198754;
+    --green-100: #e3f2ea;
+    --green-50:  #f2f8f5;
+    --brown-900: #3b2618;
+    --brown-200: #e8d9c4;
+    --brown-100: #f2e8da;
+    --brown-50:  #faf5ee;
+    --ink: #13261e;
+    --muted: #6f6256;
+    --fs-xs: 12px; --fs-sm: 13px; --fs-base: 15px; --fs-md: 18px; --fs-lg: 22px; --fs-xl: 28px;
+    --line: #e6d9c8;
+    --white: #ffffff;
+    --danger: #b42318;
+    --bad-bg: #fdeaea;
+    --bad-line: #f2b2b2;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(10, 61, 44, .06), 0 4px 16px rgba(10, 61, 44, .06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scrollbar-gutter: stable; }
+  body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; background: #EFE6DA; color: var(--ink); min-height: 100vh; }
+  button, select, input { font: inherit; }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Same dark strip and green band as the dashboard, with the way back on the left */
+  header { background: #1B5E3A; color: var(--white); }
+  .head-strip { background: #0E3B22; padding: 12px 24px; }
+  .head-row { display: flex; align-items: center; gap: 16px; }
+  .back {
+    display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,.85); text-decoration: none;
+    font-size: var(--fs-sm); font-weight: 600; padding: 6px 10px 6px 6px; border-radius: 8px;
+  }
+  .back:hover { background: rgba(255,255,255,.1); color: var(--white); }
+  .back:focus-visible { outline: 3px solid var(--white); outline-offset: 2px; }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+  .head-main { padding: 18px 24px 64px; }
+  .head-main p { color: rgba(255,255,255,.8); font-size: var(--fs-base); max-width: 60ch; }
+
+  main { margin-top: -44px; padding: 0 24px 64px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+  .panel { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; }
+
+  .btn {
+    border: none; border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background .15s, border-color .15s;
+  }
+  .btn:focus-visible, .icon-btn:focus-visible, .day:focus-visible, .plan-item a:focus-visible { outline: 3px solid var(--green-600); outline-offset: 2px; }
+  .btn-primary { background: var(--green-700); color: var(--white); }
+  .btn-primary:hover { background: var(--green-800); }
+  .btn-line { background: var(--white); color: var(--ink); border: 1.5px solid var(--line); }
+  .btn-line:hover { border-color: var(--green-600); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--white);
+    display: grid; place-items: center; cursor: pointer; color: var(--ink);
+  }
+  .icon-btn:hover { border-color: var(--green-600); }
+
+  /* Calendar */
+  .cal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .cal-head h2 { font-size: var(--fs-lg); letter-spacing: -.01em; min-width: 9em; }
+  .cal-tools { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .cal-tools select { padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); font-size: 14px; }
+  .weekdays, .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .weekdays { margin-bottom: 6px; }
+  .weekdays span { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); text-align: center; }
+  .day {
+    min-height: 96px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); padding: 6px;
+    display: flex; flex-direction: column; gap: 3px; text-align: left; cursor: pointer; min-width: 0; color: var(--ink);
+  }
+  .day:hover { border-color: var(--green-600); }
+  .day.other { background: var(--brown-50); color: var(--muted); }
+  .day.past .num { color: var(--muted); }
+  .day.today .num { background: var(--green-700); color: var(--white); }
+  .day.selected { border-color: var(--green-700); box-shadow: 0 0 0 2px var(--green-700); }
+  .num { align-self: flex-start; min-width: 24px; height: 24px; padding: 0 6px; border-radius: 99px; font-size: var(--fs-sm); font-weight: 600; display: grid; place-items: center; }
+  .chip {
+    display: block; font-size: 11px; line-height: 1.35; font-weight: 600; padding: 2px 6px; border-radius: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .chip.hw { background: var(--bad-bg); color: var(--danger); }
+  .chip.hw.done { background: var(--green-100); color: var(--green-800); }
+  .chip.plan { background: #e8eef7; color: #2b4a77; }
+  .chip.did { background: var(--green-50); color: var(--green-800); }
+  .marks { display: flex; flex-direction: column; gap: 3px; min-width: 0; width: 100%; }
+  .more { font-size: 11px; color: var(--muted); padding-left: 4px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 14px; font-size: var(--fs-sm); color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+
+  /* The chosen day */
+  .side h2 { font-size: var(--fs-md); letter-spacing: -.01em; }
+  .side .sub { font-size: var(--fs-sm); color: var(--muted); margin: 2px 0 14px; }
+  .side h3 { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); margin: 16px 0 6px; }
+  .plan-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .plan-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .plan-item .t { flex: 1; min-width: 0; font-size: 14px; font-weight: 600; }
+  .plan-item small { display: block; font-size: var(--fs-xs); font-weight: 500; color: var(--muted); }
+  .plan-item small.late { color: var(--danger); }
+  .plan-item a { font-size: var(--fs-sm); font-weight: 600; color: var(--green-700); white-space: nowrap; border-radius: 6px; }
+  .plan-item .icon-btn { width: 30px; height: 30px; flex: none; color: var(--muted); }
+  .empty { font-size: var(--fs-sm); color: var(--muted); }
+  .add { display: flex; gap: 8px; margin-top: 16px; }
+  .add select { flex: 1; min-width: 0; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); font-size: 14px; }
+  .note { font-size: var(--fs-sm); color: var(--green-800); margin-top: 10px; min-height: 1.2em; }
+
+  /* Phones: the days get small, so each shows coloured marks instead of names; the day's details sit underneath */
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .head-strip { padding: 10px 16px; }
+    .head-main { padding: 14px 16px 60px; }
+    main { padding: 0 16px 48px; }
+    .panel { padding: 14px; }
+    .weekdays, .month { gap: 3px; }
+    .day { min-height: 54px; padding: 4px; align-items: center; }
+    .day .num { align-self: center; }
+    .chip { font-size: 0; width: 8px; height: 8px; padding: 0; border-radius: 50%; display: inline-block; }
+    .marks { flex-direction: row; gap: 3px; flex-wrap: wrap; justify-content: center; }
+    .more { display: none; }
+    .chip.hw { background: var(--danger); } .chip.hw.done { background: var(--green-700); }
+    .chip.plan { background: #4b6fa8; } .chip.did { background: var(--green-600); }
+  }
+  @media (pointer: coarse) { .btn, .icon-btn, .cal-tools select, .add select { min-height: 44px; } .icon-btn { min-width: 44px; } }
+  .no-motion *, .no-motion *::before, .no-motion *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-strip">
+    <div class="wrap head-row">
+      <a class="back" href="index.html">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+        Dashboard</a>
+      <h1>Learning plan</h1>
+    </div>
+  </div>
+  <div class="head-main">
+    <div class="wrap"><p>Homework due dates, the topics you plan to practise, and what you've already done, day by day.</p></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap layout">
+    <section class="panel" aria-labelledby="monthTitle">
+      <div class="cal-head">
+        <button type="button" class="icon-btn" id="prevMonth" aria-label="Previous month">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <h2 id="monthTitle" aria-live="polite"></h2>
+        <button type="button" class="icon-btn" id="nextMonth" aria-label="Next month">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="cal-tools">
+          <button type="button" class="btn btn-line" id="todayBtn">Today</button>
+          <label class="visually-hidden" for="subjectSelect">Subject</label>
+          <select id="subjectSelect"></select>
+          <button type="button" class="btn btn-primary" id="autoFill">Plan my next two weeks</button>
+        </div>
+      </div>
+      <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+      <div class="month" id="month"></div>
+      <div class="legend">
+        <span><i style="background:var(--danger)"></i>Homework due</span>
+        <span><i style="background:#4b6fa8"></i>Planned</span>
+        <span><i style="background:var(--green-600)"></i>Practised</span>
+      </div>
+      <p class="note" id="note" role="status"></p>
+    </section>
+
+    <aside class="panel side" id="dayPanel" aria-live="polite"></aside>
+  </div>
+</main>
+
+<script src="vendor/supabase-2.57.4.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
+<script src="db.js?v=20261202c"></script>
+<script src="catalog.js?v=20261202c"></script>
+<script>
+TelaDB.start("student").then(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const me = TelaDB.me().username;
+
+  // The same data the dashboard uses: the student's topics, their homework, which homework is finished
+  // (kv "hwDone"), and what they practised each day (kv "daylog": { "2026-12-17": { "<topic title>": "doing" | "done" } }).
+  // Their own plan is kv "studyPlan": { "2026-12-18": ["<topic title>", ...] }.
+  const PLAN_KEY = "studyPlan";
+  const topics = (TelaDB.topicsOf(me) || []).filter(t => isShownSubject(t.subject));
+  const norm = s => String(s).trim().toLowerCase();
+  const topicByTitle = title => topics.find(t => norm(t.title) === norm(title));
+  const homework = TelaDB.homeworkOf(me).filter(hw => isShownSubject(hw.subject));
+  const hwDone = hw => !!(TelaDB.kvGet("hwDone") || {})[hw.id] || !!((topicByTitle(hw.title) || {}).hwDone || {})[hw.id];
+  const daylog = TelaDB.kvGet("daylog") || {};
+  let plan = { ...(TelaDB.kvGet(PLAN_KEY) || {}) };
+
+  const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const fromKey = k => new Date(k + "T12:00");
+  const today = dayKey(new Date());
+  let shown = new Date(); shown.setDate(1);
+  let selected = today;
+
+  // Subject for adding topics and for "Plan my next two weeks": starts on the one last picked on the dashboard.
+  const subjects = [...new Set(topics.map(t => t.subject))];
+  const last = TelaDB.kvGet("lastSubject");
+  $("subjectSelect").innerHTML = (subjects.length > 1 ? `<option value="All">All subjects</option>` : "") +
+    subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+  $("subjectSelect").value = subjects.includes(last) ? last : (subjects.length > 1 ? "All" : subjects[0] || "");
+  const inSubject = t => $("subjectSelect").value === "All" || t.subject === $("subjectSelect").value;
+
+  function savePlan() {
+    Object.keys(plan).forEach(k => { if (!plan[k].length) delete plan[k]; });
+    TelaDB.kvSet(PLAN_KEY, plan);
+  }
+
+  // Everything on one day: homework due, planned topics, and topics practised.
+  function itemsFor(k) {
+    return {
+      hw: homework.filter(hw => hw.due === k),
+      planned: (plan[k] || []).map(title => topicByTitle(title) || { title, subject: "", missing: true }),
+      did: Object.keys(daylog[k] || {}).map(title => ({ title, status: daylog[k][title] }))
+    };
+  }
+
+  function renderMonth() {
+    const y = shown.getFullYear(), m = shown.getMonth();
+    $("monthTitle").textContent = shown.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    const start = new Date(y, m, 1 - (new Date(y, m, 1).getDay() + 6) % 7);
+    const cells = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i), k = dayKey(d);
+      if (i >= 35 && d.getMonth() !== m) break;
+      const { hw, planned, did } = itemsFor(k);
+      const chips = [
+        ...hw.map(h => `<span class="chip hw${hwDone(h) ? " done" : ""}">${esc(h.title)}</span>`),
+        ...planned.map(t => `<span class="chip plan">${esc(t.title)}</span>`),
+        ...(did.length ? [`<span class="chip did">${did.length} practised</span>`] : [])
+      ];
+      const label = [d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }),
+        hw.length && `${hw.length} homework due`, planned.length && `${planned.length} planned`, did.length && `${did.length} practised`].filter(Boolean).join(", ");
+      cells.push(`<button type="button" class="day${d.getMonth() !== m ? " other" : ""}${k < today ? " past" : ""}${k === today ? " today" : ""}${k === selected ? " selected" : ""}"
+        data-day="${k}" aria-label="${esc(label)}" aria-pressed="${k === selected}">
+        <span class="num">${d.getDate()}</span><span class="marks">${chips.slice(0, 3).join("")}</span>${chips.length > 3 ? `<span class="more">+${chips.length - 3} more</span>` : ""}</button>`);
+    }
+    $("month").innerHTML = cells.join("");
+  }
+
+  function renderDay() {
+    const k = selected, d = fromKey(k), { hw, planned, did } = itemsFor(k), isPast = k < today;
+    const practise = t => t.missing ? "" : `<a href="index.html?topic=${encodeURIComponent(t.title)}">Practise</a>`;
+    const hwList = hw.map(h => {
+      const done = hwDone(h), late = !done && k < today;
+      return `<li class="plan-item"><span class="t">${esc(h.title)}<small class="${late ? "late" : ""}">${done ? "Finished" : late ? "Overdue" : "Homework due"}${h.subject ? ` · ${esc(h.subject)}` : ""}</small></span>${done ? "" : practise(h)}</li>`;
+    });
+    const planList = planned.map(t => `<li class="plan-item"><span class="t">${esc(t.title)}<small>${t.missing ? "No longer on your dashboard" : esc(t.grade || t.subject)}</small></span>
+      ${practise(t)}<button type="button" class="icon-btn" data-remove="${esc(t.title)}" aria-label="Take ${esc(t.title)} off this day">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`);
+    const didList = did.map(x => `<li class="plan-item"><span class="t">${esc(x.title)}<small>${x.status === "done" ? "Confident" : "In progress"}</small></span></li>`);
+    // Topics that can still be added to this day, in dashboard order, grouped by subject.
+    const taken = new Set((plan[k] || []).map(norm));
+    const options = topics.filter(t => inSubject(t) && !taken.has(norm(t.title)));
+    const bySubject = [...new Set(options.map(t => t.subject))];
+    $("dayPanel").innerHTML = `
+      <h2>${d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</h2>
+      <p class="sub">${k === today ? "Today" : isPast ? "Earlier" : "Coming up"}</p>
+      ${hw.length ? `<h3>Homework due</h3><ul class="plan-list">${hwList.join("")}</ul>` : ""}
+      <h3>Planned</h3>
+      ${planList.length ? `<ul class="plan-list">${planList.join("")}</ul>` : `<p class="empty">${isPast ? "Nothing was planned." : "Nothing planned yet. Add a topic below."}</p>`}
+      ${did.length ? `<h3>Practised</h3><ul class="plan-list">${didList.join("")}</ul>` : ""}
+      ${isPast ? "" : `<div class="add">
+        <label class="visually-hidden" for="addTopic">Topic to add</label>
+        <select id="addTopic">${bySubject.map(s => `<optgroup label="${esc(s)}">${options.filter(t => t.subject === s)
+          .map(t => `<option value="${esc(t.title)}">${esc(t.title)}</option>`).join("")}</optgroup>`).join("")}</select>
+        <button type="button" class="btn btn-primary" id="addBtn"${options.length ? "" : " disabled"}>Add</button></div>`}`;
+  }
+
+  function render() { renderMonth(); renderDay(); }
+
+  $("month").addEventListener("click", e => {
+    const b = e.target.closest("[data-day]");
+    if (!b) return;
+    selected = b.dataset.day;
+    const d = fromKey(selected);
+    if (d.getMonth() !== shown.getMonth()) shown = new Date(d.getFullYear(), d.getMonth(), 1);
+    render();
+    const again = document.querySelector(`[data-day="${selected}"]`);
+    if (again) again.focus();
+  });
+  $("dayPanel").addEventListener("click", e => {
+    if (e.target.closest("#addBtn")) {
+      const title = $("addTopic").value;
+      if (!title) return;
+      plan[selected] = [...(plan[selected] || []), title];
+      savePlan(); render();
+      $("note").textContent = `Added ${title}.`;
+      return;
+    }
+    const rm = e.target.closest("[data-remove]");
+    if (rm) {
+      plan[selected] = (plan[selected] || []).filter(t => norm(t) !== norm(rm.dataset.remove));
+      savePlan(); render();
+      $("note").textContent = `Took ${rm.dataset.remove} off.`;
+    }
+  });
+  $("prevMonth").addEventListener("click", () => { shown = new Date(shown.getFullYear(), shown.getMonth() - 1, 1); renderMonth(); });
+  $("nextMonth").addEventListener("click", () => { shown = new Date(shown.getFullYear(), shown.getMonth() + 1, 1); renderMonth(); });
+  $("todayBtn").addEventListener("click", () => { selected = today; shown = new Date(); shown.setDate(1); render(); });
+  $("subjectSelect").addEventListener("change", renderDay);
+
+  // Fills each free weekday in the next two weeks with one topic: ones already started first, then new ones,
+  // easiest grade (or first paper) first. Topics already planned, finished, or set as homework are skipped.
+  $("autoFill").addEventListener("click", () => {
+    const planned = new Set(Object.keys(plan).filter(k => k >= today).flatMap(k => plan[k].map(norm)));
+    const hwOpen = new Set(homework.filter(hw => !hwDone(hw)).map(hw => norm(hw.title)));
+    const gradeOrder = t => GRADES.indexOf(t.grade) + 1 || 99;
+    const pool = topics.filter(t => inSubject(t) && t.status !== "done" && !planned.has(norm(t.title)) && !hwOpen.has(norm(t.title)))
+      .map((t, i) => [t, i]).sort((a, b) => (a[0].status === "doing" ? 0 : 1) - (b[0].status === "doing" ? 0 : 1) || gradeOrder(a[0]) - gradeOrder(b[0]) || a[1] - b[1])
+      .map(([t]) => t);
+    let added = 0;
+    for (let i = 0; i < 14 && pool.length; i++) {
+      const d = new Date(); d.setDate(d.getDate() + i);
+      const k = dayKey(d);
+      if (d.getDay() === 0 || d.getDay() === 6 || (plan[k] || []).length) continue;
+      plan[k] = [pool.shift().title];
+      added++;
+    }
+    savePlan(); render();
+    $("note").textContent = added ? `Added ${added} topic${added === 1 ? "" : "s"} to your free weekdays.` : "Your next two weeks are already planned.";
+  });
+
+  render();
+});
+</script>
+</body>
+</html>
