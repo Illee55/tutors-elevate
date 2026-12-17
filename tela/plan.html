@@ -160,8 +160,7 @@
   .planner-head h2 { font-size: var(--fs-lg); letter-spacing: -.01em; }
   .planner-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 20px; }
   .planner-body h3 { font-size: var(--fs-base); margin: 20px 0 10px; }
-  .planner-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--line); }
-  .preview { flex: 1 1 240px; font-size: var(--fs-sm); color: var(--muted); }
+  .planner-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--line); }
   .p-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .p-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .p-field { margin-top: 14px; }
@@ -197,7 +196,6 @@
     .p-row { grid-template-columns: 1fr 1fr; }
     .p-row > :first-child:not(:only-child) { grid-column: 1 / -1; }
     .p-row.two { grid-template-columns: 1fr; }
-    .preview { flex-basis: 100%; }
     .planner-foot .btn { flex: 1; }
   }
   .no-motion *, .no-motion *::before, .no-motion *::after {
@@ -260,7 +258,6 @@
     </div>
     <div class="planner-body" id="plannerBody"></div>
     <div class="planner-foot">
-      <p class="preview" id="planPreview" role="status"></p>
       <button type="button" class="btn btn-line" id="planCancel">Cancel</button>
       <button type="button" class="btn btn-primary" id="planApply">Add to calendar</button>
     </div>
@@ -508,14 +505,9 @@ TelaDB.start("student").then(() => {
     renderPreview();
   }
 
+  // Greys out "Add to calendar" when the choices would add nothing.
   function renderPreview() {
-    const r = buildPlan(), short = d => fromKey(d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
-    const filled = Object.keys(r.changes).filter(k => r.changes[k].length).sort(), days = filled.length;
-    $("planPreview").textContent = !prefs.days.length ? "Pick at least one study day."
-      : !matching().length ? "No topics match."
-      : !r.added ? "Nothing to add: those days are already planned, or every ticked topic is already on your calendar."
-      : `Adds ${r.added} topic${r.added === 1 ? "" : "s"} across ${days} day${days === 1 ? "" : "s"}, ${short(filled[0])}${days > 1 ? ` to ${short(filled[days - 1])}` : ""}.`;
-    $("planApply").disabled = !r.added;
+    $("planApply").disabled = !buildPlan().added;
   }
 
   function openPlanner() {
