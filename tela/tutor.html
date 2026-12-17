@@ -313,6 +313,12 @@
   .member-list.inline { flex-direction: row; flex-wrap: wrap; }
   .member-list.ex-weeks { max-height: 230px; }
   .member-list .ex-time { margin-left: auto; white-space: nowrap; }
+  /* Unticked boxes: a line draws through the words and they fade */
+  .member-list .cx { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px; transition: background-size .3s ease-out; }
+  .member-list label > span, .member-list .ex-time { transition: opacity .3s ease-out; }
+  .member-list label:has(> input[type="checkbox"]:not(:checked)) .cx { background-size: 100% 1.5px; }
+  .member-list label:has(> input[type="checkbox"]:not(:checked)) > :is(span, .ex-time) { opacity: .45; }
+  @media (prefers-reduced-motion: reduce) { .member-list .cx, .member-list label > span, .member-list .ex-time { transition: none; } }
   .group-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
   .group-actions .btn-danger { margin-right: auto; background: transparent; color: #b42318; }
   .group-actions .btn-danger:hover { background: #fdecea; }
@@ -530,23 +536,23 @@
     <div class="field" role="group" aria-labelledby="exStatusLabel">
       <span id="exStatusLabel">Topics to list</span>
       <ul class="member-list inline">
-        <li><label><input type="checkbox" name="exStatus" value="done" checked><span>Confident</span></label></li>
-        <li><label><input type="checkbox" name="exStatus" value="doing" checked><span>In progress</span></label></li>
+        <li><label><input type="checkbox" name="exStatus" value="done" checked><span><span class="cx">Confident</span></span></label></li>
+        <li><label><input type="checkbox" name="exStatus" value="doing" checked><span><span class="cx">In progress</span></span></label></li>
       </ul>
     </div>
     <div class="field" role="group" aria-labelledby="exPartsLabel">
       <span id="exPartsLabel">Include</span>
       <ul class="member-list">
-        <li><label><input type="checkbox" name="exPart" value="time" checked><span>Time active each day <small>(bar chart)</small></span></label></li>
-        <li><label><input type="checkbox" name="exPart" value="topics" checked><span>Topics worked on each day</span></label></li>
-        <li><label><input type="checkbox" name="exPart" value="progress" checked><span>Progress by subject <small>(pie charts, as things stand now)</small></span></label></li>
+        <li><label><input type="checkbox" name="exPart" value="time" checked><span><span class="cx">Time active each day <small>(bar chart)</small></span></span></label></li>
+        <li><label><input type="checkbox" name="exPart" value="topics" checked><span><span class="cx">Topics worked on each day</span></span></label></li>
+        <li><label><input type="checkbox" name="exPart" value="progress" checked><span><span class="cx">Progress by subject <small>(pie charts, as things stand now)</small></span></span></label></li>
       </ul>
     </div>
     <div class="field" role="group" aria-labelledby="exMoreLabel">
       <span id="exMoreLabel">Other options</span>
       <ul class="member-list">
-        <li><label><input type="checkbox" id="exSkipEmpty"><span>Leave out days with nothing recorded</span></label></li>
-        <li><label><input type="checkbox" id="exEstimates"><span>Estimate topics for days before daily records began <small>(uses today's status)</small></span></label></li>
+        <li><label><input type="checkbox" id="exSkipEmpty"><span><span class="cx">Leave out days with nothing recorded</span></span></label></li>
+        <li><label><input type="checkbox" id="exEstimates"><span><span class="cx">Estimate topics for days before daily records began <small>(uses today's status)</small></span></span></label></li>
       </ul>
     </div>
     <div class="modal-actions">
@@ -922,7 +928,7 @@ TelaDB.start("tutor").then(() => {
       <label class="field">Group name<input id="groupName" maxlength="40" autocomplete="off" placeholder="e.g. Tuesday maths group" value="${g ? esc(g.name) : ""}"></label>
       <div class="field" role="group" aria-labelledby="membersLabel"><span id="membersLabel">Students</span>
         <ul class="member-list">${sorted.map(st => `<li><label><input type="checkbox" name="member" value="${esc(st.username)}"${g && g.members.includes(st.username) ? " checked" : ""}>
-          <span>${esc(st.name)} <small>@${esc(st.username)}</small></span></label></li>`).join("")}</ul>
+          <span><span class="cx">${esc(st.name)} <small>@${esc(st.username)}</small></span></span></label></li>`).join("")}</ul>
         <small id="memberCount"></small></div>
       <div class="group-actions">
         ${g ? `<button type="button" class="btn btn-danger" id="groupDelete">Delete group</button>` : ""}
@@ -1278,11 +1284,11 @@ TelaDB.start("tutor").then(() => {
       const mon = addDays(thisMon, -7 * i), range = `${short(mon)} – ${short(addDays(mon, 6))}`;
       const secs = Array.from({ length: 7 }, (_, d) => Number(exStudent.activity[TelaActivity.dayKey(addDays(mon, d))]) || 0).reduce((a, b) => a + b, 0);
       return `<li><label><input type="checkbox" name="exWeek" value="${i}"${i ? "" : " checked"}>
-        <span>${weekName(i) ? `${weekName(i)} <small>${range}</small>` : range}</span>
+        <span><span class="cx">${weekName(i) ? `${weekName(i)} <small>${range}</small>` : range}</span></span>
         <small class="ex-time">${secs ? TelaActivity.format(secs) : "No time"}</small></label></li>`;
     }).join("");
     const subjects = [...new Set(exStudent.list.map(t => t.subject))];
-    $("exSubjects").innerHTML = subjects.map(s => `<li><label><input type="checkbox" name="exSubject" value="${esc(s)}" checked><span>${esc(s)}</span></label></li>`).join("");
+    $("exSubjects").innerHTML = subjects.map(s => `<li><label><input type="checkbox" name="exSubject" value="${esc(s)}" checked><span><span class="cx">${esc(s)}</span></span></label></li>`).join("");
     $("exSubjectsField").hidden = subjects.length < 2;
     $("exError").classList.remove("show");
     $("exOverlay").classList.add("open");
@@ -1771,7 +1777,7 @@ TelaDB.start("tutor").then(() => {
     document.querySelectorAll(".toggle-pw").forEach(btn => setPwShown(btn, false));
     const tutorsMap = TelaDB.tutorAccounts();
     $("accTutors").innerHTML = Object.entries(tutorsMap).sort(([, a], [, b]) => String(a.displayName).localeCompare(String(b.displayName)))
-      .map(([u, a]) => `<li><label><input type="checkbox" name="accTutor" value="${esc(u)}"><span>${esc(TelaMessages.properName(a.displayName || u))} <small>@${esc(u)}</small></span></label></li>`).join("");
+      .map(([u, a]) => `<li><label><input type="checkbox" name="accTutor" value="${esc(u)}"><span><span class="cx">${esc(TelaMessages.properName(a.displayName || u))} <small>@${esc(u)}</small></span></span></label></li>`).join("");
     setAccRole(role);
     if (editing) {
       const acc = (role === "tutor" ? TelaDB.tutorAccounts() : TelaDB.studentAccounts())[editing] || {};

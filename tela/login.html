@@ -97,6 +97,10 @@
   .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; font-size: 14px; }
   .check { display: flex; align-items: center; gap: 8px; color: var(--muted); cursor: pointer; }
   .check input { accent-color: var(--green-700); width: 16px; height: 16px; }
+  /* Unticked box: a line draws through the words and they fade */
+  .cx { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px; transition: background-size .3s ease-out, opacity .3s ease-out; }
+  .check:has(> input:not(:checked)) .cx { background-size: 100% 1.5px; opacity: .45; }
+  @media (prefers-reduced-motion: reduce) { .cx { transition: none; } }
 
   .error {
     display: none; background: var(--danger-bg); color: var(--danger);
@@ -178,7 +182,7 @@
         </div>
       </div>
       <div class="row">
-        <label class="check"><input type="checkbox" id="remember"> Keep me signed in</label>
+        <label class="check"><input type="checkbox" id="remember"> <span><span class="cx">Keep me signed in</span></span></label>
       </div>
       <button type="submit" class="btn">Sign in</button>
       <p class="switch" id="noAccount">New here? Ask your tutor or the admin to create your account.</p>

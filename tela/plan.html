@@ -233,6 +233,12 @@
   .topic-list input { margin-top: 2px; }
   .topic-list small { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
   .topic-list .empty { grid-column: 1 / -1; padding: 8px 2px; }
+  /* Unticked boxes: a line draws through the words and they fade */
+  .cx { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px; transition: background-size .3s ease-out, opacity .3s ease-out; }
+  .topic-list label > span { transition: opacity .3s ease-out; }
+  label:has(> input[type="checkbox"]:not(:checked)) .cx { background-size: 100% 1.5px; }
+  .topic-list label:has(> input:not(:checked)) > span, .check:has(> input:not(:checked)) .cx { opacity: .45; }
+  @media (prefers-reduced-motion: reduce) { .cx, .topic-list label > span { transition: none; } }
   .day-planner .topic-list { max-height: none; overflow: visible; margin-top: 14px; }
   .plan-day-btn { width: 100%; margin-top: 16px; }
   .plan-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pdot); flex: none; display: inline-block; }
@@ -639,7 +645,7 @@ TelaDB.start("student").then(() => {
       ? pills("daySubject", [["All", "All subjects"], ...subjects.map(s => [s, s])], v => v === daySubject) : "";
     const list = topics.filter(t => (daySubject === "All" || t.subject === daySubject) && (!q || norm(t.title).includes(q)));
     $("dayTopics").innerHTML = list.length ? list.map(t => `<li><label><input type="checkbox" data-plan-topic="${esc(t.title)}"${chosen.has(norm(t.title)) ? " checked" : ""}>
-      <span>${esc(t.title)}<small>${esc([daySubject === "All" && subjects.length > 1 && t.subject, t.grade, STATUS_TEXT[t.status || "todo"]].filter(Boolean).join(" · "))}</small></span></label></li>`).join("")
+      <span><span class="cx">${esc(t.title)}</span><small>${esc([daySubject === "All" && subjects.length > 1 && t.subject, t.grade, STATUS_TEXT[t.status || "todo"]].filter(Boolean).join(" · "))}</small></span></label></li>`).join("")
       : `<li class="empty">No topics match “${esc($("daySearch").value)}”.</li>`;
   }
   $("daySubjects").addEventListener("click", e => {
@@ -767,13 +773,13 @@ TelaDB.start("student").then(() => {
       ${levels.length > 1 ? `<div class="p-field"><span class="p-label">Papers and grades</span>${pills("levels", levels.map(l => [l, l]), v => !prefs.offLevels.includes(v))}</div>` : ""}
       ${areas.length > 1 ? `<div class="p-field"><span class="p-label">Areas</span>${pills("areas", areas.map(a => [a, a]), v => !prefs.offAreas.includes(v))}</div>` : ""}
       <div class="p-field"><span class="p-label">Topics that are</span>${pills("statuses", STATUSES, v => prefs.statuses.includes(v))}</div>
-      <label class="check"><input type="checkbox" id="pSkipHw"${prefs.skipHw ? " checked" : ""}> Leave out topics already set as homework</label>
+      <label class="check"><input type="checkbox" id="pSkipHw"${prefs.skipHw ? " checked" : ""}> <span><span class="cx">Leave out topics already set as homework</span></span></label>
 
       <h3>Topics</h3>
       ${list.length ? `<div class="topic-tools"><span id="pTicked">${ticked} of ${list.length} ticked</span>
         <button type="button" class="link-btn" data-tick="all">Tick all</button><button type="button" class="link-btn" data-tick="none">Untick all</button></div>
         <ul class="topic-list">${list.map(t => `<li><label><input type="checkbox" data-topic="${esc(t.title)}"${skip.has(norm(t.title)) ? "" : " checked"}>
-          <span>${esc(t.title)}<small>${esc([prefs.subjects.length > 1 && t.subject, t.grade, STATUS_TEXT[t.status || "todo"]].filter(Boolean).join(" · "))}</small></span></label></li>`).join("")}</ul>`
+          <span><span class="cx">${esc(t.title)}</span><small>${esc([prefs.subjects.length > 1 && t.subject, t.grade, STATUS_TEXT[t.status || "todo"]].filter(Boolean).join(" · "))}</small></span></label></li>`).join("")}</ul>`
         : `<p class="empty">No topics match. Turn on more of the options above.</p>`}
 
       <h3>Order</h3>
@@ -939,6 +945,10 @@ TelaDB.start("student").then(() => {
       prefs.skipHw = el.checked;
       const scroll = $("plannerBody").scrollTop;
       renderPlanner(); $("plannerBody").scrollTop = scroll; $("pSkipHw").focus();
+      // (The panel was redrawn, so start its words from how they looked before, letting the line and fade animate.)
+      const cx = $("pSkipHw").nextElementSibling.firstElementChild;
+      cx.style.cssText = `transition: none; background-size: ${el.checked ? "100%" : "0"} 1.5px; opacity: ${el.checked ? .45 : 1}`;
+      cx.offsetWidth; cx.style.cssText = "";
       return;
     }
     renderPreview();
