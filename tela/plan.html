@@ -77,7 +77,9 @@
   .cal-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
   .cal-head h2 { font-size: var(--fs-lg); letter-spacing: -.01em; min-width: 9em; }
   .cal-tools { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .cal-tools select { padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); font-size: 14px; }
+  /* Both lists use the site's own drop-down (dropdown.js), like the dashboard */
+  .cal-tools .dd { min-width: 160px; }
+  .cal-tools .dd-btn, .add .dd-btn { font-size: 14px; }
   .weekdays, .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
   .weekdays { margin-bottom: 6px; }
   .weekdays span { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); text-align: center; }
@@ -118,7 +120,7 @@
   .plan-item .icon-btn { width: 30px; height: 30px; flex: none; color: var(--muted); }
   .empty { font-size: var(--fs-sm); color: var(--muted); }
   .add { display: flex; gap: 8px; margin-top: 16px; }
-  .add select { flex: 1; min-width: 0; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--white); color: var(--ink); font-size: 14px; }
+  .add .dd { flex: 1; }
   .note { font-size: var(--fs-sm); color: var(--green-800); margin-top: 10px; min-height: 1.2em; }
 
   /* Phones: the days get small, so each shows coloured marks instead of names; the day's details sit underneath */
@@ -139,7 +141,7 @@
     .chip.hw { background: var(--danger); } .chip.hw.done { background: var(--green-700); }
     .chip.plan { background: #4b6fa8; } .chip.did { background: var(--green-600); }
   }
-  @media (pointer: coarse) { .btn, .icon-btn, .cal-tools select, .add select { min-height: 44px; } .icon-btn { min-width: 44px; } }
+  @media (pointer: coarse) { .btn, .icon-btn, .dd-btn { min-height: 44px; } .icon-btn { min-width: 44px; } }
   .no-motion *, .no-motion *::before, .no-motion *::after {
     animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
     transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
@@ -192,6 +194,7 @@
 <script src="vendor/supabase-2.57.4.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
 <script src="db.js?v=20261202c"></script>
 <script src="catalog.js?v=20261202c"></script>
+<script src="dropdown.js?v=20261202c"></script>
 <script>
 TelaDB.start("student").then(() => {
   const $ = id => document.getElementById(id);
