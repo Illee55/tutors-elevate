@@ -411,7 +411,6 @@
   }
   .q-help ul { margin: 4px 0 0; padding-left: 18px; }
   .q-help li + li { margin-top: 2px; }
-  .q-help p { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
   @media (pointer: coarse) { .help-btn { width: 32px; height: 32px; } }
 
   .q-block { margin-bottom: 24px; }
@@ -3797,8 +3796,7 @@ TelaDB.start("student").then(() => {
   }
 
   // ---------- The "?" on each question: how to do that type of question. Keyed by marking kind (KIND_FOR_TYPE);
-  // a function gets the question part (marks, plot, mark, simplest, exact) so the advice fits it. The topic's own tip
-  // (set.tip in questions.js) is added underneath.
+  // a function gets the question part (marks, plot, mark, simplest, exact) so the advice fits it.
   const QUESTION_HELP = {
     num: q => q.mark || q.scale ? ["Reading or setting a scale", [
       "Find two labelled marks and count the small divisions between them.",
@@ -3931,13 +3929,12 @@ TelaDB.start("student").then(() => {
       "Pick a term for each description, then press <b>Check</b>."]]
   };
   // Returns [the "?" button, the explanation box] for one question part.
-  function helpHTML(q, tip) {
+  function helpHTML(q) {
     const entry = QUESTION_HELP[q.kind];
     if (!entry) return ["", ""];
     const [title, points] = typeof entry === "function" ? entry(q) : entry;
     return [`<button type="button" class="help-btn" data-help="help-${esc(q.id)}" aria-expanded="false" aria-controls="help-${esc(q.id)}" title="How to answer this" aria-label="How to answer this type of question">?</button>`,
-      `<div class="q-help" id="help-${esc(q.id)}" hidden><b>${title}</b><ul>${points.map(p => `<li>${p}</li>`).join("")}</ul>`
-      + `${tip ? `<p><b>For this topic:</b> ${tip}</p>` : ""}</div>`];
+      `<div class="q-help" id="help-${esc(q.id)}" hidden><b>${title}</b><ul>${points.map(p => `<li>${p}</li>`).join("")}</ul></div>`];
   }
 
   function renderPractice() {
@@ -3994,7 +3991,7 @@ TelaDB.start("student").then(() => {
         const result = markPart(spec, saved);
         const value = esc(saved ? saved.value : "");
         const aria = `aria-label="Answer to question ${n}${label}"`;
-        const [helpBtn, helpBox] = helpHTML({ id, kind, text, marks, plot, mark, simplest, exact, scale: !!(scale || item.scale) }, set.tip);
+        const [helpBtn, helpBox] = helpHTML({ id, kind, text, marks, plot, mark, simplest, exact, scale: !!(scale || item.scale) });
         // Plot, mark, order and choice questions are answered by tapping only; the hidden box just holds the answer.
         const field = plot || mark || ["order", "choice", "clock", "drawangle", "column", "shade", "tally", "pictogram", "select", "drawbar", "bearing", "filltree", "sequence", "match"].includes(kind)
           ? `<input type="hidden" class="answer-value" value="${value}">`
