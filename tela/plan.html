@@ -79,7 +79,7 @@
   .cal-tools { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   /* Both lists use the site's own drop-down (dropdown.js), like the dashboard */
   .cal-tools .dd { min-width: 130px; }
-  .cal-tools .dd-btn, .add .dd-btn { font-size: 14px; }
+  .cal-tools .dd-btn { font-size: 14px; }
   .weekdays, .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
   .weekdays { margin-bottom: 6px; }
   .weekdays span { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); text-align: center; }
@@ -119,8 +119,6 @@
   .plan-item a { font-size: var(--fs-sm); font-weight: 600; color: var(--green-700); white-space: nowrap; border-radius: 6px; }
   .plan-item .icon-btn { width: 30px; height: 30px; flex: none; color: var(--muted); }
   .empty { font-size: var(--fs-sm); color: var(--muted); }
-  .add { display: flex; gap: 8px; margin-top: 16px; }
-  .add .dd { flex: 1; }
   .note { font-size: var(--fs-sm); color: var(--green-800); margin-top: 10px; min-height: 1.2em; }
   .note .link-btn { margin-left: 4px; padding: 2px 6px; }
   .btn-remove { color: var(--danger); }
@@ -197,6 +195,10 @@
   .topic-list label:has(input:checked) { border-color: var(--green-600); background: var(--green-50); }
   .topic-list input { margin-top: 2px; }
   .topic-list small { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
+  .topic-list .empty { grid-column: 1 / -1; padding: 8px 2px; }
+  .day-count { font-size: var(--fs-sm); color: var(--muted); margin: 14px 0 8px; }
+  .day-planner .topic-list { max-height: none; overflow: visible; }
+  .plan-day-btn { width: 100%; margin-top: 16px; }
   @media (max-width: 620px) {
     .overlay { padding: 0; align-items: flex-end; }
     .planner { border-radius: 16px 16px 0 0; max-height: 92vh; }
@@ -272,6 +274,28 @@
     </div>
   </div>
 </div>
+
+<div class="overlay" id="dayOverlay">
+  <div class="planner day-planner" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+    <div class="planner-head">
+      <h2 id="dayTitle">Plan for this day</h2>
+      <button type="button" class="icon-btn" id="dayClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="planner-body">
+      <div class="p-field" id="daySubjects"></div>
+      <div class="p-field">
+        <label class="visually-hidden" for="daySearch">Search topics</label>
+        <input type="search" class="date-input" id="daySearch" placeholder="Search topics" autocomplete="off">
+      </div>
+      <p class="day-count" id="dayCount" role="status"></p>
+      <ul class="topic-list" id="dayTopics"></ul>
+    </div>
+    <div class="planner-foot">
+      <button type="button" class="btn btn-primary" id="dayDone">Done</button>
+    </div>
+  </div>
+</div>
 <script src="vendor/supabase-2.57.4.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
 <script src="db.js?v=20261202c"></script>
 <script src="catalog.js?v=20261202c"></script>
@@ -306,7 +330,6 @@ TelaDB.start("student").then(() => {
   $("subjectSelect").innerHTML = (subjects.length > 1 ? `<option value="All">All subjects</option>` : "") +
     subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
   $("subjectSelect").value = subjects.includes(last) ? last : (subjects.length > 1 ? "All" : subjects[0] || "");
-  const inSubject = t => $("subjectSelect").value === "All" || t.subject === $("subjectSelect").value;
 
   function savePlan() {
     Object.keys(plan).forEach(k => { if (!plan[k].length) delete plan[k]; });
@@ -356,22 +379,14 @@ TelaDB.start("student").then(() => {
       ${practise(t)}<button type="button" class="icon-btn" data-remove="${esc(t.title)}" aria-label="Take ${esc(t.title)} off this day">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`);
     const didList = did.map(x => `<li class="plan-item"><span class="t">${esc(x.title)}<small>${x.status === "done" ? "Confident" : "In progress"}</small></span></li>`);
-    // Topics that can still be added to this day, in dashboard order, grouped by subject.
-    const taken = new Set((plan[k] || []).map(norm));
-    const options = topics.filter(t => inSubject(t) && !taken.has(norm(t.title)));
-    const bySubject = [...new Set(options.map(t => t.subject))];
     $("dayPanel").innerHTML = `
       <h2>${d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</h2>
       <p class="sub">${k === today ? "Today" : isPast ? "Earlier" : "Coming up"}</p>
       ${hw.length ? `<h3>Homework due</h3><ul class="plan-list">${hwList.join("")}</ul>` : ""}
       <h3>Planned</h3>
-      ${planList.length ? `<ul class="plan-list">${planList.join("")}</ul>` : `<p class="empty">${isPast ? "Nothing was planned." : "Nothing planned yet. Add a topic below."}</p>`}
+      ${planList.length ? `<ul class="plan-list">${planList.join("")}</ul>` : `<p class="empty">${isPast ? "Nothing was planned." : "Nothing planned yet."}</p>`}
       ${did.length ? `<h3>Practised</h3><ul class="plan-list">${didList.join("")}</ul>` : ""}
-      ${isPast ? "" : `<div class="add">
-        <label class="visually-hidden" for="addTopic">Topic to add</label>
-        <select id="addTopic">${bySubject.map(s => `<optgroup label="${esc(s)}">${options.filter(t => t.subject === s)
-          .map(t => `<option value="${esc(t.title)}">${esc(t.title)}</option>`).join("")}</optgroup>`).join("")}</select>
-        <button type="button" class="btn btn-primary" id="addBtn"${options.length ? "" : " disabled"}>Add</button></div>`}`;
+      ${isPast ? "" : `<button type="button" class="btn btn-primary plan-day-btn" id="dayPlanBtn">Plan a topic</button>`}`;
   }
 
   function render() { renderMonth(); renderDay(); $("clearPlan").disabled = !Object.keys(plan).length; }
@@ -399,16 +414,11 @@ TelaDB.start("student").then(() => {
     render();
     const again = document.querySelector(`[data-day="${selected}"]`);
     if (again) again.focus();
+    // Today or later: straight to picking topics for that day.
+    if (selected >= today) openDayPlanner(selected);
   });
   $("dayPanel").addEventListener("click", e => {
-    if (e.target.closest("#addBtn")) {
-      const title = $("addTopic").value;
-      if (!title) return;
-      plan[selected] = [...(plan[selected] || []), title];
-      savePlan(); render();
-      $("note").textContent = `Added ${title}.`;
-      return;
-    }
+    if (e.target.closest("#dayPlanBtn")) { openDayPlanner(selected); return; }
     const rm = e.target.closest("[data-remove]");
     if (rm) {
       plan[selected] = (plan[selected] || []).filter(t => norm(t) !== norm(rm.dataset.remove));
@@ -416,10 +426,61 @@ TelaDB.start("student").then(() => {
       $("note").textContent = `Took ${rm.dataset.remove} off.`;
     }
   });
+
+  // ---------- "Plan for <day>": opens on clicking a date (today or later). Clicking a topic tile puts it on that day or
+  // takes it off, straight away; subject pills and a search narrow the tiles.
+  let dayFor = null, daySubject = null;
+  function openDayPlanner(k) {
+    dayFor = k;
+    if (!daySubject) daySubject = $("subjectSelect").value || "All";
+    $("dayTitle").textContent = "Plan for " + fromKey(k).toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+    $("daySearch").value = "";
+    renderDayPlanner();
+    $("dayOverlay").classList.add("open");
+    document.querySelectorAll("header, main").forEach(el => el.inert = true);
+    $("daySearch").focus();
+  }
+  function closeDayPlanner() {
+    $("dayOverlay").classList.remove("open");
+    document.querySelectorAll("header, main").forEach(el => el.inert = false);
+    const day = document.querySelector(`[data-day="${dayFor}"]`);
+    if (day) day.focus();
+  }
+  function renderDayPlanner() {
+    const chosen = new Set((plan[dayFor] || []).map(norm)), q = norm($("daySearch").value);
+    $("daySubjects").innerHTML = subjects.length > 1
+      ? pills("daySubject", [["All", "All subjects"], ...subjects.map(s => [s, s])], v => v === daySubject) : "";
+    const list = topics.filter(t => (daySubject === "All" || t.subject === daySubject) && (!q || norm(t.title).includes(q)));
+    $("dayCount").textContent = chosen.size ? `${chosen.size} planned for this day` : "Pick a topic to plan for this day";
+    $("dayTopics").innerHTML = list.length ? list.map(t => `<li><label><input type="checkbox" data-plan-topic="${esc(t.title)}"${chosen.has(norm(t.title)) ? " checked" : ""}>
+      <span>${esc(t.title)}<small>${esc([daySubject === "All" && subjects.length > 1 && t.subject, t.grade, STATUS_TEXT[t.status || "todo"]].filter(Boolean).join(" · "))}</small></span></label></li>`).join("")
+      : `<li class="empty">No topics match “${esc($("daySearch").value)}”.</li>`;
+  }
+  $("daySubjects").addEventListener("click", e => {
+    const pill = e.target.closest("[data-pill]");
+    if (!pill) return;
+    daySubject = pill.dataset.value;
+    renderDayPlanner();
+    $("daySubjects").querySelector(`[data-value="${CSS.escape(daySubject)}"]`).focus();
+  });
+  $("daySearch").addEventListener("input", renderDayPlanner);
+  $("dayTopics").addEventListener("change", e => {
+    const title = e.target.dataset.planTopic;
+    if (title === undefined) return;
+    const list = (plan[dayFor] || []).filter(t => norm(t) !== norm(title));
+    plan[dayFor] = e.target.checked ? [...list, title] : list;
+    savePlan(); render();
+    const chosen = (plan[dayFor] || []).length;
+    $("dayCount").textContent = chosen ? `${chosen} planned for this day` : "Pick a topic to plan for this day";
+  });
+  $("dayClose").addEventListener("click", closeDayPlanner);
+  $("dayDone").addEventListener("click", closeDayPlanner);
+  $("dayOverlay").addEventListener("click", e => { if (e.target === $("dayOverlay")) closeDayPlanner(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("dayOverlay").classList.contains("open")) closeDayPlanner(); });
   $("prevMonth").addEventListener("click", () => { shown = new Date(shown.getFullYear(), shown.getMonth() - 1, 1); renderMonth(); });
   $("nextMonth").addEventListener("click", () => { shown = new Date(shown.getFullYear(), shown.getMonth() + 1, 1); renderMonth(); });
   $("todayBtn").addEventListener("click", () => { selected = today; shown = new Date(); shown.setDate(1); render(); });
-  $("subjectSelect").addEventListener("change", renderDay);
+  $("subjectSelect").addEventListener("change", () => { daySubject = $("subjectSelect").value; });   // the subject both planners start on
 
   // ---------- "Plan my weeks": the student picks what goes in (subjects, papers or grades, areas, status, the topics
   // themselves) and when (start, how many weeks, which days, how many a day). Their choices are kept in kv "planPrefs".
