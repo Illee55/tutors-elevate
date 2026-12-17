@@ -141,7 +141,60 @@
     .chip.hw { background: var(--danger); } .chip.hw.done { background: var(--green-700); }
     .chip.plan { background: #4b6fa8; } .chip.did { background: var(--green-600); }
   }
-  @media (pointer: coarse) { .btn, .icon-btn, .dd-btn { min-height: 44px; } .icon-btn { min-width: 44px; } }
+  @media (pointer: coarse) { .btn, .icon-btn, .dd-btn, .pill, .date-input { min-height: 44px; } .icon-btn { min-width: 44px; } }
+
+  /* "Plan my weeks" panel: the dashboard's overlay, with the dashboard's filter pills for the choices */
+  .overlay { position: fixed; inset: 0; background: rgba(10, 30, 22, .5); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .overlay.open { display: flex; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; } }
+  .planner {
+    background: var(--white); border-radius: var(--radius); box-shadow: 0 24px 60px rgba(10, 61, 44, .25);
+    width: min(660px, 100%); max-height: calc(100vh - 32px); display: flex; flex-direction: column;
+  }
+  .planner-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .planner-head h2 { font-size: var(--fs-lg); letter-spacing: -.01em; }
+  .planner-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 20px; }
+  .planner-body h3 { font-size: var(--fs-base); margin: 20px 0 10px; }
+  .planner-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--line); }
+  .preview { flex: 1 1 240px; font-size: var(--fs-sm); color: var(--muted); }
+  .p-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .p-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p-field { margin-top: 14px; }
+  .p-label { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+  .p-row .dd-btn { font-size: 14px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    border: 1.5px solid var(--line); background: var(--white); color: var(--ink); border-radius: 999px;
+    padding: 6px 14px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+  }
+  .pill:hover { border-color: var(--green-600); color: var(--green-700); }
+  .pill[aria-pressed="true"] { background: var(--green-700); border-color: var(--green-700); color: var(--white); }
+  .pill:focus-visible, .link-btn:focus-visible, .check input:focus-visible, .topic-list input:focus-visible { outline: 3px solid var(--green-600); outline-offset: 2px; }
+  .date-input { width: 100%; font-size: 14px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px; color: var(--ink); background: var(--white); }
+  .date-input:hover { border-color: var(--green-600); }
+  .date-input:focus { outline: none; border-color: var(--green-600); box-shadow: 0 0 0 4px rgba(25, 135, 84, .12); }
+  .check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 14px; cursor: pointer; }
+  .check input, .topic-list input { accent-color: var(--green-700); width: 16px; height: 16px; flex: none; }
+  .topic-tools { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; font-size: var(--fs-sm); color: var(--muted); }
+  .topic-tools span { margin-right: auto; }
+  .link-btn { border: none; background: none; color: var(--green-700); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+  .link-btn:hover { background: var(--green-50); }
+  .topic-list { list-style: none; max-height: 260px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 10px; padding: 4px; }
+  .topic-list label { display: flex; gap: 10px; align-items: flex-start; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  .topic-list label:hover { background: var(--brown-50); }
+  .topic-list input { margin-top: 2px; }
+  .topic-list small { display: block; font-size: var(--fs-xs); color: var(--muted); }
+  @media (max-width: 620px) {
+    .overlay { padding: 0; align-items: flex-end; }
+    .planner { border-radius: 16px 16px 0 0; max-height: 92vh; }
+    .planner-head, .planner-foot { padding-left: 16px; padding-right: 16px; }
+    .planner-body { padding: 0 16px 16px; }
+    .p-row { grid-template-columns: 1fr 1fr; }
+    .p-row > :first-child:not(:only-child) { grid-column: 1 / -1; }
+    .p-row.two { grid-template-columns: 1fr; }
+    .preview { flex-basis: 100%; }
+    .planner-foot .btn { flex: 1; }
+  }
   .no-motion *, .no-motion *::before, .no-motion *::after {
     animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
     transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
@@ -174,7 +227,7 @@
           <button type="button" class="btn btn-line" id="todayBtn">Today</button>
           <label class="visually-hidden" for="subjectSelect">Subject</label>
           <select id="subjectSelect"></select>
-          <button type="button" class="btn btn-primary" id="autoFill">Plan my next two weeks</button>
+          <button type="button" class="btn btn-primary" id="autoFill">Plan my weeks</button>
         </div>
       </div>
       <div class="weekdays" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
@@ -191,6 +244,22 @@
   </div>
 </main>
 
+
+<div class="overlay" id="planOverlay">
+  <div class="planner" role="dialog" aria-modal="true" aria-labelledby="planTitle">
+    <div class="planner-head">
+      <h2 id="planTitle">Plan my weeks</h2>
+      <button type="button" class="icon-btn" id="planClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="planner-body" id="plannerBody"></div>
+    <div class="planner-foot">
+      <p class="preview" id="planPreview" role="status"></p>
+      <button type="button" class="btn btn-line" id="planCancel">Cancel</button>
+      <button type="button" class="btn btn-primary" id="planApply">Add to calendar</button>
+    </div>
+  </div>
+</div>
 <script src="vendor/supabase-2.57.4.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
 <script src="db.js?v=20261202c"></script>
 <script src="catalog.js?v=20261202c"></script>
@@ -326,26 +395,187 @@ TelaDB.start("student").then(() => {
   $("todayBtn").addEventListener("click", () => { selected = today; shown = new Date(); shown.setDate(1); render(); });
   $("subjectSelect").addEventListener("change", renderDay);
 
-  // Fills each free weekday in the next two weeks with one topic: ones already started first, then new ones,
-  // easiest grade (or first paper) first. Topics already planned, finished, or set as homework are skipped.
-  $("autoFill").addEventListener("click", () => {
-    const planned = new Set(Object.keys(plan).filter(k => k >= today).flatMap(k => plan[k].map(norm)));
-    const hwOpen = new Set(homework.filter(hw => !hwDone(hw)).map(hw => norm(hw.title)));
-    const gradeOrder = t => GRADES.indexOf(t.grade) + 1 || 99;
-    const pool = topics.filter(t => inSubject(t) && t.status !== "done" && !planned.has(norm(t.title)) && !hwOpen.has(norm(t.title)))
-      .map((t, i) => [t, i]).sort((a, b) => (a[0].status === "doing" ? 0 : 1) - (b[0].status === "doing" ? 0 : 1) || gradeOrder(a[0]) - gradeOrder(b[0]) || a[1] - b[1])
-      .map(([t]) => t);
-    let added = 0;
-    for (let i = 0; i < 14 && pool.length; i++) {
-      const d = new Date(); d.setDate(d.getDate() + i);
-      const k = dayKey(d);
-      if (d.getDay() === 0 || d.getDay() === 6 || (plan[k] || []).length) continue;
-      plan[k] = [pool.shift().title];
-      added++;
-    }
-    savePlan(); render();
-    $("note").textContent = added ? `Added ${added} topic${added === 1 ? "" : "s"} to your free weekdays.` : "Your next two weeks are already planned.";
+  // ---------- "Plan my weeks": the student picks what goes in (subjects, papers or grades, areas, status, the topics
+  // themselves) and when (start, how many weeks, which days, how many a day). Their choices are kept in kv "planPrefs".
+  const PREFS_KEY = "planPrefs";
+  const WEEKDAYS = [[1, "Mon"], [2, "Tue"], [3, "Wed"], [4, "Thu"], [5, "Fri"], [6, "Sat"], [0, "Sun"]];
+  const STATUSES = [["todo", "Not started"], ["doing", "In progress"], ["done", "Confident"]];
+  const STATUS_TEXT = Object.fromEntries(STATUSES);
+  const ORDERS = [["started", "Started ones first, then easiest"], ["course", "Course order"], ["mixed", "Mixed up"]];
+  const EXISTING = [["keep", "Leave them as they are"], ["add", "Add to them"], ["replace", "Replace what's there"]];
+  // Grades in order, then papers by number ("Paper 1 & 2" counts as paper 1).
+  const levelRank = g => GRADES.includes(g) ? GRADES.indexOf(g) : 20 + (parseInt(String(g).replace(/\D/g, ""), 10) || 9);
+  const defaults = () => ({
+    subjects: $("subjectSelect").value === "All" ? subjects : [$("subjectSelect").value].filter(Boolean),
+    offLevels: [], offAreas: [], statuses: ["todo", "doing"], skipHw: true, skip: [],
+    weeks: 2, perDay: 1, days: [1, 2, 3, 4, 5], order: "started", existing: "keep"
   });
+  let prefs, startDay;
+
+  const inSubjects = () => topics.filter(t => prefs.subjects.includes(t.subject));
+  const levelsOf = list => [...new Set(list.map(t => t.grade).filter(Boolean))].sort((a, b) => levelRank(a) - levelRank(b));
+  const areasOf = list => [...new Set(list.map(t => t.category).filter(Boolean))];
+  // Topics that pass every filter, ticked or not.
+  function matching() {
+    const hwOpen = new Set(homework.filter(hw => !hwDone(hw)).map(hw => norm(hw.title)));
+    return inSubjects().filter(t => !prefs.offLevels.includes(t.grade) && !prefs.offAreas.includes(t.category)
+      && prefs.statuses.includes(t.status || "todo") && !(prefs.skipHw && hwOpen.has(norm(t.title))));
+  }
+
+  // Works out the plan without saving it, so the panel can say what it will do.
+  function buildPlan() {
+    const dates = [];
+    for (let i = 0; i < prefs.weeks * 7; i++) {
+      const d = fromKey(startDay); d.setDate(d.getDate() + i);
+      if (prefs.days.includes(d.getDay())) dates.push(dayKey(d));
+    }
+    const replacing = new Set(prefs.existing === "replace" ? dates : []);
+    const planned = new Set(Object.keys(plan).filter(k => k >= today && !replacing.has(k)).flatMap(k => plan[k].map(norm)));
+    const skip = new Set(prefs.skip.map(norm));
+    let pool = matching().filter(t => !skip.has(norm(t.title)) && !planned.has(norm(t.title))).map((t, i) => [t, i]);
+    if (prefs.order === "mixed") pool.forEach((x, i) => { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; });
+    else pool.sort((a, b) => (prefs.order === "started"
+      ? ((a[0].status === "doing" ? 0 : 1) - (b[0].status === "doing" ? 0 : 1)) || levelRank(a[0].grade) - levelRank(b[0].grade) : 0) || a[1] - b[1]);
+    pool = pool.map(([t]) => t.title);
+    const changes = {};
+    let added = 0;
+    for (const k of dates) {
+      const had = replacing.has(k) ? [] : plan[k] || [];
+      if (prefs.existing === "keep" && had.length) continue;
+      const add = pool.splice(0, prefs.perDay);
+      if (!add.length) { if (replacing.has(k) && (plan[k] || []).length) changes[k] = []; continue; }
+      changes[k] = [...had, ...add];
+      added += add.length;
+    }
+    return { changes, added };
+  }
+
+  const pills = (group, items, isOn) => `<div class="pills" role="group">${items.map(([value, text]) =>
+    `<button type="button" class="pill" data-pill="${esc(group)}" data-value="${esc(value)}" aria-pressed="${isOn(value)}">${esc(text)}</button>`).join("")}</div>`;
+  const options = (items, current) => items.map(([v, text]) => `<option value="${esc(v)}"${String(v) === String(current) ? " selected" : ""}>${esc(text)}</option>`).join("");
+
+  function renderPlanner() {
+    const levels = levelsOf(inSubjects()), areas = areasOf(inSubjects()), list = matching(), skip = new Set(prefs.skip.map(norm));
+    const ticked = list.filter(t => !skip.has(norm(t.title))).length;
+    $("plannerBody").innerHTML = `
+      <h3>When</h3>
+      <div class="p-row">
+        <div><label class="p-label" for="pStart">Start</label><input type="date" class="date-input" id="pStart" value="${startDay}" min="${today}"></div>
+        <div><label class="p-label" for="pWeeks">How long</label><select id="pWeeks">${options([[1, "1 week"], [2, "2 weeks"], [3, "3 weeks"], [4, "4 weeks"], [6, "6 weeks"]], prefs.weeks)}</select></div>
+        <div><label class="p-label" for="pPerDay">Topics a day</label><select id="pPerDay">${options([[1, "1"], [2, "2"], [3, "3"]], prefs.perDay)}</select></div>
+      </div>
+      <div class="p-field"><span class="p-label">Study days</span>${pills("days", WEEKDAYS, v => prefs.days.includes(+v))}</div>
+
+      <h3>What</h3>
+      ${subjects.length > 1 ? `<div class="p-field"><span class="p-label">Subjects</span>${pills("subjects", subjects.map(s => [s, s]), v => prefs.subjects.includes(v))}</div>` : ""}
+      ${levels.length > 1 ? `<div class="p-field"><span class="p-label">Papers and grades</span>${pills("levels", levels.map(l => [l, l]), v => !prefs.offLevels.includes(v))}</div>` : ""}
+      ${areas.length > 1 ? `<div class="p-field"><span class="p-label">Areas</span>${pills("areas", areas.map(a => [a, a]), v => !prefs.offAreas.includes(v))}</div>` : ""}
+      <div class="p-field"><span class="p-label">Topics that are</span>${pills("statuses", STATUSES, v => prefs.statuses.includes(v))}</div>
+      <label class="check"><input type="checkbox" id="pSkipHw"${prefs.skipHw ? " checked" : ""}> Leave out topics already set as homework</label>
+
+      <h3>Topics</h3>
+      ${list.length ? `<div class="topic-tools"><span id="pTicked">${ticked} of ${list.length} ticked</span>
+        <button type="button" class="link-btn" data-tick="all">Tick all</button><button type="button" class="link-btn" data-tick="none">Untick all</button></div>
+        <ul class="topic-list">${list.map(t => `<li><label><input type="checkbox" data-topic="${esc(t.title)}"${skip.has(norm(t.title)) ? "" : " checked"}>
+          <span>${esc(t.title)}<small>${esc([subjects.length > 1 && t.subject, t.grade, STATUS_TEXT[t.status || "todo"]].filter(Boolean).join(" · "))}</small></span></label></li>`).join("")}</ul>`
+        : `<p class="empty">No topics match. Turn on more of the options above.</p>`}
+
+      <h3>Order</h3>
+      <div class="p-row two">
+        <div><label class="p-label" for="pOrder">Which topics first</label><select id="pOrder">${options(ORDERS, prefs.order)}</select></div>
+        <div><label class="p-label" for="pExisting">Days that already have topics</label><select id="pExisting">${options(EXISTING, prefs.existing)}</select></div>
+      </div>`;
+    renderPreview();
+  }
+
+  function renderPreview() {
+    const r = buildPlan(), short = d => fromKey(d).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+    const filled = Object.keys(r.changes).filter(k => r.changes[k].length).sort(), days = filled.length;
+    $("planPreview").textContent = !prefs.days.length ? "Pick at least one study day."
+      : !matching().length ? "No topics match."
+      : !r.added ? "Nothing to add: those days are already planned, or every ticked topic is already on your calendar."
+      : `Adds ${r.added} topic${r.added === 1 ? "" : "s"} across ${days} day${days === 1 ? "" : "s"}, ${short(filled[0])}${days > 1 ? ` to ${short(filled[days - 1])}` : ""}.`;
+    $("planApply").disabled = !r.added;
+  }
+
+  function openPlanner() {
+    prefs = { ...defaults(), ...(TelaDB.kvGet(PREFS_KEY) || {}) };
+    prefs.subjects = prefs.subjects.filter(s => subjects.includes(s));
+    if (!prefs.subjects.length) prefs.subjects = defaults().subjects;
+    startDay = today;
+    renderPlanner();
+    $("planOverlay").classList.add("open");
+    document.querySelectorAll("header, main").forEach(el => el.inert = true);
+    $("planClose").focus();
+  }
+  function closePlanner() {
+    $("planOverlay").classList.remove("open");
+    document.querySelectorAll("header, main").forEach(el => el.inert = false);
+    $("autoFill").focus();
+  }
+
+  $("autoFill").addEventListener("click", openPlanner);
+  $("planClose").addEventListener("click", closePlanner);
+  $("planCancel").addEventListener("click", closePlanner);
+  $("planOverlay").addEventListener("click", e => { if (e.target === $("planOverlay")) closePlanner(); });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && $("planOverlay").classList.contains("open") && !document.querySelector(".dd-list")) closePlanner();
+  }, true);   // (before the drop-down's own handler, so Escape closes an open list first, not the whole panel)
+  $("plannerBody").addEventListener("click", e => {
+    const pill = e.target.closest("[data-pill]");
+    if (pill) {
+      const g = pill.dataset.pill, v = g === "days" ? +pill.dataset.value : pill.dataset.value;
+      const flip = list => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
+      if (g === "levels") prefs.offLevels = flip(prefs.offLevels);
+      else if (g === "areas") prefs.offAreas = flip(prefs.offAreas);
+      else prefs[g] = flip(prefs[g]);
+      const scroll = $("plannerBody").scrollTop;
+      renderPlanner();
+      $("plannerBody").scrollTop = scroll;
+      const again = $("plannerBody").querySelector(`[data-pill="${g}"][data-value="${CSS.escape(String(v))}"]`);
+      if (again) again.focus();
+      return;
+    }
+    const tick = e.target.closest("[data-tick]");
+    if (tick) {
+      const all = tick.dataset.tick === "all", titles = matching().map(t => t.title), inList = new Set(titles.map(norm));
+      prefs.skip = all ? prefs.skip.filter(t => !inList.has(norm(t))) : [...new Set([...prefs.skip, ...titles])];
+      $("plannerBody").querySelectorAll("[data-topic]").forEach(c => c.checked = all);
+      $("pTicked").textContent = `${all ? titles.length : 0} of ${titles.length} ticked`;
+      renderPreview();
+    }
+  });
+  $("plannerBody").addEventListener("change", e => {
+    const el = e.target;
+    if (el.dataset.topic !== undefined) {
+      prefs.skip = el.checked ? prefs.skip.filter(t => norm(t) !== norm(el.dataset.topic)) : [...prefs.skip, el.dataset.topic];
+      const boxes = [...$("plannerBody").querySelectorAll("[data-topic]")];
+      $("pTicked").textContent = `${boxes.filter(c => c.checked).length} of ${boxes.length} ticked`;
+    }
+    else if (el.id === "pStart") startDay = el.value && el.value >= today ? el.value : today;
+    else if (el.id === "pWeeks") prefs.weeks = +el.value;
+    else if (el.id === "pPerDay") prefs.perDay = +el.value;
+    else if (el.id === "pOrder") prefs.order = el.value;
+    else if (el.id === "pExisting") prefs.existing = el.value;
+    else if (el.id === "pSkipHw") {
+      prefs.skipHw = el.checked;
+      const scroll = $("plannerBody").scrollTop;
+      renderPlanner(); $("plannerBody").scrollTop = scroll; $("pSkipHw").focus();
+      return;
+    }
+    renderPreview();
+  });
+  $("planApply").addEventListener("click", () => {
+    const r = buildPlan();
+    Object.assign(plan, r.changes);
+    savePlan();
+    TelaDB.kvSet(PREFS_KEY, prefs);
+    const first = Object.keys(r.changes).filter(k => r.changes[k].length).sort()[0];
+    if (first) { selected = first; const d = fromKey(first); shown = new Date(d.getFullYear(), d.getMonth(), 1); }
+    closePlanner(); render();
+    $("note").textContent = `Added ${r.added} topic${r.added === 1 ? "" : "s"} to your calendar.`;
+  });
+
 
   render();
 });
