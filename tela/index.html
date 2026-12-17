@@ -156,9 +156,11 @@
     background: rgba(255,255,255,.08);
     border: 1px solid rgba(255,255,255,.12);
     border-radius: 12px; padding: 16px; text-align: left;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
   .stat-num { font-size: var(--fs-xl); font-weight: 700; color: var(--white); line-height: 1.3; }
   .stat-label { font-size: 13px; font-weight: 400; color: rgba(255,255,255,.8); }
+  .stat-pie { flex: none; width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.22); }
 
   /* ---------- Controls ---------- */
   main { margin-top: -36px; padding: 0 24px 64px; }
@@ -1123,10 +1125,10 @@
     </div>
     </div>
     <div class="stats">
-      <div class="stat"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total topics</div></div>
-      <div class="stat"><div class="stat-num" id="statDone">0</div><div class="stat-label">Confident</div></div>
-      <div class="stat"><div class="stat-num" id="statDoing">0</div><div class="stat-label">In progress</div></div>
-      <div class="stat"><div class="stat-num" id="statSubjects">0</div><div class="stat-label">Subjects</div></div>
+      <div class="stat"><div><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total topics</div></div><div class="stat-pie" id="pieTotal" role="img"></div></div>
+      <div class="stat"><div><div class="stat-num" id="statDone">0</div><div class="stat-label">Confident</div></div><div class="stat-pie" id="pieDone" role="img"></div></div>
+      <div class="stat"><div><div class="stat-num" id="statDoing">0</div><div class="stat-label">In progress</div></div><div class="stat-pie" id="pieDoing" role="img"></div></div>
+      <div class="stat"><div><div class="stat-num" id="statSubjects">0</div><div class="stat-label">Subjects</div></div><div class="stat-pie" id="pieSubjects" role="img"></div></div>
     </div>
   </div>
   </div>
@@ -1516,10 +1518,34 @@ TelaDB.start("student").then(() => {
   // Topic counts follow the subject picked on the dashboard.
   function renderStats() {
     const shown = shownTopics().filter(t => state.subject === "All" || t.subject === state.subject), s = countBy(shown, "status");
-    $("statTotal").textContent = shown.length;
-    $("statDone").textContent = s.done || 0;
-    $("statDoing").textContent = s.doing || 0;
+    const total = shown.length, done = s.done || 0, doing = s.doing || 0;
+    $("statTotal").textContent = total;
+    $("statDone").textContent = done;
+    $("statDoing").textContent = doing;
     $("statSubjects").textContent = allSubjects().length;
+    // Each tile's pie: Total splits into confident / in progress / not started, Confident and In progress show their
+    // share of the total, and Subjects shows how the topics divide between subjects.
+    const pct = n => total ? Math.round(n / total * 100) : 0;
+    pie("pieTotal", [[done, PIE.done], [doing, PIE.doing], [total - done - doing, PIE.rest]],
+      `${done} confident, ${doing} in progress, ${total - done - doing} not started`);
+    pie("pieDone", [[done, PIE.done], [total - done, PIE.rest]], `${pct(done)}% of topics confident`);
+    pie("pieDoing", [[doing, PIE.doing], [total - doing, PIE.rest]], `${pct(doing)}% of topics in progress`);
+    const bySubject = countBy(shownTopics(), "subject"), subjects = allSubjects();
+    pie("pieSubjects", subjects.map((sub, i) => [bySubject[sub] || 0, PIE.shades[i % PIE.shades.length]]),
+      subjects.map(sub => `${sub}: ${bySubject[sub] || 0} topics`).join(", "));
+  }
+  // Colours for the pies on the green header: white for confident, the sprout's gold for in progress, a faint
+  // wash for the rest, and white at falling strengths to tell subjects apart.
+  const PIE = { done: "#fff", doing: "#f4b740", rest: "rgba(255,255,255,.16)",
+    shades: ["#fff", "rgba(255,255,255,.62)", "rgba(255,255,255,.34)", "#f4b740", "#f8d48a"] };
+  // Draws a pie from [count, colour] slices as a conic gradient, and says the same thing in words for screen readers.
+  function pie(id, slices, label) {
+    const sum = slices.reduce((a, [n]) => a + n, 0);
+    let at = 0;
+    const stops = sum ? slices.filter(([n]) => n > 0).map(([n, c]) => { const from = at; at += n / sum * 360; return `${c} ${from}deg ${at}deg`; }) : [`${PIE.rest} 0deg 360deg`];
+    $(id).style.background = `conic-gradient(${stops.join(", ")})`;
+    $(id).setAttribute("aria-label", label);
+    $(id).title = label;
   }
 
   function render() { renderFilters(); renderCards(); renderStats(); renderHomework(); }
