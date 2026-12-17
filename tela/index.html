@@ -127,17 +127,6 @@
   .btn:active { transform: translateY(1px); }
   .btn-outline { background: transparent; color: var(--white); border: 1.5px solid rgba(255,255,255,.4); }
   .btn-outline:hover { background: rgba(255,255,255,.1); }
-  .head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .user-pill {
-    display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500;
-    color: rgba(255,255,255,.9); margin-right: 4px;
-  }
-  .head-strip .btn { padding: 6px 14px; font-size: 13px; }
-  .avatar {
-    width: 28px; height: 28px; border-radius: 50%;
-    background: var(--white); color: var(--green-800);
-    display: grid; place-items: center; font-weight: 700; font-size: 14px;
-  }
   .btn-primary { background: var(--green-700); color: var(--white); }
   .btn-primary:hover { background: var(--green-800); }
   .btn-ghost { background: transparent; color: var(--muted); }
@@ -1041,7 +1030,6 @@
     .stats { grid-template-columns: repeat(2, 1fr); }
     h1 { font-size: 15px; flex: 1 1 0; min-width: 0; }
     .head-row { flex-wrap: nowrap; }
-    .head-strip .user-pill #userName { display: none; }
     .part, .diagram, .practice-done { margin-left: 0; }
     .q-block.no-stem > .q-num { position: static; display: grid; margin-bottom: 10px; }
     .practice-head, .practice-body { padding-left: 16px; padding-right: 16px; }
@@ -1079,9 +1067,6 @@
   <div class="head-strip">
     <div class="wrap head-row">
       <h1 id="greeting">Hi</h1>
-      <div class="head-actions">
-        <div class="user-pill"><span class="avatar" id="avatar"></span><span id="userName"></span></div>
-      </div>
     </div>
   </div>
   <div class="head-main">
@@ -5088,8 +5073,6 @@ TelaDB.start("student").then(() => {
   $("sort").addEventListener("change", e => { state.sort = e.target.value; renderCards(); });
 
 
-  $("userName").textContent = currentUser;
-  $("avatar").textContent = account.displayName.charAt(0).toUpperCase();
   // If this page is restored from cache via Forward after signing out (or switching
   // student), reload so the sign-in check runs again.
   window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
