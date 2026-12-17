@@ -792,11 +792,13 @@
     transform: scale(.3); opacity: 0; pointer-events: none;
     transition: transform .25s ease-in, opacity .2s ease;
   }
-  .side-btn:nth-child(1) { --x: -155px; --y: 41px; }
-  .side-btn:nth-child(2) { --x: -97px; --y: 127px; }
-  .side-btn:nth-child(3) { --x: 0px; --y: 160px; }
-  .side-btn:nth-child(4) { --x: 97px; --y: 127px; }
-  .side-btn:nth-child(5) { --x: 155px; --y: 41px; }
+  /* Six buttons fan out every 30 degrees on a 185px arc below the sprout, so neighbouring labels don't touch */
+  .side-btn:nth-child(1) { --x: -179px; --y: 48px; }
+  .side-btn:nth-child(2) { --x: -131px; --y: 131px; }
+  .side-btn:nth-child(3) { --x: -48px; --y: 179px; }
+  .side-btn:nth-child(4) { --x: 48px; --y: 179px; }
+  .side-btn:nth-child(5) { --x: 131px; --y: 131px; }
+  .side-btn:nth-child(6) { --x: 179px; --y: 48px; }
   .emblem-wrap.open .side-btn {
     transform: translate(var(--x), var(--y)); opacity: 1; pointer-events: auto;
     transition: transform .45s cubic-bezier(.34,1.56,.64,1) calc(var(--i) * 50ms), opacity .15s ease calc(var(--i) * 50ms);
@@ -837,6 +839,9 @@
   .d-section { margin-bottom: 26px; }
   .d-section h3 { font-size: var(--fs-base); font-weight: 700; color: var(--ink); margin-bottom: 10px; }
   .d-note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .plan-intro { margin: 0 0 18px; }
+  .plan-why { margin: -4px 0 10px; }
+  .d-list small.hw-late { color: var(--danger); }
   .d-switch { display: flex; align-items: center; gap: 10px; font-size: var(--fs-base); font-weight: 600; cursor: pointer; }
   .d-switch input { width: 20px; height: 20px; accent-color: var(--green-700); cursor: pointer; }
   /* Settings > Display > Turn off all animations: everything jumps straight to its end state */
@@ -1011,11 +1016,12 @@
       display: flex; align-items: center; gap: 14px; background: transparent; box-shadow: none;
       transform: none; opacity: 1; pointer-events: auto; transition: background .15s ease;
     }
-    .side-btn:nth-child(3) { order: 1; }
-    .side-btn:nth-child(4) { order: 2; }
-    .side-btn:nth-child(2) { order: 3; }
-    .side-btn:nth-child(1) { order: 4; }
-    .side-btn:nth-child(5) { order: 5; }
+    .side-btn:nth-child(3) { order: 1; } /* Homework */
+    .side-btn:nth-child(4) { order: 2; } /* Learning plan */
+    .side-btn:nth-child(5) { order: 3; } /* Messages */
+    .side-btn:nth-child(2) { order: 4; } /* Progress */
+    .side-btn:nth-child(1) { order: 5; } /* Marathon */
+    .side-btn:nth-child(6) { order: 6; } /* Settings */
     .side-btn span { position: static; transform: none; margin: 0; padding: 0; background: none; box-shadow: none; font-size: 16px; }
     .side-btn:focus-visible { outline-color: var(--green-600); outline-offset: -3px; }
     .side-badge { position: static; margin-left: auto; min-width: 22px; height: 22px; font-size: 12px; box-shadow: none; }
@@ -1093,6 +1099,10 @@
         <span>Homework</span>
         <b class="side-badge" id="hwBadge" hidden></b>
       </button>
+      <button type="button" class="side-btn" style="--i:0" data-view="plan">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+        <span>Learning plan</span>
+      </button>
       <button type="button" class="side-btn" style="--i:1" data-view="messages">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
         <span>Messages</span>
@@ -1106,7 +1116,7 @@
     <span class="emblem-label" aria-hidden="true">Menu</span>
     <!-- Shown once, the first time a student signs in (kv "menuHintSeen") -->
     <div class="menu-hint" id="menuHint" role="note" hidden>
-      <p>Tap the sprout for your <strong>homework</strong>, <strong>progress</strong>, <strong>messages</strong> and <strong>settings</strong>.</p>
+      <p>Tap the sprout for your <strong>homework</strong>, <strong>learning plan</strong>, <strong>progress</strong>, <strong>messages</strong> and <strong>settings</strong>.</p>
       <button type="button" class="btn btn-primary" id="menuHintOk">Got it</button>
     </div>
     </div>
@@ -4738,7 +4748,42 @@ TelaDB.start("student").then(() => {
       <div id="maraList">${marathonListHTML()}</div>`;
   }
 
-  const DRAWER_VIEWS = { homework: ["Homework", homeworkHTML], marathon: ["Marathon: every question in a topic", renderMarathon], messages: ["Messages", renderMessages], settings: ["Settings", renderSettings] };
+  // ---------- Learning plan: what to work on, in order, for the subject picked on the dashboard ----------
+  // Homework first (overdue at the top), then topics already started, then the next new topics (easiest grade or
+  // first paper first), then confident topics whose best score is still under 70%.
+  function renderPlan() {
+    const inSubject = t => state.subject === "All" || t.subject === state.subject;
+    const list = shownTopics().filter(t => inSubject(t) && PRACTICE[practiceKey(t)]);
+    const homework = loadHomework().filter(hw => homeworkStatus(hw) !== "done" && (state.subject === "All" || !hw.subject || hw.subject === state.subject))
+      .sort((a, b) => isOverdue(b) - isOverdue(a) || (a.due || "9999").localeCompare(b.due || "9999"));
+    const hwTitles = new Set(homework.map(hw => hw.title.trim().toLowerCase()));
+    const notHomework = t => !hwTitles.has(t.title.trim().toLowerCase());
+    const gradeOrder = t => GRADES.indexOf(t.grade) + 1 || 99;
+    const going = list.filter(t => t.status === "doing" && notHomework(t)).slice(0, 5);
+    const next = list.filter(t => t.status === "todo" && notHomework(t))
+      .map((t, i) => [t, i]).sort((a, b) => gradeOrder(a[0]) - gradeOrder(b[0]) || a[1] - b[1]).map(([t]) => t).slice(0, 5);
+    const brushUp = list.filter(t => t.status === "done" && bestScore(t) !== null && bestScore(t) < 70).slice(0, 3);
+
+    const row = (attr, title, note, late) => `<li><button type="button" ${attr}><span>${esc(title)}</span>
+      <small class="${late ? "hw-late" : ""}">${note}</small></button></li>`;
+    const section = (title, why, rows) => rows.length
+      ? `<div class="d-section"><h3>${title}</h3><p class="d-note plan-why">${why}</p><ul class="d-list">${rows.join("")}</ul></div>` : "";
+    const body =
+      section("Homework", "Set by your tutor. Overdue first.",
+        homework.map(hw => row(`data-hw="${esc(hw.id)}"`, hw.title, hw.due ? dueText(hw.due) : esc(hw.subject || ""), isOverdue(hw)))) +
+      section("Keep going", "You've started these. Finishing a set is the quickest win.",
+        going.map(t => row(`data-open="${esc(t.id)}"`, t.title, esc(t.grade || t.subject)))) +
+      section("Learn next", "New topics, easiest first.",
+        next.map(t => row(`data-open="${esc(t.id)}"`, t.title, esc(t.grade || t.subject)))) +
+      section("Brush up", "Marked confident, but your best score is under 70%.",
+        brushUp.map(t => row(`data-open="${esc(t.id)}"`, t.title, `Best ${bestScore(t)}%`)));
+    const scope = state.subject === "All" ? "all your subjects" : esc(state.subject);
+    return `<p class="d-note plan-intro">Your plan for <b>${scope}</b>. Work down the list from the top; it updates as you go.
+        Pick a different subject on the dashboard to see its plan.</p>` +
+      (body || `<p class="d-note">Nothing to plan here yet. Choose a subject with practice questions on the dashboard.</p>`);
+  }
+
+  const DRAWER_VIEWS = { homework: ["Homework", homeworkHTML], plan: ["Learning plan", renderPlan], marathon: ["Marathon: every question in a topic", renderMarathon], messages: ["Messages", renderMessages], settings: ["Settings", renderSettings] };
 
   // Progress opens as a pop-up in the middle of the screen rather than a side panel.
   function openProgress() {
