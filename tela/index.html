@@ -172,16 +172,16 @@
   .hw-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
   .hw-item {
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    border: 1px solid var(--line); border-left: 4px solid var(--green-600); border-radius: 12px; padding: 12px 14px;
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
   }
-  .hw-item.hw-done { border-left-color: var(--line); background: var(--brown-50); }
+  .hw-item.hw-done { background: var(--brown-50); }
   .hw-main { flex: 1 1 100%; }
   .hw-item .hw-start { margin-left: auto; }
   .hw-title { font-weight: 600; font-size: 15px; }
   .hw-meta { font-size: 13px; color: var(--muted); }
   .hw-meta strong { color: var(--ink); font-weight: 600; }
   .hw-late { color: var(--danger); font-weight: 600; }
-  .hw-item.hw-overdue { border-color: var(--bad-line); border-left-color: var(--danger); background: var(--bad-bg); }
+  .hw-item.hw-overdue { border-color: var(--bad-line); background: var(--bad-bg); }
   .status.overdue { background: var(--danger); color: #fff; }
   /* Homework list groups: Overdue (pinned first), To do, Finished */
   .hw-group { display: flex; align-items: center; gap: 8px; font-size: var(--fs-base); font-weight: 700; color: var(--ink); margin: 18px 0 8px; }
@@ -198,7 +198,8 @@
   .today[hidden] { display: none; }
   .today h2 { font-size: var(--fs-md); font-weight: 700; letter-spacing: -.01em; margin-bottom: 8px; }
   /* The panel's one fold arrow, top right; it points down when open, right when folded */
-  .today { position: relative; padding-right: 64px; }
+  .today { position: relative; }
+  .today-col h2 { padding-right: 48px; } /* room for the fold arrow in the top-right corner */
   .today h2 { display: flex; align-items: center; gap: 8px; }
   .today-toggle {
     position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border: none; border-radius: 50%;
@@ -242,7 +243,7 @@
   /* "/" jumps to search; the hint shows only with a keyboard, while the box is empty and not in use */
   .key-hint {
     position: absolute; right: 14px; top: 50%; transform: translateY(-50%); pointer-events: none;
-    min-width: 24px; padding: 2px 7px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px;
+    min-width: 24px; padding: 2px 7px; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 1px 0 var(--line);
     font: 600 var(--fs-xs)/1.4 "Inter", sans-serif; color: var(--muted); text-align: center; background: var(--brown-50);
   }
   .search input:focus ~ .key-hint, .search input:not(:placeholder-shown) ~ .key-hint { display: none; }
@@ -862,7 +863,7 @@
     margin: 8px auto 0; width: min(420px, calc(100% - 16px));
     display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px;
     background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 12px;
-    font-size: 13px; line-height: 1.45; color: var(--ink); box-shadow: 0 4px 14px rgba(10,61,44,.08);
+    font-size: 13px; line-height: 1.45; color: var(--ink); box-shadow: 0 4px 14px rgba(0,0,0,.06);
   }
   .tree-seed svg { flex: none; color: var(--green-700); margin-top: 1px; }
   .tree-tip {
@@ -998,7 +999,8 @@
   .btn-line.danger:hover { border-color: var(--danger); background: #fdecea; }
 
   @media (max-width: 720px) {
-    /* A tighter fan so the outer labels stay on screen */
+    /* The sprout sits in the middle of the strip; on phones the greeting's extra line would run into it (the homework tile says the same) */
+    .greet-sub { display: none; }
     /* On phones the menu is a sheet that slides up from the bottom, with full-width rows instead of the fan,
        so the labels never collide. Homework comes first. */
     .pop-menu {
@@ -3768,7 +3770,7 @@ TelaDB.start("student").then(() => {
       ? ` These are ${items.length} questions picked at random from ${set.items.length}. Click <b>New questions</b> for a different set.`
       : "";
     const oneTry = " You get <b>one try</b> at each question, and your answers save as you go.";
-    let html = `<div class="practice-tip">${set.tip || "Type your answer and press <b>Enter</b> or <b>Check</b>."}${picked}${oneTry}</div>`;
+    let html = `<div class="practice-tip">${set.tip || "Type your answer and press <b>Check</b> (or <b>Enter</b> twice)."}${picked}${oneTry}</div>`;
     let lastSection = "";
     items.forEach((item, qi) => {
       const n = qi + 1;
