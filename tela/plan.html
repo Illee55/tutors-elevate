@@ -110,7 +110,7 @@
 
   /* The chosen day */
   .side h2 { font-size: var(--fs-md); letter-spacing: -.01em; }
-  .side .sub { font-size: var(--fs-sm); color: var(--muted); margin: 2px 0 14px; }
+  .side h2 + h3 { margin-top: 12px; }
   .side h3 { font-size: var(--fs-sm); font-weight: 700; color: var(--muted); margin: 16px 0 6px; }
   .plan-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
   .plan-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
@@ -210,8 +210,7 @@
   .topic-list input { margin-top: 2px; }
   .topic-list small { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
   .topic-list .empty { grid-column: 1 / -1; padding: 8px 2px; }
-  .day-count { font-size: var(--fs-sm); color: var(--muted); margin: 14px 0 8px; }
-  .day-planner .topic-list { max-height: none; overflow: visible; }
+  .day-planner .topic-list { max-height: none; overflow: visible; margin-top: 14px; }
   .plan-day-btn { width: 100%; margin-top: 16px; }
   .plan-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--pdot); flex: none; display: inline-block; }
   .plan-item .plan-dot { align-self: center; }
@@ -226,7 +225,6 @@
   .end-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--line); border-left: 6px solid var(--pdot); border-radius: 10px; }
   .end-row .plan-dot { display: none; }
   .end-row .t { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; }
-  .end-row small { display: block; font-weight: 400; font-size: var(--fs-sm); color: var(--muted); }
   .end-row .btn { flex: none; }
   @media (max-width: 620px) {
     .overlay { padding: 0; align-items: flex-end; }
@@ -315,7 +313,6 @@
         <label class="visually-hidden" for="daySearch">Search topics</label>
         <input type="search" class="date-input" id="daySearch" placeholder="Search topics" autocomplete="off">
       </div>
-      <p class="day-count" id="dayCount" role="status"></p>
       <ul class="topic-list" id="dayTopics"></ul>
     </div>
     <div class="planner-foot">
@@ -416,9 +413,6 @@ TelaDB.start("student").then(() => {
   // "16:00" → "4:00 pm" (or "16:00", depending on the student's settings); a range reads "4:00 pm – 5:00 pm".
   const clock = hm => new Date(`2000-01-01T${hm}`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   const timeText = t => t ? clock(t.from) + (t.to ? ` – ${clock(t.to)}` : "") : "";
-  const topicCount = p => Object.values(p.items).reduce((n, list) => n + list.length, 0);
-  const shortDate = k => fromKey(k).toLocaleDateString(undefined, { day: "numeric", month: "short" });
-  const planDates = p => { const ks = Object.keys(p.items).sort(); return ks.length ? shortDate(ks[0]) + (ks.length > 1 ? ` to ${shortDate(ks[ks.length - 1])}` : "") : ""; };
 
   // Everything on one day in the subject picked in the toolbar ("All" shows every subject): homework due,
   // planned topics, and topics practised. (A planned topic no longer on the dashboard has no subject, so shows under All.)
@@ -488,7 +482,6 @@ TelaDB.start("student").then(() => {
     const didList = did.map(x => `<li class="plan-item"><span class="t">${esc(x.title)}<small>${x.status === "done" ? "Confident" : "In progress"}</small></span></li>`);
     $("dayPanel").innerHTML = `
       <h2>${d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</h2>
-      <p class="sub">${k === today ? "Today" : isPast ? "Earlier" : "Coming up"}</p>
       ${hw.length ? `<h3>Homework due</h3><ul class="plan-list">${hwList.join("")}</ul>` : ""}
       <h3>Planned</h3>
       ${planList.length ? `<ul class="plan-list">${planList.join("")}</ul>` : `<p class="empty">${isPast ? "Nothing was planned." : "Nothing planned yet."}</p>`}
@@ -520,7 +513,7 @@ TelaDB.start("student").then(() => {
   $("clearPlan").addEventListener("click", () => {
     if (plans.length === 1) { endPlans([plans[0].id]); return; }
     $("endList").innerHTML = plans.map(p => `<li class="end-row" style="${planVars(p)}"><i class="plan-dot" aria-hidden="true"></i>
-      <span class="t">${esc(p.name)}<small>${topicCount(p)} topic${topicCount(p) === 1 ? "" : "s"} · ${planDates(p)}</small></span>
+      <span class="t">${esc(p.name)}</span>
       <button type="button" class="btn btn-line btn-remove" data-end="${esc(p.id)}">End this plan</button></li>`).join("");
     $("endOverlay").classList.add("open");
     document.querySelectorAll("header, main").forEach(el => el.inert = true);
@@ -611,10 +604,6 @@ TelaDB.start("student").then(() => {
     const day = document.querySelector(`[data-day="${dayFor}"]`);
     if (day) day.focus();
   }
-  const dayCountText = () => {
-    const p = planById(dayPlanId), n = p ? (p.items[dayFor] || []).length : 0;
-    return n ? `${n} from ${p.name} on this day` : "Pick a topic to plan for this day";
-  };
   function renderDayPlans() {
     $("dayPlans").innerHTML = `<span class="p-label">Add to</span><div class="pills" role="group">` +
       plans.map(p => `<button type="button" class="pill plan-pill" style="${planVars(p)}" data-plan-pick="${esc(p.id)}" aria-pressed="${p.id === dayPlanId}"><i class="plan-dot" aria-hidden="true"></i>${esc(p.name)}</button>`).join("") +
@@ -626,7 +615,6 @@ TelaDB.start("student").then(() => {
     $("daySubjects").innerHTML = subjects.length > 1
       ? pills("daySubject", [["All", "All subjects"], ...subjects.map(s => [s, s])], v => v === daySubject) : "";
     const list = topics.filter(t => (daySubject === "All" || t.subject === daySubject) && (!q || norm(t.title).includes(q)));
-    $("dayCount").textContent = dayCountText();
     $("dayTopics").innerHTML = list.length ? list.map(t => `<li><label><input type="checkbox" data-plan-topic="${esc(t.title)}"${chosen.has(norm(t.title)) ? " checked" : ""}>
       <span>${esc(t.title)}<small>${esc([daySubject === "All" && subjects.length > 1 && t.subject, t.grade, STATUS_TEXT[t.status || "todo"]].filter(Boolean).join(" · "))}</small></span></label></li>`).join("")
       : `<li class="empty">No topics match “${esc($("daySearch").value)}”.</li>`;
@@ -656,7 +644,6 @@ TelaDB.start("student").then(() => {
     savePlans(); render();
     if (!planById(dayPlanId)) dayPlanId = "new";   // (its last topic came off, so the plan ended)
     renderDayPlans();
-    $("dayCount").textContent = dayCountText();
   });
   $("dayClose").addEventListener("click", closeDayPlanner);
   $("dayDone").addEventListener("click", closeDayPlanner);
