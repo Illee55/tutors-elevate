@@ -119,6 +119,18 @@
   .plan-item small.late { color: var(--danger); }
   .plan-item a { font-size: var(--fs-sm); font-weight: 600; color: var(--green-700); white-space: nowrap; border-radius: 6px; }
   .plan-item .icon-btn { width: 30px; height: 30px; flex: none; color: var(--muted); }
+  .plan-item { flex-wrap: wrap; }
+  .plan-item .when { display: block; font-size: var(--fs-xs); font-weight: 700; color: var(--pc, var(--green-800)); }
+  .plan-item .icon-btn.has-time { color: var(--pc); border-color: var(--pdot); }
+  .chip b { font-weight: 700; }
+  /* The from/to boxes under a planned topic */
+  .time-edit { flex-basis: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .time-edit label { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-xs); font-weight: 600; color: var(--muted); }
+  .time-msg { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--danger); }
+  .time-msg:empty { display: none; }
+  .time-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+  .time-actions .link-btn { margin-right: auto; padding-left: 0; }
+  .time-actions .btn { padding: 7px 12px; font-size: var(--fs-sm); }
   .empty { font-size: var(--fs-sm); color: var(--muted); }
   .note { font-size: var(--fs-sm); color: var(--green-800); margin-top: 10px; min-height: 1.2em; }
   .note .link-btn { margin-left: 4px; padding: 2px 6px; }
@@ -370,9 +382,15 @@ TelaDB.start("student").then(() => {
     subjects.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
   $("subjectSelect").value = subjects.includes(last) ? last : (subjects.length > 1 ? "All" : subjects[0] || "");
 
-  // Empty days are dropped, and a plan with nothing left in it ends by itself.
+  // Empty days are dropped, and a plan with nothing left in it ends by itself. A topic can have a time on its day:
+  // p.times = { "2026-12-18|<topic title, lower case>": { from: "16:00", to: "17:00" } }; times of topics taken off go too.
+  const timeKey = (k, title) => k + "|" + norm(title);
   function savePlans() {
-    plans.forEach(p => Object.keys(p.items).forEach(k => { if (!p.items[k].length) delete p.items[k]; }));
+    plans.forEach(p => {
+      Object.keys(p.items).forEach(k => { if (!p.items[k].length) delete p.items[k]; });
+      const kept = new Set(Object.keys(p.items).flatMap(k => p.items[k].map(title => timeKey(k, title))));
+      p.times = Object.fromEntries(Object.entries(p.times || {}).filter(([key]) => kept.has(key)));
+    });
     plans = plans.filter(p => Object.keys(p.items).length);
     TelaDB.kvSet(PLANS_KEY, plans);
   }
@@ -390,10 +408,14 @@ TelaDB.start("student").then(() => {
   const freeColour = () => { const used = plans.map(p => p.colour); const i = PLAN_COLOURS.findIndex((c, n) => !used.includes(n)); return i < 0 ? plans.length % PLAN_COLOURS.length : i; };
   const freeName = base => { let name = base, n = 2; while (plans.some(p => norm(p.name) === norm(name))) name = `${base} ${n++}`; return name; };
   function newPlan(name, colour = freeColour()) {
-    const p = { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: freeName(name), colour, items: {} };
+    const p = { id: "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: freeName(name), colour, items: {}, times: {} };
     plans.push(p);
     return p;
   }
+  const timeOf = (p, k, title) => (p.times || {})[timeKey(k, title)] || null;
+  // "16:00" → "4:00 pm" (or "16:00", depending on the student's settings); a range reads "4:00 pm – 5:00 pm".
+  const clock = hm => new Date(`2000-01-01T${hm}`).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  const timeText = t => t ? clock(t.from) + (t.to ? ` – ${clock(t.to)}` : "") : "";
   const topicCount = p => Object.values(p.items).reduce((n, list) => n + list.length, 0);
   const shortDate = k => fromKey(k).toLocaleDateString(undefined, { day: "numeric", month: "short" });
   const planDates = p => { const ks = Object.keys(p.items).sort(); return ks.length ? shortDate(ks[0]) + (ks.length > 1 ? ` to ${shortDate(ks[ks.length - 1])}` : "") : ""; };
@@ -404,8 +426,10 @@ TelaDB.start("student").then(() => {
   function itemsFor(k) {
     return {
       hw: homework.filter(hw => hw.due === k && inShown(hw.subject)),
-      planned: plans.flatMap(p => (p.items[k] || []).map(title => ({ ...(topicByTitle(title) || { title, subject: "", missing: true }), plan: p })))
-        .filter(t => inShown(t.subject)),
+      // Topics with a time come first, earliest first.
+      planned: plans.flatMap(p => (p.items[k] || []).map(title => ({ ...(topicByTitle(title) || { title, subject: "", missing: true }), plan: p, time: timeOf(p, k, title) })))
+        .filter(t => inShown(t.subject))
+        .map((t, i) => [t, i]).sort((a, b) => ((a[0].time || {}).from || "99").localeCompare((b[0].time || {}).from || "99") || a[1] - b[1]).map(([t]) => t),
       did: Object.keys(daylog[k] || {}).filter(title => inShown((topicByTitle(title) || {}).subject))
         .map(title => ({ title, status: daylog[k][title] }))
     };
@@ -422,23 +446,26 @@ TelaDB.start("student").then(() => {
       const { hw, planned, did } = itemsFor(k);
       const chips = [
         ...hw.map(h => `<span class="chip hw${hwDone(h) ? " done" : ""}">${esc(h.title)}</span>`),
-        ...planned.map(t => `<span class="chip plan" style="${planVars(t.plan)}">${esc(t.title)}</span>`),
-        ...(did.length ? [`<span class="chip did">${did.length} practised</span>`] : [])
+        ...planned.map(t => `<span class="chip plan" style="${planVars(t.plan)}">${t.time ? `<b>${esc(clock(t.time.from))}</b> ` : ""}${esc(t.title)}</span>`),
+        ...(did.length ? [`<span class="chip did">${did.length} done</span>`] : [])
       ];
       const label = [d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }),
-        hw.length && `${hw.length} homework due`, planned.length && `${planned.length} planned`, did.length && `${did.length} practised`].filter(Boolean).join(", ");
+        hw.length && `${hw.length} homework due`, planned.length && `${planned.length} planned`, did.length && `${did.length} done`].filter(Boolean).join(", ");
       cells.push(`<button type="button" class="day${d.getMonth() !== m ? " other" : ""}${k < today ? " past" : ""}${k === today ? " today" : ""}${k === selected ? " selected" : ""}"
         data-day="${k}" aria-label="${esc(label)}" aria-pressed="${k === selected}">
         <span class="num">${d.getDate()}</span><span class="marks">${chips.slice(0, 3).join("")}</span>${chips.length > 3 ? `<span class="more">+${chips.length - 3} more</span>` : ""}</button>`);
     }
     $("month").innerHTML = cells.join("");
-    // The key: homework, each running plan in its colour, then practised.
+    // The key: homework, each running plan in its colour, then done.
     $("legend").innerHTML = `<span><i style="background:var(--danger)"></i>Homework due</span>` +
       (plans.length ? plans.map(p => `<span><i style="background:${colourOf(p).dot}"></i>${esc(p.name)}</span>`).join("")
         : `<span><i style="background:${PLAN_COLOURS[0].dot}"></i>Planned</span>`) +
-      `<span><i style="background:var(--green-600)"></i>Practised</span>`;
+      `<span><i style="background:var(--green-600)"></i>Done</span>`;
   }
 
+  // The planned topic whose time is being set ("<plan id>|<title>"), if any.
+  let editingTime = null;
+  const CLOCK_ICON = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
   function renderDay() {
     const k = selected, d = fromKey(k), { hw, planned, did } = itemsFor(k), isPast = k < today;
     const practise = t => t.missing ? "" : `<a href="index.html?topic=${encodeURIComponent(t.title)}">Practise</a>`;
@@ -446,9 +473,18 @@ TelaDB.start("student").then(() => {
       const done = hwDone(h), late = !done && k < today;
       return `<li class="plan-item"><span class="t">${esc(h.title)}<small class="${late ? "late" : ""}">${done ? "Finished" : late ? "Overdue" : "Homework due"}${h.subject ? ` · ${esc(h.subject)}` : ""}</small></span>${done ? "" : practise(h)}</li>`;
     });
-    const planList = planned.map(t => `<li class="plan-item" style="${planVars(t.plan)}"><i class="plan-dot" aria-hidden="true"></i><span class="t">${esc(t.title)}<small>${esc(t.plan.name)} · ${t.missing ? "No longer on your dashboard" : esc(t.grade || t.subject)}</small></span>
-      ${practise(t)}<button type="button" class="icon-btn" data-remove="${esc(t.title)}" data-plan="${esc(t.plan.id)}" aria-label="Take ${esc(t.title)} off this day">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`);
+    const planList = planned.map(t => {
+      const id = t.plan.id + "|" + t.title, open = editingTime === id;
+      return `<li class="plan-item${open ? " editing" : ""}" style="${planVars(t.plan)}"><i class="plan-dot" aria-hidden="true"></i><span class="t">${t.time ? `<span class="when">${esc(timeText(t.time))}</span>` : ""}${esc(t.title)}<small>${esc(t.plan.name)} · ${t.missing ? "No longer on your dashboard" : esc(t.grade || t.subject)}</small></span>
+      ${practise(t)}${isPast ? "" : `<button type="button" class="icon-btn${t.time ? " has-time" : ""}" data-time="${esc(id)}" aria-expanded="${open}" aria-label="${t.time ? "Change the time for" : "Set a time for"} ${esc(t.title)}">${CLOCK_ICON}</button>`}<button type="button" class="icon-btn" data-remove="${esc(t.title)}" data-plan="${esc(t.plan.id)}" aria-label="Take ${esc(t.title)} off this day">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      ${open ? `<div class="time-edit">
+        <label>From<input type="time" class="date-input" id="tFrom" value="${t.time ? t.time.from : ""}"></label>
+        <label>To<input type="time" class="date-input" id="tTo" value="${t.time ? t.time.to || "" : ""}"></label>
+        <p class="time-msg" id="tMsg" role="alert"></p>
+        <div class="time-actions">${t.time ? `<button type="button" class="link-btn" data-time-clear>Remove time</button>` : ""}
+          <button type="button" class="btn btn-line" data-time-cancel>Cancel</button><button type="button" class="btn btn-primary" data-time-save>Save time</button></div></div>` : ""}</li>`;
+    });
     const didList = did.map(x => `<li class="plan-item"><span class="t">${esc(x.title)}<small>${x.status === "done" ? "Confident" : "In progress"}</small></span></li>`);
     $("dayPanel").innerHTML = `
       <h2>${d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}</h2>
@@ -456,7 +492,7 @@ TelaDB.start("student").then(() => {
       ${hw.length ? `<h3>Homework due</h3><ul class="plan-list">${hwList.join("")}</ul>` : ""}
       <h3>Planned</h3>
       ${planList.length ? `<ul class="plan-list">${planList.join("")}</ul>` : `<p class="empty">${isPast ? "Nothing was planned." : "Nothing planned yet."}</p>`}
-      ${did.length ? `<h3>Practised</h3><ul class="plan-list">${didList.join("")}</ul>` : ""}
+      ${did.length ? `<h3>Done</h3><ul class="plan-list">${didList.join("")}</ul>` : ""}
       ${isPast ? "" : `<button type="button" class="btn btn-primary plan-day-btn" id="dayPlanBtn">Plan a topic</button>`}`;
   }
 
@@ -503,7 +539,7 @@ TelaDB.start("student").then(() => {
   $("month").addEventListener("click", e => {
     const b = e.target.closest("[data-day]");
     if (!b) return;
-    selected = b.dataset.day;
+    selected = b.dataset.day; editingTime = null;
     const d = fromKey(selected);
     if (d.getMonth() !== shown.getMonth()) shown = new Date(d.getFullYear(), d.getMonth(), 1);
     render();
@@ -512,8 +548,39 @@ TelaDB.start("student").then(() => {
     // Today or later: straight to picking topics for that day.
     if (selected >= today) openDayPlanner(selected);
   });
+  // Enter in a time box saves it.
+  $("dayPanel").addEventListener("keydown", e => {
+    if (e.key === "Enter" && e.target.matches("#tFrom, #tTo")) { e.preventDefault(); $("dayPanel").querySelector("[data-time-save]").click(); }
+  });
   $("dayPanel").addEventListener("click", e => {
     if (e.target.closest("#dayPlanBtn")) { openDayPlanner(selected); return; }
+    // Times: the clock opens the from/to boxes under that topic; Save checks the "to" is after the "from".
+    const clockBtn = e.target.closest("[data-time]");
+    if (clockBtn) {
+      editingTime = editingTime === clockBtn.dataset.time ? null : clockBtn.dataset.time;
+      renderDay();
+      if (editingTime) $("tFrom").focus();
+      else $("dayPanel").querySelector(`[data-time="${CSS.escape(clockBtn.dataset.time)}"]`).focus();
+      return;
+    }
+    if (editingTime && e.target.closest("[data-time-save], [data-time-clear], [data-time-cancel]")) {
+      const [planId, ...rest] = editingTime.split("|"), title = rest.join("|"), p = planById(planId), was = editingTime;
+      if (e.target.closest("[data-time-save]")) {
+        const from = $("tFrom").value, to = $("tTo").value;
+        if (!from) { $("tMsg").textContent = "Pick a start time."; $("tFrom").focus(); return; }
+        if (to && to <= from) { $("tMsg").textContent = "The end time needs to be after the start."; $("tTo").focus(); return; }
+        p.times = { ...(p.times || {}), [timeKey(selected, title)]: to ? { from, to } : { from } };
+        $("note").textContent = `${title}: ${timeText(p.times[timeKey(selected, title)])}.`;
+      } else if (e.target.closest("[data-time-clear]")) {
+        delete (p.times || {})[timeKey(selected, title)];
+        $("note").textContent = `Took the time off ${title}.`;
+      }
+      editingTime = null;
+      savePlans(); render();
+      const back = $("dayPanel").querySelector(`[data-time="${CSS.escape(was)}"]`);
+      if (back) back.focus();
+      return;
+    }
     const rm = e.target.closest("[data-remove]");
     if (rm) {
       const p = planById(rm.dataset.plan);
