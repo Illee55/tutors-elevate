@@ -397,10 +397,22 @@
   .practice-score { font-size: 13px; color: var(--muted); margin-top: 2px; }
   .practice-head-btns { display: flex; align-items: center; gap: 4px; flex: none; }
   .practice-body { overflow-y: auto; padding: 20px 24px 40px; }
-  .practice-tip {
-    font-size: 13px; color: var(--muted); background: var(--brown-50);
-    border-radius: 10px; padding: 10px 12px; margin-bottom: 20px;
+  /* The "?" after each question's marks, and the "how to do this type of question" box it opens */
+  .help-btn {
+    width: 22px; height: 22px; margin-left: 6px; border-radius: 50%; border: 1.5px solid var(--green-600);
+    background: var(--white); color: var(--green-700); font: inherit; font-size: 13px; font-weight: 700; line-height: 1;
+    cursor: pointer; vertical-align: 1px; display: inline-grid; place-items: center; transition: background .15s, color .15s;
   }
+  .help-btn:hover, .help-btn[aria-expanded="true"] { background: var(--green-700); border-color: var(--green-700); color: var(--white); }
+  .help-btn:focus-visible { outline: 3px solid var(--green-600); outline-offset: 2px; }
+  .q-help {
+    font-size: 14px; line-height: 1.5; color: var(--ink); background: var(--green-50); border-left: 3px solid var(--green-600);
+    border-radius: 8px; padding: 10px 14px; margin: 8px 0 10px;
+  }
+  .q-help ul { margin: 4px 0 0; padding-left: 18px; }
+  .q-help li + li { margin-top: 2px; }
+  .q-help p { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  @media (pointer: coarse) { .help-btn { width: 32px; height: 32px; } }
 
   .q-block { margin-bottom: 24px; }
   .q-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; font-size: 15px; }
@@ -3781,20 +3793,152 @@ TelaDB.start("student").then(() => {
   }
   function lockPart(partEl) {
     partEl.classList.add("locked");
-    partEl.querySelectorAll("input, textarea, button, select").forEach(el => { el.disabled = true; });
+    partEl.querySelectorAll("input, textarea, button:not(.help-btn), select").forEach(el => { el.disabled = true; });   // (the "?" still works)
+  }
+
+  // ---------- The "?" on each question: how to do that type of question. Keyed by marking kind (KIND_FOR_TYPE);
+  // a function gets the question part (marks, plot, mark, simplest, exact) so the advice fits it. The topic's own tip
+  // (set.tip in questions.js) is added underneath.
+  const QUESTION_HELP = {
+    num: q => q.mark || q.scale ? ["Reading or setting a scale", [
+      "Find two labelled marks and count the small divisions between them.",
+      "Divide the gap between the labels by the number of divisions: that's what one small mark is worth.",
+      "Count on from the nearest labelled mark.",
+      q.mark ? "To set a value, click or tap the scale, then press <b>Check</b>." : "Type the value; the unit is optional."]]
+      : ["A number answer", [
+      "Work it out on paper first, writing down each step.",
+      "Type just the final number. Units such as £, cm or kg are fine but not needed.",
+      "If it asks you to round (e.g. to 1 decimal place), only round at the very end.",
+      "Check it makes sense: is it about the size you'd expect?"]],
+    expr: ["Simplifying algebra", [
+      "Collect like terms: ones with exactly the same letters and powers (3a and 5a, but not a and a²).",
+      "Add or subtract the numbers in front, keeping the letters.",
+      "The terms can go in any order, but the answer must be fully simplified.",
+      "Type powers with the <b>x²</b> button or ^2, e.g. 2a^2."]],
+    explain: q => ["A written answer", [
+      q.marks > 1 ? `It's worth ${q.marks} marks, so aim for ${q.marks} separate points.` : "It's worth 1 mark, so one clear point is enough.",
+      "Use the key words from the topic.",
+      "If it says <b>explain</b>, give a reason: use “because” or “so”. If it says <b>describe</b>, say what happens.",
+      "If it says <b>compare</b>, say something about both things.",
+      "After <b>Check</b> you'll see a model answer: mark yourself honestly against it."]],
+    coords: q => ["Coordinates", [
+      "Write (x, y): across first, then up. Along the corridor, then up the stairs.",
+      "Count from the origin (0, 0). Left of it and below it are negative.",
+      q.plot ? "Click the grid to place a point; click it again to remove it. You can also type (x, y)." : "Type it with brackets and a comma, e.g. (3, −2)."]],
+    order: ["Putting in order", [
+      "Check whether it wants smallest first or largest first.",
+      "For decimals, give them all the same number of decimal places (0.7 = 0.70) before comparing.",
+      "For negative numbers, the further from zero, the smaller the number.",
+      "Tap the numbers in order; tap one in your order to send it back."]],
+    choice: ["Multiple choice", [
+      "Work out your own answer before looking at the options.",
+      "Rule out the ones you know are wrong.",
+      "Options that look close are often common mistakes, so check carefully.",
+      "Tap one answer, then press <b>Check</b>."]],
+    time: ["Times", [
+      "Type times like 3:45, adding am or pm, or use the 24-hour clock (19:15).",
+      "To find the time between two times, count on to the next hour, then whole hours, then the minutes left.",
+      "There are 60 minutes in an hour, not 100."]],
+    clock: ["Setting a clock", [
+      "The long hand shows the minutes: each number on the clock is 5 minutes.",
+      "The short hand shows the hour, and moves between the numbers as the hour goes on.",
+      "Drag both hands, then press <b>Check</b>."]],
+    drawangle: ["Types of angle", [
+      "Acute: less than 90°. Right: exactly 90°. Obtuse: between 90° and 180°. Straight: exactly 180°. Reflex: more than 180°.",
+      "Drag the orange arm until it makes the angle asked for, then press <b>Check</b>."]],
+    column: ["The column method", [
+      "Line up the digits by place value, with the decimal points in a line.",
+      "Start with the right-hand column and work left.",
+      "Carry (or exchange) into the next column when you need to.",
+      "Type one digit in each box."]],
+    fraction: q => ["Fractions", [
+      "Write fractions with a slash, e.g. 3/8. Mixed numbers like 1 1/2 are fine.",
+      "To add or subtract, make the bottom numbers the same first.",
+      "To multiply, multiply the tops and the bottoms. To divide, flip the second fraction and multiply.",
+      q.simplest ? "This one needs the simplest form: divide the top and bottom by their highest common factor." : "Equivalent fractions count, but simplify if you can."]],
+    shade: ["Shading a fraction", [
+      "The bottom number says how many equal parts the whole is split into; the top says how many to shade.",
+      "If the shape has a different number of parts, find an equivalent fraction first (e.g. 1/2 = 3/6).",
+      "Tap parts to shade them, then press <b>Check</b>."]],
+    tally: ["Tally marks", [
+      "Each line is 1. Every fifth line goes across the four before it, making a gate of 5.",
+      "Count the gates in fives, then add the single lines.",
+      "Add or remove marks, then press <b>Check</b>."]],
+    pictogram: ["Pictograms", [
+      "Check the key: what one whole symbol stands for.",
+      "Half a symbol is worth half that, and a quarter is worth a quarter.",
+      "Divide the amount by the key to find how many symbols you need."]],
+    select: ["Pick all that apply", [
+      "There may be more than one right answer, so check every option.",
+      "Tap each one you choose, then press <b>Check</b>."]],
+    drawbar: ["Drawing a bar", [
+      "Read the scale up the side: work out what each line is worth.",
+      "Click the chart at the right height for the bar, then press <b>Check</b>."]],
+    interval: ["Inequalities and error intervals", [
+      "For an error interval, find half of the unit it was rounded to, then go that far below and above.",
+      "The lower end uses ≤ and the upper end uses <, e.g. 6.5 ≤ x < 7.5.",
+      "Use the <b>≤</b> and <b>≥</b> buttons, or type <= and >=."]],
+    ratio: q => ["Ratios", [
+      "Write ratios with a colon, e.g. 3:4, in the order the question names them.",
+      "To share an amount in a ratio, add the parts, divide the amount by that total to get one part, then multiply.",
+      q.simplest ? "This one needs the simplest form: divide every part by the same number until you can't any more." : "Equivalent ratios count, but simplify if you can."]],
+    primes: ["Product of primes", [
+      "Split the number with a factor tree until every branch ends in a prime number.",
+      "Multiply the primes back together to check you get the number.",
+      "Write it with × and powers, e.g. 2^2 × 3 × 5 (use the <b>×</b> button)."]],
+    factorise: ["Factorising", [
+      "Look for the highest common factor of every term and take it outside the bracket.",
+      "For x² + bx + c, find two numbers that multiply to make c and add to make b.",
+      "Expand your answer to check you get back to the question.",
+      "It must be fully factorised."]],
+    bearing: ["Bearings", [
+      "Bearings are measured from north, going clockwise, and have three figures (e.g. 045°).",
+      "Drag the line round to the bearing, then press <b>Check</b>."]],
+    filltree: ["Factor trees", [
+      "The two numbers under a branch multiply to make the number above it.",
+      "Keep splitting until every number at the end is prime.",
+      "Type a number in each box."]],
+    stdform: ["Standard form", [
+      "Write it as a × 10ⁿ, where a is at least 1 and less than 10.",
+      "Big numbers have a positive power. Numbers less than 1 have a negative power.",
+      "The power is how many places the decimal point moves.",
+      "Use the <b>× 10ⁿ</b> button, or type × 10^4."]],
+    solutions: ["Solving equations", [
+      "Do the same thing to both sides until the letter is on its own.",
+      "A quadratic usually has two answers: give both, separated by a comma.",
+      "For simultaneous equations, give both letters, e.g. x = 3, y = −1.",
+      "Put your answers back into the equation to check them."]],
+    expression: q => ["Formulas and exact answers", [
+      "To rearrange a formula, undo each operation in reverse order, doing the same to both sides.",
+      "If it asks for an exact answer, leave π and √ in it (use the buttons).",
+      "Any equivalent form counts.",
+      ...(q.simplest ? ["This one needs the simplest form: take square numbers out from under a root (√50 = 5√2)."] : [])]],
+    word: q => ["A word or short phrase", [
+      "Use the scientific key word, not an everyday one.",
+      q.exact ? "This one needs the exact spelling." : "Your spelling only needs to be close."]],
+    sequence: ["Putting steps in order", [
+      "Think about what has to happen first for the next step to work.",
+      "Tap the steps in order, then press <b>Check</b>."]],
+    match: ["Matching", [
+      "Start with the ones you're sure of.",
+      "A term can be used more than once.",
+      "Pick a term for each description, then press <b>Check</b>."]]
+  };
+  // Returns [the "?" button, the explanation box] for one question part.
+  function helpHTML(q, tip) {
+    const entry = QUESTION_HELP[q.kind];
+    if (!entry) return ["", ""];
+    const [title, points] = typeof entry === "function" ? entry(q) : entry;
+    return [`<button type="button" class="help-btn" data-help="help-${esc(q.id)}" aria-expanded="false" aria-controls="help-${esc(q.id)}" title="How to answer this" aria-label="How to answer this type of question">?</button>`,
+      `<div class="q-help" id="help-${esc(q.id)}" hidden><b>${title}</b><ul>${points.map(p => `<li>${p}</li>`).join("")}</ul>`
+      + `${tip ? `<p><b>For this topic:</b> ${tip}</p>` : ""}</div>`];
   }
 
   function renderPractice() {
     const set = PRACTICE[practiceOpen];
     practiceSpecs = {};
     const items = currentItems();
-    const picked = practiceMarathon
-      ? ` <b>Marathon:</b> all ${items.length} questions in this topic. Carry on later from where you stopped.`
-      : items.length < set.items.length
-      ? ` These are ${items.length} questions picked at random from ${set.items.length}. Click <b>New questions</b> for a different set.`
-      : "";
-    const oneTry = " You get <b>one try</b> at each question, and your answers save as you go.";
-    let html = `<div class="practice-tip">${set.tip || "Type your answer and press <b>Check</b> (or <b>Enter</b> twice)."}${picked}${oneTry}</div>`;
+    let html = "";
     let lastSection = "";
     items.forEach((item, qi) => {
       const n = qi + 1;
@@ -3844,6 +3988,7 @@ TelaDB.start("student").then(() => {
         const result = markPart(spec, saved);
         const value = esc(saved ? saved.value : "");
         const aria = `aria-label="Answer to question ${n}${label}"`;
+        const [helpBtn, helpBox] = helpHTML({ id, kind, marks, plot, mark, simplest, exact, scale: !!(scale || item.scale) }, set.tip);
         // Plot, mark, order and choice questions are answered by tapping only; the hidden box just holds the answer.
         const field = plot || mark || ["order", "choice", "clock", "drawangle", "column", "shade", "tally", "pictogram", "select", "drawbar", "bearing", "filltree", "sequence", "match"].includes(kind)
           ? `<input type="hidden" class="answer-value" value="${value}">`
@@ -3852,7 +3997,8 @@ TelaDB.start("student").then(() => {
           : `<input type="text" value="${value}" placeholder="${kind === "coords" ? (plot ? "Click the grid, or type (x, y)" : "Type (x, y)") : "Your answer"}" autocomplete="off" autocapitalize="none" spellcheck="false" ${kind === "num" ? `inputmode="decimal"` : ""} ${aria}>`;
         html += `
           <div class="part ${partClass(result)}" data-id="${id}">
-            <div class="part-text">${label ? `<b>(${label})</b> ` : ""}${esc(text)} <span class="marks">(${marks} mark${marks > 1 ? "s" : ""})</span></div>
+            <div class="part-text">${label ? `<b>(${label})</b> ` : ""}${esc(text)} <span class="marks">(${marks} mark${marks > 1 ? "s" : ""})</span>${helpBtn}</div>
+            ${helpBox}
             ${graph ? `<div class="graph-wrap in-part">${graphSVG(graph, plot)}</div>` : ""}
             ${scale ? `<div class="graph-wrap in-part">${scaleSVG(scale, mark)}</div>` : ""}
             ${kind === "order" ? orderWidgetHTML(spec, saved ? saved.value : "") : ""}
@@ -4147,6 +4293,14 @@ TelaDB.start("student").then(() => {
     practiceMarathon = false;
   }
 
+  // The "?" on a question opens or closes its explanation of how to do that type of question.
+  $("practiceBody").addEventListener("click", e => {
+    const help = e.target.closest("[data-help]");
+    if (!help) return;
+    const box = $(help.dataset.help), open = box.hidden;
+    box.hidden = !open;
+    help.setAttribute("aria-expanded", open);
+  });
   $("practiceBody").addEventListener("click", e => {
     const part = e.target.closest(".part");
     if (!part || part.classList.contains("locked")) return;
