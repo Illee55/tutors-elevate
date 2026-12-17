@@ -336,12 +336,15 @@ TelaDB.start("student").then(() => {
     TelaDB.kvSet(PLAN_KEY, plan);
   }
 
-  // Everything on one day: homework due, planned topics, and topics practised.
+  // Everything on one day in the subject picked in the toolbar ("All" shows every subject): homework due,
+  // planned topics, and topics practised. (A planned topic no longer on the dashboard has no subject, so shows under All.)
+  const inShown = subject => $("subjectSelect").value === "All" || subject === $("subjectSelect").value;
   function itemsFor(k) {
     return {
-      hw: homework.filter(hw => hw.due === k),
-      planned: (plan[k] || []).map(title => topicByTitle(title) || { title, subject: "", missing: true }),
-      did: Object.keys(daylog[k] || {}).map(title => ({ title, status: daylog[k][title] }))
+      hw: homework.filter(hw => hw.due === k && inShown(hw.subject)),
+      planned: (plan[k] || []).map(title => topicByTitle(title) || { title, subject: "", missing: true }).filter(t => inShown(t.subject)),
+      did: Object.keys(daylog[k] || {}).filter(title => inShown((topicByTitle(title) || {}).subject))
+        .map(title => ({ title, status: daylog[k][title] }))
     };
   }
 
@@ -480,7 +483,8 @@ TelaDB.start("student").then(() => {
   $("prevMonth").addEventListener("click", () => { shown = new Date(shown.getFullYear(), shown.getMonth() - 1, 1); renderMonth(); });
   $("nextMonth").addEventListener("click", () => { shown = new Date(shown.getFullYear(), shown.getMonth() + 1, 1); renderMonth(); });
   $("todayBtn").addEventListener("click", () => { selected = today; shown = new Date(); shown.setDate(1); render(); });
-  $("subjectSelect").addEventListener("change", () => { daySubject = $("subjectSelect").value; });   // the subject both planners start on
+  // The subject picked in the toolbar filters the calendar and is the one both planners start on.
+  $("subjectSelect").addEventListener("change", () => { daySubject = $("subjectSelect").value; $("note").textContent = ""; render(); });
 
   // ---------- "Plan my weeks": the student picks what goes in (subjects, papers or grades, areas, status, the topics
   // themselves) and when (start, how many weeks, which days, how many a day). Their choices are kept in kv "planPrefs".
