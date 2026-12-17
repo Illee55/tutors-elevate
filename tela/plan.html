@@ -861,7 +861,9 @@ TelaDB.start("student").then(() => {
     $("pStart").setAttribute("aria-expanded", "false");
     if (focusButton) $("pStart").focus();
   }
-  document.addEventListener("click", e => { if (!e.target.closest(".date-field")) closeDatePop(false); });
+  // (A click inside the calendar can redraw it, e.g. the month arrows; the clicked button is then gone from the page,
+  // so only a click on something still in the page and outside the date field closes it.)
+  document.addEventListener("click", e => { if (e.target.isConnected && !e.target.closest(".date-field")) closeDatePop(false); });
   // Arrow keys move a day (left/right) or a week (up/down), turning the month when needed.
   $("plannerBody").addEventListener("keydown", e => {
     const day = e.target.closest(".dp-day"), step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
