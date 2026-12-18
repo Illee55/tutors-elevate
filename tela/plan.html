@@ -278,7 +278,6 @@
   .s-chip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .s-chip svg { flex: none; }
   .s-chip .grip { opacity: .5; }
-  .s-chip.pinned { border-color: var(--pdot); }
   .s-side .s-chip { background: var(--white); color: var(--ink); }
   .s-chip[aria-pressed="true"] { background: var(--pdot); border-color: var(--pdot); color: var(--white); }
   .s-chip:focus-visible, .s-date:focus-visible, .s-side-head:focus-visible { outline: 3px solid var(--green-600); outline-offset: 2px; }
@@ -801,7 +800,7 @@ TelaDB.start("student").then(() => {
   // Each run starts a new plan: its name and colour are picked here (not remembered, since every plan gets its own).
   let prefs, startDay, newName, newColour, nameEdited;   // (until the student types a name, it follows the subjects picked)
   // The schedule: where topics have been put (norm(title) → day, or OUT to leave it out of this plan), the topics the
-  // student moved themselves (shown with a pin), their order within a day, the topic picked up by a tap (to tap onto a
+  // student moved themselves, their order within a day, the topic picked up by a tap (to tap onto a
   // day), and a fixed random order for "Mixed up" so the schedule holds still.
   // The first move fixes every topic where it is (frozen), so a move only changes the topics it touches; changing the
   // options in Plan my weeks lets the rest fill in afresh around the topics the student moved (thaw).
@@ -917,15 +916,14 @@ TelaDB.start("student").then(() => {
   // with the topics left over to the side. Topics can be dragged (on a phone: press and hold, then drag) or tapped and then a day tapped, onto any
   // day or into "Not in plan". It's only drawn while open, so ticking topics in the panel stays quick.
   const GRIP = `<svg class="grip" width="8" height="12" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg>`;
-  const PIN = `<svg class="pin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 3 4H7l3-4z"/></svg>`;
   function renderSchedule(r = buildPlan()) {
     const c = PLAN_COLOURS[newColour] || PLAN_COLOURS[0], inSpan = new Set(r.span), study = new Set(r.dates);
     $("schedReset").disabled = !moved.size;
     $("schedDone").disabled = !r.added;
     const chip = t => {
-      const p = pins.get(norm(t)), pinned = moved.has(norm(t)) && (p === OUT || inSpan.has(p)), m = !!moving && norm(moving) === norm(t);
-      return `<button type="button" class="s-chip${pinned ? " pinned" : ""}" data-chip="${esc(t)}" aria-pressed="${m}" title="${esc(t)}"
-        aria-label="${esc(t)}${pinned ? ", moved here" : ""}. ${m ? "Now pick a day" : "Move to another day"}">${GRIP}<span>${esc(t)}</span>${pinned ? PIN : ""}</button>`;
+      const m = !!moving && norm(moving) === norm(t);
+      return `<button type="button" class="s-chip" data-chip="${esc(t)}" aria-pressed="${m}" title="${esc(t)}"
+        aria-label="${esc(t)}. ${m ? "Now pick a day" : "Move to another day"}">${GRIP}<span>${esc(t)}</span></button>`;
     };
     // Whole weeks, Monday to Sunday, from the plan's first day to its last. Days outside the plan are shown but take
     // nothing; days in it that aren't study days get nothing by themselves but can have topics moved onto them.
