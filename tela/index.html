@@ -154,6 +154,15 @@
   /* The number and label take the same width in every tile, so the numbers and pies line up across the row */
   .stat > div:first-child { flex: 0 1 7.5em; min-width: 0; }
   .stat-pie { flex: none; width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.22); }
+  /* Hover text (see the script at the end) */
+  .tip {
+    position: fixed; z-index: 200; max-width: 260px; padding: 7px 11px; border-radius: 8px;
+    background: var(--ink); color: var(--white); font-size: 13px; font-weight: 500; line-height: 1.4;
+    box-shadow: 0 6px 18px rgba(19, 38, 30, .22); pointer-events: none;
+    opacity: 0; transform: translateY(3px); transition: opacity .12s ease, transform .12s ease;
+  }
+  .tip.show { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .tip { transition: none; } }
 
   /* ---------- Controls ---------- */
   main { margin-top: -36px; padding: 0 24px 64px; }
@@ -5296,6 +5305,34 @@ TelaDB.start("student").then(() => {
     else toast("That topic doesn't have questions yet");
   }
 });
+</script>
+<script>
+// Hover text in the site's own font and colours instead of the browser's plain tooltip: anything with a title
+// shows it in .tip while the mouse is over it. The title moves to data-tip so the browser's own box doesn't appear too.
+(() => {
+  const tip = document.createElement("div");
+  tip.className = "tip"; tip.setAttribute("role", "tooltip"); tip.hidden = true;
+  document.body.appendChild(tip);
+  let on = null;
+  const hide = () => { tip.hidden = true; tip.classList.remove("show"); on = null; };
+  document.addEventListener("pointerover", e => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest?.("[title], [data-tip]");
+    if (!el || el === on) return;
+    if (el.title) { el.dataset.tip = el.title; el.removeAttribute("title"); }
+    if (!el.dataset.tip) return;
+    on = el; tip.textContent = el.dataset.tip; tip.hidden = false;
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const above = r.top - h - 8 > 0;
+    const x = r.width > 200 ? e.clientX : r.left + r.width / 2;   // a wide thing like the progress bar: next to the mouse
+    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px";
+    tip.style.top = (above ? r.top - h - 8 : r.bottom + 8) + "px";
+    requestAnimationFrame(() => tip.classList.add("show"));
+  });
+  document.addEventListener("pointerout", e => { if (on && !on.contains(e.relatedTarget)) hide(); });
+  addEventListener("scroll", hide, true);
+  document.addEventListener("pointerdown", hide);
+})();
 </script>
 </body>
 </html>
