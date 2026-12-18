@@ -933,7 +933,7 @@
   .tree-slide .tree .leaf { fill: var(--leaf); stroke: var(--leaf-line); }
   .tree-slide .tree .leaf.light { fill: var(--leaf-light); }
   .tree-slide .tree .leaf.dark { fill: var(--leaf-dark); stroke: var(--leaf-dark-line); }
-  /* Exam board and course pickers above the Biology tree */
+  /* Exam board and course pickers above the Biology and Chemistry trees */
   .tree-scope { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-bottom: 10px; }
   .tree-scope-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
   .tree-scope-row > span { font-size: var(--fs-sm); font-weight: 600; color: var(--muted); margin-right: 2px; }
@@ -1354,7 +1354,7 @@ TelaDB.start("student").then(() => {
   topics = topics.filter(t => isShownSubject(t.subject));
   if (firstVisit || synced) save();
 
-  // The exam board picked for Biology is remembered for the student (kv "board").
+  // The exam board picked for the sciences (Biology and Chemistry) is remembered for the student (kv "board").
   const BOARD_KEY = "board";
   // So is the course (triple or combined, Higher or Foundation; kv "course"), which starts on Triple Higher: everything.
   const COURSE_KEY = "course";
@@ -1364,12 +1364,13 @@ TelaDB.start("student").then(() => {
     board: BIOLOGY_BOARDS[TelaDB.kvGet(BOARD_KEY)] ? TelaDB.kvGet(BOARD_KEY) : "AQA",
     course: COURSES[TelaDB.kvGet(COURSE_KEY)] ? TelaDB.kvGet(COURSE_KEY) : "Triple Higher" };
 
-  // Biology topics as the picked board lays them out (its paper, category and tier); null for a catalog topic that
-  // board or course doesn't have. Other subjects, and Biology topics not in the catalog, are shown as saved.
+  // Biology and Chemistry topics as the picked board lays them out (its paper, category and tier); null for a catalog
+  // topic that board or course doesn't have. Other subjects, and science topics not in the catalog, are shown as saved.
   function boardView(t) {
-    if (t.subject !== "Biology" || !BIOLOGY_TITLES.has(t.title)) return t;
-    const b = BIOLOGY_BOARDS[state.board].get(t.title), course = COURSES[state.course];
-    if (!b || (!course.triple && TRIPLE_ONLY[state.board].has(t.title)) || (!course.higher && b.tier === "Higher")) return null;
+    const sci = SCIENCE_BOARDS[t.subject];
+    if (!sci || !sci.titles.has(t.title)) return t;
+    const b = sci.boards[state.board].get(t.title), course = COURSES[state.course];
+    if (!b || (!course.triple && sci.tripleOnly[state.board].has(t.title)) || (!course.higher && b.tier === "Higher")) return null;
     return { ...t, grade: b.grade, category: b.category, tier: b.tier, description: b.description };
   }
   const shownTopics = () => topics.map(boardView).filter(Boolean);
@@ -1377,15 +1378,16 @@ TelaDB.start("student").then(() => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const uniq = arr => [...new Set(arr)].sort((a, b) => a.localeCompare(b));
-  // Biology and Chemistry categories go in spec order (Biology 4.1 to 4.7, then Chemistry Topic 1 to 9); any others
+  // Biology and Chemistry categories go in spec order (each board's sections, in the order of its spec); any others
   // go alphabetically after them.
-  const SPEC_ORDER = [BIOLOGY_BY_PAPER, BIOLOGY_EDEXCEL, CHEMISTRY_BY_PAPER].flatMap(byPaper => Object.values(byPaper).flatMap(Object.keys));
+  const SPEC_ORDER = [BIOLOGY_BY_PAPER, BIOLOGY_EDEXCEL, CHEMISTRY_AQA, CHEMISTRY_BY_PAPER].flatMap(byPaper => Object.values(byPaper).flatMap(Object.keys));
   const specRank = c => SPEC_ORDER.indexOf(c) + 1 || 99;
   const byCategory = (a, b) => specRank(a) - specRank(b) || a.localeCompare(b);
   // Within a category, Biology and Chemistry topics keep their place in the spec.
   const SPEC_INDEX = { Biology: new Map(SAMPLE_TOPICS.Biology.map(([title], i) => [title, i])),
     Chemistry: new Map(SAMPLE_TOPICS.Chemistry.map(([title], i) => [title, i])) };
-  const specIndex = t => t.subject === "Biology" && BIOLOGY_BOARDS[state.board].has(t.title) ? BIOLOGY_BOARDS[state.board].get(t.title).rank
+  const boardOf = subject => SCIENCE_BOARDS[subject] && SCIENCE_BOARDS[subject].boards[state.board];
+  const specIndex = t => boardOf(t.subject) && boardOf(t.subject).has(t.title) ? boardOf(t.subject).get(t.title).rank
     : SPEC_INDEX[t.subject] ? SPEC_INDEX[t.subject].get(t.title) ?? 999 : 0;
 
   function countBy(list, key) {
@@ -1403,17 +1405,17 @@ TelaDB.start("student").then(() => {
     $("subjectChips").innerHTML = (subjects.length > 1 ? chipHTML("All", "All subjects", state.subject === "All") : "") +
       subjects.map(s => chipHTML(s, s, state.subject === s)).join("");
 
-    // Exam board, for Biology only. Picking one changes which topics show and which paper each is on.
+    // Exam board and course, for Biology and Chemistry. Picking one changes which topics show and which paper each is on.
     $("boardChips").innerHTML = Object.keys(BIOLOGY_BOARDS).map(b => chipHTML(b, b, state.board === b, null, "small")).join("");
-    $("boardGroup").style.display = state.subject === "Biology" ? "" : "none";
+    $("boardGroup").style.display = SCIENCE_BOARDS[state.subject] ? "" : "none";
     $("courseChips").innerHTML = Object.keys(COURSES).map(c => chipHTML(c, c, state.course === c, null, "small")).join("");
-    $("courseGroup").style.display = state.subject === "Biology" ? "" : "none";
+    $("courseGroup").style.display = SCIENCE_BOARDS[state.subject] ? "" : "none";
 
     // Grades within the selected subject (hidden when none of those topics have a grade). Biology keeps its
     // exam paper ("Paper 1", "Paper 2") where Maths keeps its grade, so for Biology this filters by paper.
     const inScope = shownTopics().filter(t => state.subject === "All" || t.subject === state.subject);
     // Papers in the board's order ("Paper 1 & 2" first for Edexcel), not alphabetical.
-    const paperOrder = state.subject === "Biology" ? [...new Set([...BIOLOGY_BOARDS[state.board].values()].map(b => b.grade))] : [];
+    const paperOrder = boardOf(state.subject) ? [...new Set([...boardOf(state.subject).values()].map(b => b.grade))] : [];
     const grades = [...GRADES.filter(g => inScope.some(t => t.grade === g)),
       ...paperOrder.filter(g => inScope.some(t => t.grade === g)),
       ...uniq(inScope.map(t => t.grade).filter(g => g && !GRADES.includes(g) && !paperOrder.includes(g)))];
@@ -1481,7 +1483,7 @@ TelaDB.start("student").then(() => {
     // A science subject (its topics have a paper where Maths has a grade) shows a section for each paper, in the
     // catalog's order, unless one paper is already picked.
     const inSubject = shownTopics().filter(t => t.subject === state.subject);
-    const catalogPapers = state.subject === "Biology" ? [...BIOLOGY_BOARDS[state.board].values()].map(b => b.grade)
+    const catalogPapers = boardOf(state.subject) ? [...boardOf(state.subject).values()].map(b => b.grade)
       : (SAMPLE_TOPICS[state.subject] || []).map(r => r[5]);
     const papers = [...new Set([...catalogPapers, ...inSubject.map(t => t.grade)].filter(Boolean))];
     const byPaper = state.subject !== "All" && state.grade === "All" && papers.length > 1 && inSubject.every(t => /^Paper /.test(t.grade || ""));
@@ -4803,7 +4805,7 @@ TelaDB.start("student").then(() => {
   const treeArrow = (step, off) => `<button type="button" class="tree-arrow" data-tree-step="${step}" aria-label="${step < 0 ? "Previous" : "Next"} tree"${off ? " disabled" : ""}>
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="${step < 0 ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"}"/></svg></button>`;
   // Each slide has arrows either side of its title, just above the tree.
-  // Biology's tree follows the exam board and course picked on the dashboard, with that board's categories as
+  // The Biology and Chemistry trees follow the exam board and course picked on the dashboard, with that board's categories as
   // boughs and each bough's topics in spec order.
   // A tree with nothing started yet says how to grow it, rather than just showing bare branches.
   const treeSeedHTML = `<div class="tree-seed"><svg width="22" height="22" viewBox="0 -1 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/></svg>
@@ -4811,10 +4813,10 @@ TelaDB.start("student").then(() => {
   function treeSlideHTML(subject, i, subjects) {
     const list = shownTopics().filter(t => t.subject === subject).sort((a, b) => specIndex(a) - specIndex(b));
     const s = countBy(list, "status"), n = list.length || 1;
-    // Biology's slide lets the exam board and course be changed right there.
+    // The Biology and Chemistry slides let the exam board and course be changed right there.
     const scopeChips = (key, values, label) => `<div class="tree-scope-row"><span>${label}</span>${values.map(v =>
       `<button type="button" class="chip small${state[key] === v ? " active" : ""}" data-tree-${key}="${esc(v)}" aria-pressed="${state[key] === v}">${esc(v)}</button>`).join("")}</div>`;
-    const scope = subject === "Biology" ? `<div class="tree-scope">${scopeChips("board", Object.keys(BIOLOGY_BOARDS), "Exam board")}${scopeChips("course", Object.keys(COURSES), "Course")}</div>` : "";
+    const scope = SCIENCE_BOARDS[subject] ? `<div class="tree-scope">${scopeChips("board", Object.keys(BIOLOGY_BOARDS), "Exam board")}${scopeChips("course", Object.keys(COURSES), "Course")}</div>` : "";
     const key = (status, name, count) => `<li>${treeKeyIcon(status)}<span>${name}</span><strong>${count}</strong><small>${Math.round(count / n * 100)}%</small></li>`;
     return `<section class="tree-slide tree-${subject.toLowerCase().replace(/[^a-z]+/g, "-")}" aria-label="${esc(subject)} tree">
       <div class="tree-head">${subjects.length > 1 ? treeArrow(-1, i === 0) : ""}
@@ -5253,7 +5255,7 @@ TelaDB.start("student").then(() => {
   [["gradeSelect", "grade"], ["categorySelect", "category"], ["statusSelect", "status"]].forEach(([id, key]) =>
     $(id).addEventListener("change", e => { state[key] = e.target.value; render(); }));
   // A new board has its own papers and categories, so those filters start again.
-  // The same for a new course. Both are also picked from the Biology tree in the Progress pop-up.
+  // The same for a new course. Both are also picked from the science trees in the Progress pop-up.
   function setScope(key, value) {
     if (state[key] === value) return;
     state[key] = value;

@@ -10406,6 +10406,58 @@ QUESTION_BANK.add({
   ]);
 })();
 
+/* ---------------------------------------------------------------------
+   MORE CHEMISTRY (set 6, December 2026): the AQA-only Chemistry topics
+   (catalog.js CHEMISTRY_AQA). Original questions written for AQA 8462.
+   --------------------------------------------------------------------- */
+(() => {
+  const add = (topic, questions) => QUESTION_BANK.add({ topic, title: topic, type: "choice", questionsPerSet: 10, questions });
+  const mc = (section, question, options, answer, marks = 1) => ({ section, question, marks, options, answer });
+  const num = (section, question, answer, marks = 1, text) => ({ section, ...(text ? { text } : {}), question, type: "number", marks, answer });
+  const ex = (section, question, answer, marks = 2) => ({ section, question, type: "explain", marks, answer });
+  const steps = (section, question, list) => ({ section, question, type: "sequence", marks: 2, steps: list });
+
+  add("Required practical: temperature changes in reactions", [
+    mc("Equipment", "Why is the reaction done in a polystyrene cup?", ["Polystyrene is a good insulator, so less heat is lost", "It doesn't react with acid", "It is see-through", "It holds a large volume"], "Polystyrene is a good insulator, so less heat is lost"),
+    mc("Equipment", "Why is the polystyrene cup stood inside a beaker?", ["So it doesn't fall over", "To heat it", "To collect gas", "To measure the volume"], "So it doesn't fall over"),
+    mc("Equipment", "Why is a lid put on the cup?", ["To reduce heat lost to the air", "To stop gas getting in", "To keep the thermometer still", "To stop the acid evaporating"], "To reduce heat lost to the air"),
+    mc("Variables", "Sodium hydroxide solution is added in 5 cm³ portions to 25 cm³ of hydrochloric acid. What is the independent variable?", ["The volume of sodium hydroxide added", "The highest temperature reached", "The volume of acid", "The type of cup"], "The volume of sodium hydroxide added"),
+    mc("Variables", "In the same investigation, what is the dependent variable?", ["The temperature of the mixture", "The volume of sodium hydroxide added", "The volume of acid", "The concentration of the acid"], "The temperature of the mixture"),
+    mc("Method", "Why is the mixture stirred before each temperature reading?", ["So the temperature is the same all through the mixture", "To speed up heat loss", "To add air", "To dissolve the cup"], "So the temperature is the same all through the mixture"),
+    num("Results", "The temperature goes from 20.5 °C to 27.0 °C. What is the temperature rise in °C?", "6.5"),
+    mc("Results", "As sodium hydroxide is added, the temperature rises and then starts to fall. Why does it fall?", ["All the acid has reacted, and the extra cool alkali just cools the mixture", "The reaction becomes endothermic", "The thermometer breaks", "The acid boils"], "All the acid has reacted, and the extra cool alkali just cools the mixture"),
+    mc("Results", "How can the volume of alkali that exactly neutralises the acid be found from the graph?", ["Draw two lines of best fit and read off where they cross", "Read the first point", "Read the last point", "Add up all the temperatures"], "Draw two lines of best fit and read off where they cross"),
+    steps("Method", "Put the steps of the method in order.", ["Measure 25 cm³ of acid into a polystyrene cup and record its temperature", "Add 5 cm³ of sodium hydroxide solution and stir", "Record the highest temperature", "Repeat, adding 5 cm³ at a time"]),
+    ex("Errors", "The temperature rise measured is lower than the true value. Suggest why, and one way to improve the method.", "Some of the heat given out is lost to the surroundings through the cup and the open top. Use a lid (or a thicker, double cup) to insulate it better.")
+  ]);
+
+  add("Required practical: analysing and purifying water samples", [
+    mc("pH", "Which is the best way to measure the pH of a water sample accurately?", ["A pH meter", "Litmus paper", "Tasting it", "Phenolphthalein"], "A pH meter"),
+    mc("pH", "A water sample turns universal indicator green. What is its pH roughly?", ["7", "1", "4", "13"], "7"),
+    mc("Dissolved solids", "How can you find the mass of dissolved solids in a water sample?", ["Evaporate a known volume and weigh the solid left", "Filter it and weigh the filter paper", "Boil it and measure the steam", "Measure its pH"], "Evaporate a known volume and weigh the solid left"),
+    num("Dissolved solids", "An empty evaporating basin weighs 32.50 g. After 50 cm³ of water is evaporated from it, it weighs 32.56 g. What mass of dissolved solid was there, in g?", "0.06"),
+    num("Dissolved solids", "50 cm³ of water contains 0.06 g of dissolved solid. What is this in g per dm³?", "1.2", 2),
+    mc("Purifying", "Which method is used to purify the water sample in this practical?", ["Distillation", "Filtration only", "Chromatography", "Adding chlorine"], "Distillation"),
+    mc("Purifying", "How can you show that the distilled water is pure?", ["It boils at exactly 100 °C", "It is colourless", "It has no smell", "It is cold"], "It boils at exactly 100 °C"),
+    mc("Purifying", "After distillation, what would be left if the distilled water were evaporated?", ["Nothing", "Salt crystals", "A brown residue", "Sand"], "Nothing"),
+    mc("Samples", "Why might seawater leave much more solid when evaporated than tap water?", ["It contains far more dissolved salts", "It is denser", "It has more microorganisms", "It is more acidic"], "It contains far more dissolved salts"),
+    mc("Method", "Why should the solid in the basin be weighed only after it has cooled?", ["A hot basin can give an inaccurate reading on the balance", "The solid evaporates when cool", "It will crack", "It gains mass when hot"], "A hot basin can give an inaccurate reading on the balance")
+  ]);
+
+  add("Waste water treatment", [
+    mc("Sources", "Which of these produces waste water that needs treating?", ["Homes, farms and factories", "Only rainfall", "Only the sea", "Only rivers"], "Homes, farms and factories"),
+    mc("Why treat", "Why must sewage be treated before it is released into rivers?", ["To remove organic matter and harmful microorganisms", "To add salt", "To make it warmer", "To make it acidic"], "To remove organic matter and harmful microorganisms"),
+    mc("Why treat", "Industrial waste water may need extra treatment to remove what?", ["Harmful chemicals", "Sand", "Salt only", "Oxygen"], "Harmful chemicals"),
+    mc("Stages", "What does screening and grit removal do?", ["Removes large objects and grit", "Kills bacteria", "Removes dissolved salts", "Adds oxygen"], "Removes large objects and grit"),
+    mc("Stages", "What happens during sedimentation?", ["Sludge settles out at the bottom, leaving liquid effluent", "The water is boiled", "Chlorine is added", "The water is filtered through sand"], "Sludge settles out at the bottom, leaving liquid effluent"),
+    mc("Stages", "How is the sewage sludge treated?", ["Anaerobic digestion by bacteria", "Distillation", "Electrolysis", "Burning with oxygen"], "Anaerobic digestion by bacteria"),
+    mc("Stages", "How is the effluent treated?", ["Air is bubbled through it so aerobic bacteria break down organic matter", "It is distilled", "It is frozen", "It is mixed with sludge"], "Air is bubbled through it so aerobic bacteria break down organic matter"),
+    mc("Products", "Anaerobic digestion of sludge makes a gas that can be used as a fuel. Which gas?", ["Methane", "Oxygen", "Hydrogen", "Chlorine"], "Methane"),
+    steps("Stages", "Put the stages of treating sewage in order.", ["Screening and grit removal", "Sedimentation", "Anaerobic digestion of sludge and aerobic treatment of effluent", "Release the treated water"]),
+    mc("Comparing sources", "Why is it easier to make drinking water from groundwater than from waste water?", ["Groundwater needs fewer treatment stages", "Groundwater is salty", "Waste water has no microorganisms", "Groundwater needs distilling"], "Groundwater needs fewer treatment stages")
+  ]);
+})();
+
 
 QUESTION_BANK.add({
   topic: "Cell structure",

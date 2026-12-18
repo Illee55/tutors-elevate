@@ -414,6 +414,120 @@ SAMPLE_TOPICS.Chemistry = Object.entries(CHEMISTRY_BY_PAPER).flatMap(([paper, to
     : item.startsWith("★ ") ? ["Core practical: " + item[2].toLowerCase() + item.slice(3), category, "Both", "Core practical", "todo", paper]
     : [item, category, "Both", "", "todo", paper])));
 
+// The same Chemistry topics laid out for AQA GCSE Chemistry (8462): sections 4.1-4.5 on Paper 1 and 4.6-4.10 on
+// Paper 2. Titles are the tile titles above (so questions and progress are shared); "H: " marks Higher tier only on
+// AQA, "★ " a practical that has an Edexcel tile, and "RP: " an AQA-only required practical. Edexcel-only content is
+// left out; AQA-only topics (not in the Edexcel list) are added as tiles of their own below.
+const CHEMISTRY_AQA = {
+  "Paper 1": {
+    "Atomic structure and the periodic table": [
+      "Formulae, equations and hazard symbols",
+      "Atomic structure: protons, neutrons, electrons and models of the atom", "Isotopes and relative atomic mass",
+      "Calculating relative atomic mass from isotope abundances", "Separating mixtures: filtration, crystallisation and distillation",
+      "Electronic configuration", "The periodic table: Mendeleev, groups and periods", "Group 0: the noble gases",
+      "Group 1: the alkali metals", "Group 7: the halogens and their reactions", "Halogen displacement reactions",
+      "H: Halogen displacement as redox reactions", "Transition metals, corrosion and rusting"
+    ],
+    "Bonding, structure and the properties of matter": [
+      "Ionic bonding, ions and formulae of ionic compounds", "Covalent bonding and simple molecules",
+      "Types of substance: ionic, simple molecular, giant covalent and metallic", "States of matter and changes of state",
+      "Carbon: diamond, graphite, fullerenes, graphene and polymers", "Nanoparticles: sizes, uses and risks"
+    ],
+    "Quantitative chemistry": [
+      "Conservation of mass and reacting masses", "Relative formula mass and percentage by mass", "Concentration in g dm⁻³",
+      "H: Moles and the Avogadro constant", "H: Limiting reactants and stoichiometry", "Percentage yield and atom economy",
+      "Choosing a reaction pathway", "H: Concentration in mol dm⁻³", "★ Acid-alkali titration", "H: Titration calculations",
+      "H: Molar volume of gases and Avogadro's law"
+    ],
+    "Chemical changes": [
+      "The reactivity series and displacement reactions", "Extracting metals: ores, oxidation and reduction",
+      "H: Displacement reactions as redox reactions", "H: Balanced ionic equations", "Acids, alkalis, pH and indicators",
+      "Bases, neutralisation and reactions of acids", "Making soluble salts", "★ Preparing pure, dry copper sulfate crystals",
+      "H: Strong and weak, dilute and concentrated acids", "H: pH and hydrogen ion concentration",
+      "Electrolysis: electrolytes, ions and products", "★ Electrolysis of copper sulfate solution",
+      "H: Half equations, oxidation and reduction in electrolysis"
+    ],
+    "Energy changes": [
+      "Exothermic and endothermic reactions", "RP: Required practical: temperature changes in reactions",
+      "Activation energy and reaction profiles", "H: Bond breaking and bond making",
+      "H: Calculating energy changes from bond energies", "Chemical cells and fuel cells"
+    ]
+  },
+  "Paper 2": {
+    "The rate and extent of chemical change": [
+      "Measuring rates and interpreting rate graphs", "Collision theory and factors affecting rate",
+      "★ Investigating rates of reaction", "Catalysts and enzymes",
+      "Reversible reactions, dynamic equilibrium and the Haber process", "H: Changing the position of equilibrium"
+    ],
+    "Organic chemistry": [
+      "Crude oil, hydrocarbons and fractional distillation", "Alkanes and homologous series", "Complete and incomplete combustion",
+      "Cracking", "Alkanes and alkenes", "Reactions of alkenes and the bromine water test", "Alcohols", "Carboxylic acids",
+      "Fermentation and making ethanol", "Addition polymers", "H: Condensation polymers",
+      "Problems with polymers, recycling and natural polymers"
+    ],
+    "Chemical analysis": [
+      "Pure substances and mixtures", "Paper chromatography and Rf values", "★ Investigating inks: distillation and chromatography",
+      "Flame tests and tests for metal ions", "Tests for negative ions (anions)", "★ Identifying the ions in unknown salts",
+      "Instrumental analysis and flame photometry"
+    ],
+    "Chemistry of the atmosphere": [
+      "The Earth's early atmosphere and how it changed", "The greenhouse effect and climate change",
+      "Pollutants: sulfur dioxide, acid rain and oxides of nitrogen"
+    ],
+    "Using resources": [
+      "Making water potable", "Waste water treatment", "RP: Required practical: analysing and purifying water samples",
+      "H: Biological methods of metal extraction", "Recycling metals and life-cycle assessments", "Alloys and the uses of metals",
+      "Comparing materials: ceramics, polymers, composites and metals", "The Haber process and fertilisers",
+      "Rate of reaching equilibrium and industrial conditions"
+    ]
+  }
+};
+
+// Each exam board's Chemistry layout, in the same form as BIOLOGY_BOARDS. A practical is a "Required practical" on
+// AQA and a "Core practical" on Edexcel, whatever its tile title.
+const chemistryLayout = (byPaper, practical) => new Map(Object.entries(byPaper).flatMap(([grade, topicsIn]) =>
+  Object.entries(topicsIn).flatMap(([category, items]) => items.map(item => {
+    const higher = item.startsWith("H: "), name = item.replace(/^(H: |★ |RP: )/, "");
+    const title = item.startsWith("★ ") ? "Core practical: " + name[0].toLowerCase() + name.slice(1) : name;
+    return [title, { grade, category, tier: higher ? "Higher" : "Both",
+      description: higher ? "Higher tier only" : /^(★|RP:) /.test(item) ? practical : "" }];
+  }))).map(([title, info], rank) => [title, { ...info, rank }]));
+const CHEMISTRY_BOARDS = {
+  AQA: chemistryLayout(CHEMISTRY_AQA, "Required practical"),
+  Edexcel: chemistryLayout(CHEMISTRY_BY_PAPER, "Core practical")
+};
+// AQA-only topics get a tile too (filed under their AQA paper and section); Edexcel never shows them.
+CHEMISTRY_BOARDS.AQA.forEach(({ grade, category, tier, description }, title) => {
+  if (!CHEMISTRY_BOARDS.Edexcel.has(title)) SAMPLE_TOPICS.Chemistry.push([title, category, tier, description, "todo", grade]);
+});
+const CHEMISTRY_TITLES = new Set(SAMPLE_TOPICS.Chemistry.map(([title]) => title));
+
+// Chemistry-only content on each board: in GCSE Chemistry (triple) but not in Combined Science (AQA Trilogy 8464,
+// Edexcel 1SC0, which leaves out Edexcel's two Separate chemistry topics).
+const CHEMISTRY_TRIPLE_ONLY = {
+  AQA: new Set([
+    "Transition metals, corrosion and rusting", "Nanoparticles: sizes, uses and risks", "Percentage yield and atom economy",
+    "Choosing a reaction pathway", "Concentration in mol dm⁻³", "Core practical: acid-alkali titration", "Titration calculations",
+    "Molar volume of gases and Avogadro's law", "Chemical cells and fuel cells", "Alkanes and alkenes",
+    "Reactions of alkenes and the bromine water test", "Alcohols", "Carboxylic acids", "Fermentation and making ethanol",
+    "Addition polymers", "Condensation polymers", "Problems with polymers, recycling and natural polymers",
+    "Flame tests and tests for metal ions", "Tests for negative ions (anions)", "Core practical: identifying the ions in unknown salts",
+    "Instrumental analysis and flame photometry", "Alloys and the uses of metals",
+    "Comparing materials: ceramics, polymers, composites and metals", "The Haber process and fertilisers",
+    "Rate of reaching equilibrium and industrial conditions"
+  ]),
+  Edexcel: new Set([...CHEMISTRY_BOARDS.Edexcel].filter(([, b]) => b.category.startsWith("Separate Chemistry")).map(([title]) => title))
+};
+Object.entries(CHEMISTRY_TRIPLE_ONLY).forEach(([board, titles]) => titles.forEach(title => {
+  if (!CHEMISTRY_BOARDS[board].has(title)) console.warn(`CHEMISTRY_TRIPLE_ONLY.${board}: no ${board} topic called "${title}"`);
+}));
+
+// Biology and Chemistry each have a layout per exam board; the board and course picked apply to both.
+const SCIENCE_BOARDS = {
+  Biology: { boards: BIOLOGY_BOARDS, titles: BIOLOGY_TITLES, tripleOnly: TRIPLE_ONLY },
+  Chemistry: { boards: CHEMISTRY_BOARDS, titles: CHEMISTRY_TITLES, tripleOnly: CHEMISTRY_TRIPLE_ONLY }
+};
+
 // Subjects switched off for now: they don't show anywhere in the app (dashboard, filters, homework picker,
 // tutor progress), but their topics, questions and everyone's saved progress are kept.
 // Take a subject out of this list to bring it back.
