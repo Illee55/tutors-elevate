@@ -5,8 +5,10 @@
    delete questions; the dashboard picks them up the next time it loads.
 
    PRACTICE RULES (the same for every topic, in any subject, including new ones)
-     * One try at each question: a wrong answer is marked incorrect, locks,
-       and shows the right answer.
+     * Two tries at each question: a wrong first answer says "Try again";
+       a second wrong answer locks and shows the right answer. Marks are
+       only for a right first try. (Explanations, marked by the student,
+       get one try.)
      * Answers save as soon as they're checked, so students carry on later.
      * Answering any question makes the tile "In progress"; getting a whole
        set right makes it "Confident".
@@ -8965,233 +8967,252 @@ QUESTION_BANK.add({
 });
 
 
-QUESTION_BANK.add({
-  topic: "Atomic structure & isotopes",
-  title: "Atomic Structure and Isotopes",
-  type: "number",
-  questionsPerSet: 10,
-  tip: "Atomic number = protons (= electrons in an atom). Mass number = protons + neutrons. Isotopes have the same number of protons but different numbers of neutrons. Relative atomic mass is the weighted mean of the isotopes' masses.",
-  questions: [
-    { section: "Section A: Particles in atoms", question: "Sodium-23 has atomic number 11. How many protons does it have?", marks: 1, answer: "11" },
-    { section: "Section A: Particles in atoms", question: "Sodium-23 has atomic number 11. How many neutrons does it have?", marks: 1, answer: "12" },
-    { section: "Section A: Particles in atoms", question: "A magnesium atom has 12 electrons. How many electrons does a Mg²⁺ ion have?", marks: 1, answer: "10" },
-    { section: "Section A: Particles in atoms", question: "What is the electron arrangement of magnesium (atomic number 12)?", type: "choice", marks: 1, options: ["2, 8, 2", "2, 10", "2, 8, 8", "12"], answer: "2, 8, 2" },
-    { section: "Section A: Particles in atoms", question: "What is the relative charge of a neutron?", type: "choice", marks: 1, options: ["0", "+1", "−1", "+2"], answer: "0" },
+/* ---------------------------------------------------------------------
+   CHEMISTRY (Pearson Edexcel 1CH0). Each block's topic is a catalog.js
+   CHEMISTRY_BY_PAPER title, without its "H: " (Higher tier only) or "★ "
+   (Core practical) mark. Higher-only content is only in Higher topics.
+   --------------------------------------------------------------------- */
+(() => {
+  const chem = (topic, questions) => QUESTION_BANK.add({ topic, title: topic, type: "choice", questionsPerSet: 10, questions });
 
-    { section: "Section B: Isotopes and history", question: "Chlorine is 75% chlorine-35 and 25% chlorine-37. Calculate its relative atomic mass.", marks: 2, answer: "35.5" },
-    { section: "Section B: Isotopes and history", question: "What are isotopes?", type: "choice", marks: 1,
+  chem("Atomic structure: protons, neutrons, electrons and models of the atom", [
+    { section: "Particles in atoms", question: "Sodium-23 has atomic number 11. How many protons does it have?", type: "number", marks: 1, answer: "11" },
+    { section: "Particles in atoms", question: "Sodium-23 has atomic number 11. How many neutrons does it have?", type: "number", marks: 1, answer: "12" },
+    { section: "Particles in atoms", question: "What is the relative charge of a neutron?", marks: 1, options: ["0", "+1", "−1", "+2"], answer: "0" },
+    { section: "Models of the atom", question: "The alpha-scattering experiment replaced the plum pudding model with which model?", marks: 1,
+      options: ["The nuclear model", "The Bohr model", "Dalton's solid sphere model", "The electron cloud model"], answer: "The nuclear model" }
+  ]);
+
+  chem("Isotopes and relative atomic mass", [
+    { section: "Isotopes", question: "What are isotopes?", marks: 1,
       options: ["Atoms of the same element with different numbers of neutrons", "Atoms with different numbers of protons", "Ions of the same element", "Atoms of different elements with the same mass"],
       answer: "Atoms of the same element with different numbers of neutrons" },
-    { section: "Section B: Isotopes and history", question: "The alpha-scattering experiment replaced the plum pudding model with which model?", type: "choice", marks: 1,
-      options: ["The nuclear model", "The Bohr model", "Dalton's solid sphere model", "The electron cloud model"], answer: "The nuclear model" },
-    { section: "Section B: Isotopes and history", question: "Explain why isotopes of an element have the same chemical properties.", type: "explain", marks: 1,
+    { section: "Isotopes", question: "Explain why isotopes of an element have the same chemical properties.", type: "explain", marks: 1,
       answer: "Chemical reactions depend on the electrons. Isotopes have the same number of protons and so the same number and arrangement of electrons; only the neutrons differ." }
-  ]
-});
+  ]);
 
+  chem("Calculating relative atomic mass from isotope abundances", [
+    { section: "Relative atomic mass", question: "Chlorine is 75% chlorine-35 and 25% chlorine-37. Calculate its relative atomic mass.", type: "number", marks: 2, answer: "35.5" }
+  ]);
 
-QUESTION_BANK.add({
-  topic: "The periodic table",
-  title: "The Periodic Table",
-  type: "choice",
-  questionsPerSet: 10,
-  tip: "The group number is the number of outer electrons; the period is the number of shells. Group 1 gets more reactive going down; group 7 gets less reactive going down. Group 0 (noble gases) have full outer shells and are unreactive.",
-  questions: [
-    { section: "Section A: Groups and periods", question: "An element has the electron arrangement 2, 8, 7. Which group is it in?", type: "number", marks: 1, answer: "7" },
-    { section: "Section A: Groups and periods", question: "An element has the electron arrangement 2, 8, 7. Which period is it in?", type: "number", marks: 1, answer: "3" },
-    { section: "Section A: Groups and periods", question: "Why are the noble gases unreactive?", marks: 1,
-      options: ["They have full outer shells", "They are gases", "They have no electrons", "They have very large atoms"], answer: "They have full outer shells" },
-    { section: "Section A: Groups and periods", question: "Why did Mendeleev leave gaps in his periodic table?", marks: 1,
-      options: ["For elements that hadn't been discovered yet", "Because he ran out of space", "For the noble gases", "To separate metals and non-metals"], answer: "For elements that hadn't been discovered yet" },
+  chem("The periodic table: Mendeleev, groups and periods", [
+    { section: "Mendeleev", question: "Why did Mendeleev leave gaps in his periodic table?", marks: 1,
+      options: ["For elements that hadn't been discovered yet", "Because he ran out of space", "For the noble gases", "To separate metals and non-metals"], answer: "For elements that hadn't been discovered yet" }
+  ]);
 
-    { section: "Section B: Group 1 and group 7", question: "How does the reactivity of group 1 metals change going down the group?", marks: 1,
-      options: ["It increases", "It decreases", "It stays the same", "It increases then decreases"], answer: "It increases" },
-    { section: "Section B: Group 1 and group 7", question: "How does the reactivity of the halogens change going down group 7?", marks: 1,
-      options: ["It decreases", "It increases", "It stays the same", "It decreases then increases"], answer: "It decreases" },
-    { section: "Section B: Group 1 and group 7", question: "What are the products when sodium reacts with water?", marks: 1,
-      options: ["Sodium hydroxide and hydrogen", "Sodium oxide and hydrogen", "Sodium hydroxide and oxygen", "Sodium chloride and water"], answer: "Sodium hydroxide and hydrogen" },
-    { section: "Section B: Group 1 and group 7", question: "Chlorine water is added to potassium bromide solution. What forms?", marks: 1,
-      options: ["Potassium chloride and bromine", "No reaction", "Potassium bromide and chlorine", "Potassium and bromine chloride"], answer: "Potassium chloride and bromine" },
-    { section: "Section B: Group 1 and group 7", question: "Explain why potassium is more reactive than sodium.", type: "explain", marks: 2,
-      answer: "Potassium's outer electron is in a shell further from the nucleus and more shielded by inner shells, so it is less strongly attracted and lost more easily." }
-  ]
-});
+  chem("Electronic configuration", [
+    { section: "Electronic configuration", question: "What is the electronic configuration of magnesium (atomic number 12)?", marks: 1, options: ["2.8.2", "2.10", "2.8.8", "12"], answer: "2.8.2" },
+    { section: "Position in the periodic table", question: "An element has the electronic configuration 2.8.7. Which group is it in?", type: "number", marks: 1, answer: "7" },
+    { section: "Position in the periodic table", question: "An element has the electronic configuration 2.8.7. Which period is it in?", type: "number", marks: 1, answer: "3" }
+  ]);
 
+  chem("Ionic bonding, ions and formulae of ionic compounds", [
+    { section: "Ions", question: "A magnesium atom has 12 electrons. How many electrons does a Mg²⁺ ion have?", type: "number", marks: 1, answer: "10" },
+    { section: "Ionic compounds", question: "What type of bonding is in sodium chloride?", marks: 1, options: ["Ionic", "Covalent", "Metallic", "None"], answer: "Ionic" },
+    { section: "Ionic compounds", question: "What is the formula of aluminium oxide (Al³⁺ and O²⁻ ions)?", marks: 1, options: ["Al₂O₃", "AlO", "Al₃O₂", "AlO₃"], answer: "Al₂O₃" }
+  ]);
 
-QUESTION_BANK.add({
-  topic: "Ionic, covalent & metallic bonding",
-  title: "Ionic, Covalent and Metallic Bonding",
-  type: "choice",
-  questionsPerSet: 10,
-  tip: "Ionic: metal + non-metal, electrons transferred, giant lattice of ions. Covalent: non-metals share pairs of electrons (small molecules or giant structures). Metallic: positive ions in a sea of delocalised electrons.",
-  questions: [
-    { section: "Section A: Types of bonding", question: "What type of bonding is in sodium chloride?", marks: 1, options: ["Ionic", "Covalent", "Metallic", "None"], answer: "Ionic" },
-    { section: "Section A: Types of bonding", question: "What type of bonding is in methane, CH₄?", marks: 1, options: ["Covalent", "Ionic", "Metallic", "None"], answer: "Covalent" },
-    { section: "Section A: Types of bonding", question: "What is the formula of aluminium oxide (Al³⁺ and O²⁻ ions)?", marks: 1, options: ["Al₂O₃", "AlO", "Al₃O₂", "AlO₃"], answer: "Al₂O₃" },
-    { section: "Section A: Types of bonding", question: "How many covalent bonds are in a water molecule, H₂O?", type: "number", marks: 1, answer: "2" },
-
-    { section: "Section B: Structure and properties", question: "Why do ionic compounds conduct electricity when molten?", marks: 1,
-      options: ["The ions are free to move", "The electrons are free to move", "The bonds break", "They become metals"], answer: "The ions are free to move" },
-    { section: "Section B: Structure and properties", question: "Why does graphite conduct electricity?", marks: 1,
-      options: ["It has delocalised electrons", "It has free ions", "It is a metal", "Its layers are held tightly"], answer: "It has delocalised electrons" },
-    { section: "Section B: Structure and properties", question: "Why is diamond very hard?", marks: 1,
-      options: ["Each carbon is covalently bonded to 4 others in a giant lattice", "It has delocalised electrons", "It is made of small molecules", "It has ionic bonds"],
-      answer: "Each carbon is covalently bonded to 4 others in a giant lattice" },
-    { section: "Section B: Structure and properties", question: "Why do simple molecular substances have low boiling points?", marks: 1,
-      options: ["The forces between the molecules are weak", "The covalent bonds are weak", "They have no bonds", "Their molecules are charged"], answer: "The forces between the molecules are weak" },
-    { section: "Section B: Structure and properties", question: "Leah says that when water boils, the covalent bonds in the water molecules break. Explain her mistake.", type: "explain", marks: 1,
+  chem("Covalent bonding and simple molecules", [
+    { section: "Covalent bonds", question: "What type of bonding is in methane, CH₄?", marks: 1, options: ["Covalent", "Ionic", "Metallic", "None"], answer: "Covalent" },
+    { section: "Covalent bonds", question: "How many covalent bonds are in a water molecule, H₂O?", type: "number", marks: 1, answer: "2" },
+    { section: "Simple molecules", question: "Leah says that when water boils, the covalent bonds in the water molecules break. Explain her mistake.", type: "explain", marks: 1,
       answer: "Boiling only overcomes the weak forces between the molecules. The strong covalent bonds inside each H₂O molecule don't break; the steam is still H₂O molecules." }
-  ]
-});
+  ]);
 
+  chem("Types of substance: ionic, simple molecular, giant covalent and metallic", [
+    { section: "Properties", question: "Why do ionic compounds conduct electricity when molten?", marks: 1,
+      options: ["The ions are free to move", "The electrons are free to move", "The bonds break", "They become metals"], answer: "The ions are free to move" },
+    { section: "Properties", question: "Why do simple molecular substances have low boiling points?", marks: 1,
+      options: ["The forces between the molecules are weak", "The covalent bonds are weak", "They have no bonds", "Their molecules are charged"], answer: "The forces between the molecules are weak" }
+  ]);
 
-QUESTION_BANK.add({
-  topic: "Moles & reacting masses",
-  title: "Moles and Reacting Masses",
-  type: "number",
-  questionsPerSet: 10,
-  tip: "Moles = mass ÷ Mr. Mr is the sum of the relative atomic masses in the formula. Use the balancing numbers to find the ratio of moles. One mole contains 6.02 × 10²³ particles. Concentration (mol/dm³) = moles ÷ volume (dm³).",
-  questions: [
-    { section: "Section A: Mr and moles", question: "Calculate the Mr of CO₂ (C = 12, O = 16).", marks: 1, answer: "44" },
-    { section: "Section A: Mr and moles", question: "Calculate the Mr of H₂SO₄ (H = 1, S = 32, O = 16).", marks: 1, answer: "98" },
-    { section: "Section A: Mr and moles", question: "How many moles are in 88 g of CO₂ (Mr = 44)?", marks: 1, answer: "2 mol" },
-    { section: "Section A: Mr and moles", question: "What is the mass of 0.5 mol of NaCl (Mr = 58.5)?", marks: 2, answer: "29.25 g" },
-    { section: "Section A: Mr and moles", question: "How many molecules are in 2 mol of water? (Avogadro's constant = 6.02 × 10²³)", marks: 2, answer: "1.204 × 10^24" },
+  chem("Carbon: diamond, graphite, fullerenes, graphene and polymers", [
+    { section: "Diamond and graphite", question: "Why does graphite conduct electricity?", marks: 1,
+      options: ["It has delocalised electrons", "It has free ions", "It is a metal", "Its layers are held tightly"], answer: "It has delocalised electrons" },
+    { section: "Diamond and graphite", question: "Why is diamond very hard?", marks: 1,
+      options: ["Each carbon is covalently bonded to 4 others in a giant lattice", "It has delocalised electrons", "It is made of small molecules", "It has ionic bonds"],
+      answer: "Each carbon is covalently bonded to 4 others in a giant lattice" }
+  ]);
 
-    { section: "Section B: Equations and solutions", text: "2Mg + O₂ → 2MgO (Mg = 24, O = 16)", question: "What mass of magnesium oxide forms from 12 g of magnesium?", marks: 3, answer: "20 g" },
-    { section: "Section B: Equations and solutions", question: "0.5 mol of a solute is dissolved to make 250 cm³ of solution. Calculate its concentration in mol/dm³.", marks: 2, answer: "2 mol/dm³" },
-    { section: "Section B: Equations and solutions", question: "What is the limiting reactant?", type: "choice", marks: 1,
-      options: ["The reactant that is used up first, which stops the reaction", "The reactant there is most of", "The catalyst", "The product with the smallest mass"],
-      answer: "The reactant that is used up first, which stops the reaction" },
-    { section: "Section B: Equations and solutions", question: "When marble chips react with acid in an open flask, the mass goes down. Explain why this doesn't break the law of conservation of mass.", type: "explain", marks: 2,
+  chem("Relative formula mass and percentage by mass", [
+    { section: "Relative formula mass", question: "Calculate the relative formula mass of CO₂ (C = 12, O = 16).", type: "number", marks: 1, answer: "44" },
+    { section: "Relative formula mass", question: "Calculate the relative formula mass of H₂SO₄ (H = 1, S = 32, O = 16).", type: "number", marks: 1, answer: "98" }
+  ]);
+
+  chem("Conservation of mass and reacting masses", [
+    { section: "Conservation of mass", question: "When marble chips react with acid in an open flask, the mass goes down. Explain why this doesn't break the law of conservation of mass.", type: "explain", marks: 2,
       answer: "One product is carbon dioxide gas, which escapes into the air. No atoms are lost; the mass of the gas that left accounts for the drop." }
-  ]
-});
+  ]);
 
+  chem("Moles and the Avogadro constant", [
+    { section: "Moles", question: "How many moles are in 88 g of CO₂ (relative formula mass = 44)?", type: "number", marks: 1, answer: "2 mol" },
+    { section: "Moles", question: "What is the mass of 0.5 mol of NaCl (relative formula mass = 58.5)?", type: "number", marks: 2, answer: "29.25 g" },
+    { section: "The Avogadro constant", question: "How many molecules are in 2 mol of water? (Avogadro constant = 6.02 × 10²³)", type: "number", marks: 2, answer: "1.204 × 10^24" }
+  ]);
 
-QUESTION_BANK.add({
-  topic: "Acids, alkalis & salts",
-  title: "Acids, Alkalis and Salts",
-  type: "choice",
-  questionsPerSet: 10,
-  tip: "Acids release H⁺ ions; alkalis release OH⁻ ions. Neutralisation: H⁺ + OH⁻ → H₂O. Acid + metal → salt + hydrogen; acid + base → salt + water; acid + carbonate → salt + water + carbon dioxide. Hydrochloric acid makes chlorides, sulfuric acid makes sulfates.",
-  questions: [
-    { section: "Section A: Acids and bases", question: "What is the pH of a neutral solution?", type: "number", marks: 1, answer: "7" },
-    { section: "Section A: Acids and bases", question: "Which ion do all acids release in water?", marks: 1, options: ["H⁺", "OH⁻", "Cl⁻", "Na⁺"], answer: "H⁺" },
-    { section: "Section A: Acids and bases", question: "Which is the ionic equation for neutralisation?", marks: 1, options: ["H⁺ + OH⁻ → H₂O", "Na⁺ + Cl⁻ → NaCl", "H₂ + O₂ → H₂O", "H⁺ + Cl⁻ → HCl"], answer: "H⁺ + OH⁻ → H₂O" },
-    { section: "Section A: Acids and bases", question: "What makes a strong acid strong?", marks: 1,
-      options: ["It fully ionises in water", "It is very concentrated", "It has a high pH", "It reacts slowly"], answer: "It fully ionises in water" },
+  chem("Limiting reactants and stoichiometry", [
+    { section: "Masses from equations", text: "2Mg + O₂ → 2MgO (Mg = 24, O = 16)", question: "What mass of magnesium oxide forms from 12 g of magnesium?", type: "number", marks: 3, answer: "20 g" },
+    { section: "Limiting reactants", question: "What is the limiting reactant?", marks: 1,
+      options: ["The reactant that is used up first, which stops the reaction", "The reactant there is most of", "The catalyst", "The product with the smallest mass"],
+      answer: "The reactant that is used up first, which stops the reaction" }
+  ]);
 
-    { section: "Section B: Making salts", question: "Which salt forms when hydrochloric acid reacts with sodium hydroxide?", marks: 1, options: ["Sodium chloride", "Sodium sulfate", "Sodium nitrate", "Sodium hydride"], answer: "Sodium chloride" },
-    { section: "Section B: Making salts", question: "Which salt forms when sulfuric acid reacts with copper oxide?", marks: 1, options: ["Copper sulfate", "Copper chloride", "Copper sulfide", "Copper nitrate"], answer: "Copper sulfate" },
-    { section: "Section B: Making salts", question: "What are the products of an acid reacting with a metal carbonate?", marks: 1,
-      options: ["A salt, water and carbon dioxide", "A salt and hydrogen", "A salt and water", "An alkali and carbon dioxide"], answer: "A salt, water and carbon dioxide" },
-    { section: "Section B: Making salts", question: "Put the steps for making copper sulfate crystals in order.", type: "order", marks: 2,
+  chem("Concentration in mol dm⁻³", [
+    { section: "Concentration", question: "0.5 mol of a solute is dissolved to make 250 cm³ of solution. Calculate its concentration in mol dm⁻³.", type: "number", marks: 2, answer: "2" }
+  ]);
+
+  chem("Acids, alkalis, pH and indicators", [
+    { section: "Acids and alkalis", question: "What is the pH of a neutral solution?", type: "number", marks: 1, answer: "7" },
+    { section: "Acids and alkalis", question: "Which ion do all acids release in water?", marks: 1, options: ["H⁺", "OH⁻", "Cl⁻", "Na⁺"], answer: "H⁺" }
+  ]);
+
+  chem("Strong and weak, dilute and concentrated acids", [
+    { section: "Strong and weak acids", question: "What makes a strong acid strong?", marks: 1,
+      options: ["It fully dissociates in water", "It is very concentrated", "It has a high pH", "It reacts slowly"], answer: "It fully dissociates in water" }
+  ]);
+
+  chem("Bases, neutralisation and reactions of acids", [
+    { section: "Neutralisation", question: "Which is the ionic equation for neutralisation?", marks: 1, options: ["H⁺ + OH⁻ → H₂O", "Na⁺ + Cl⁻ → NaCl", "H₂ + O₂ → H₂O", "H⁺ + Cl⁻ → HCl"], answer: "H⁺ + OH⁻ → H₂O" },
+    { section: "Reactions of acids", question: "Which salt forms when hydrochloric acid reacts with sodium hydroxide?", marks: 1, options: ["Sodium chloride", "Sodium sulfate", "Sodium nitrate", "Sodium hydride"], answer: "Sodium chloride" },
+    { section: "Reactions of acids", question: "What are the products of an acid reacting with a metal carbonate?", marks: 1,
+      options: ["A salt, water and carbon dioxide", "A salt and hydrogen", "A salt and water", "An alkali and carbon dioxide"], answer: "A salt, water and carbon dioxide" }
+  ]);
+
+  chem("Making soluble salts", [
+    { section: "Soluble salts", question: "Which salt forms when sulfuric acid reacts with copper oxide?", marks: 1, options: ["Copper sulfate", "Copper chloride", "Copper sulfide", "Copper nitrate"], answer: "Copper sulfate" }
+  ]);
+
+  chem("Core practical: preparing pure, dry copper sulfate crystals", [
+    { section: "Method", question: "Put the steps for making copper sulfate crystals in order.", type: "order", marks: 2,
       items: ["Filter off the excess copper oxide", "Add copper oxide to warm acid until no more dissolves", "Leave the solution to crystallise", "Heat the filtrate to evaporate some water"],
       answer: "Add copper oxide to warm acid until no more dissolves, Filter off the excess copper oxide, Heat the filtrate to evaporate some water, Leave the solution to crystallise" },
-    { section: "Section B: Making salts", question: "When making copper sulfate, why is copper oxide added until it is in excess?", type: "explain", marks: 1,
+    { section: "Method", question: "When making copper sulfate, why is copper oxide added until it is in excess?", type: "explain", marks: 1,
       answer: "To make sure all the acid has reacted, so the salt solution has no acid left in it. The leftover solid copper oxide is then easy to remove by filtering." }
-  ]
-});
+  ]);
 
-
-QUESTION_BANK.add({
-  topic: "Electrolysis",
-  title: "Electrolysis",
-  type: "choice",
-  questionsPerSet: 10,
-  tip: "Positive ions go to the cathode (−) and gain electrons (reduction); negative ions go to the anode (+) and lose electrons (oxidation): OIL RIG. In solutions, hydrogen forms at the cathode if the metal is more reactive than hydrogen; oxygen forms at the anode unless halide ions are present.",
-  questions: [
-    { section: "Section A: Products", question: "Molten lead bromide is electrolysed. What forms at the cathode?", marks: 1, options: ["Lead", "Bromine", "Hydrogen", "Oxygen"], answer: "Lead" },
-    { section: "Section A: Products", question: "Molten lead bromide is electrolysed. What forms at the anode?", marks: 1, options: ["Bromine", "Lead", "Hydrogen", "Oxygen"], answer: "Bromine" },
-    { section: "Section A: Products", question: "Sodium chloride solution is electrolysed. What forms at the cathode?", marks: 1, options: ["Hydrogen", "Sodium", "Chlorine", "Oxygen"], answer: "Hydrogen" },
-    { section: "Section A: Products", question: "Copper sulfate solution is electrolysed with inert electrodes. What forms at the anode?", marks: 1, options: ["Oxygen", "Copper", "Sulfur", "Hydrogen"], answer: "Oxygen" },
-
-    { section: "Section B: How it works", question: "Why must an ionic compound be molten or dissolved to be electrolysed?", marks: 1,
+  chem("Electrolysis: electrolytes, ions and products", [
+    { section: "Electrolytes", question: "Why must an ionic compound be molten or dissolved to be electrolysed?", marks: 1,
       options: ["So the ions are free to move", "So it gets hot enough to react", "So electrons can flow through it", "So the bonds become covalent"], answer: "So the ions are free to move" },
-    { section: "Section B: How it works", question: "Which is the half equation at the cathode when copper forms?", marks: 1,
-      options: ["Cu²⁺ + 2e⁻ → Cu", "Cu → Cu²⁺ + 2e⁻", "Cu²⁺ − 2e⁻ → Cu", "2Cu + O₂ → 2CuO"], answer: "Cu²⁺ + 2e⁻ → Cu" },
-    { section: "Section B: How it works", question: "Why is aluminium extracted by electrolysis rather than by heating with carbon?", marks: 1,
+    { section: "Products", question: "Molten lead bromide is electrolysed. What forms at the cathode?", marks: 1, options: ["Lead", "Bromine", "Hydrogen", "Oxygen"], answer: "Lead" },
+    { section: "Products", question: "Molten lead bromide is electrolysed. What forms at the anode?", marks: 1, options: ["Bromine", "Lead", "Hydrogen", "Oxygen"], answer: "Bromine" },
+    { section: "Products", question: "Sodium chloride solution is electrolysed. What forms at the cathode?", marks: 1, options: ["Hydrogen", "Sodium", "Chlorine", "Oxygen"], answer: "Hydrogen" }
+  ]);
+
+  chem("Electrolysis of copper sulfate and purifying copper", [
+    { section: "Inert electrodes", question: "Copper sulfate solution is electrolysed with inert electrodes. What forms at the anode?", marks: 1, options: ["Oxygen", "Copper", "Sulfur", "Hydrogen"], answer: "Oxygen" }
+  ]);
+
+  chem("Half equations, oxidation and reduction in electrolysis", [
+    { section: "Half equations", question: "Which is the half equation at the cathode when copper forms?", marks: 1,
+      options: ["Cu²⁺ + 2e⁻ → Cu", "Cu → Cu²⁺ + 2e⁻", "Cu²⁺ − 2e⁻ → Cu", "2Cu + O₂ → 2CuO"], answer: "Cu²⁺ + 2e⁻ → Cu" }
+  ]);
+
+  chem("Extracting metals: ores, oxidation and reduction", [
+    { section: "Aluminium", question: "Why is aluminium extracted by electrolysis rather than by heating with carbon?", marks: 1,
       options: ["Aluminium is more reactive than carbon", "Aluminium is less reactive than carbon", "Carbon is too expensive", "Aluminium oxide is a gas"], answer: "Aluminium is more reactive than carbon" },
-    { section: "Section B: How it works", question: "Explain why the carbon anodes must be replaced regularly when extracting aluminium.", type: "explain", marks: 2,
+    { section: "Aluminium", question: "Explain why the carbon anodes must be replaced regularly when extracting aluminium.", type: "explain", marks: 2,
       answer: "Oxygen forms at the anodes. At the high temperature it reacts with the carbon to make carbon dioxide, so the anodes slowly burn away." }
-  ]
-});
+  ]);
 
+  chem("Group 1: the alkali metals", [
+    { section: "Reactivity", question: "How does the reactivity of group 1 metals change going down the group?", marks: 1,
+      options: ["It increases", "It decreases", "It stays the same", "It increases then decreases"], answer: "It increases" },
+    { section: "Reactions with water", question: "What are the products when sodium reacts with water?", marks: 1,
+      options: ["Sodium hydroxide and hydrogen", "Sodium oxide and hydrogen", "Sodium hydroxide and oxygen", "Sodium chloride and water"], answer: "Sodium hydroxide and hydrogen" },
+    { section: "Reactivity", question: "Explain why potassium is more reactive than sodium.", type: "explain", marks: 2,
+      answer: "Potassium's outer electron is in a shell further from the nucleus and more shielded by inner shells, so it is less strongly attracted and lost more easily." }
+  ]);
 
-QUESTION_BANK.add({
-  topic: "Exothermic & endothermic reactions",
-  title: "Exothermic and Endothermic Reactions",
-  type: "choice",
-  questionsPerSet: 10,
-  tip: "Exothermic reactions transfer energy to the surroundings (temperature rises); endothermic reactions take it in (temperature falls). Breaking bonds takes energy; making bonds releases it. Energy change = bonds broken − bonds made (negative = exothermic).",
-  questions: [
-    { section: "Section A: Energy changes", question: "Which reaction is endothermic?", marks: 1, options: ["Thermal decomposition", "Combustion", "Neutralisation", "Respiration"], answer: "Thermal decomposition" },
-    { section: "Section A: Energy changes", question: "During an exothermic reaction, what happens to the temperature of the surroundings?", marks: 1, options: ["It rises", "It falls", "It stays the same", "It drops to zero"], answer: "It rises" },
-    { section: "Section A: Energy changes", question: "In a practical, the temperature goes from 21 °C to 29 °C. What is the temperature change?", type: "number", marks: 1, answer: "8 °C" },
-    { section: "Section A: Energy changes", text: "The reaction profile shows the energy of the reactants and products.", question: "Is this reaction exothermic or endothermic?", marks: 1,
-      options: ["Exothermic", "Endothermic"], answer: "Exothermic",
-      graph: { x: [0, 10], y: [0, 100], ystep: 10, xlabel: "Progress of reaction", ylabel: "Energy (kJ)", lines: [[[0, 40], [2, 40], [5, 80], [8, 20], [10, 20]]] } },
-    { section: "Section A: Energy changes", text: "The reaction profile shows the energy of the reactants and products.", question: "What is the activation energy, in kJ?", type: "number", marks: 1, answer: "40",
-      graph: { x: [0, 10], y: [0, 100], ystep: 10, xlabel: "Progress of reaction", ylabel: "Energy (kJ)", lines: [[[0, 40], [2, 40], [5, 80], [8, 20], [10, 20]]] } },
+  chem("Group 7: the halogens and their reactions", [
+    { section: "Reactivity", question: "How does the reactivity of the halogens change going down group 7?", marks: 1,
+      options: ["It decreases", "It increases", "It stays the same", "It decreases then increases"], answer: "It decreases" }
+  ]);
 
-    { section: "Section B: Bond energies", text: "H₂ + Cl₂ → 2HCl. Bond energies: H–H = 436 kJ/mol, Cl–Cl = 242 kJ/mol, H–Cl = 431 kJ/mol.", question: "Calculate the overall energy change, in kJ/mol.", type: "number", marks: 3, answer: "−184" },
-    { section: "Section B: Bond energies", question: "A reaction needs more energy to break bonds than is released making bonds. What type of reaction is it?", marks: 1,
-      options: ["Endothermic", "Exothermic"], answer: "Endothermic" },
-    { section: "Section B: Bond energies", question: "Tom says breaking bonds releases energy. Explain his mistake.", type: "explain", marks: 1,
-      answer: "Breaking bonds always takes in energy (endothermic). Energy is released when new bonds are made." }
-  ]
-});
+  chem("Halogen displacement reactions", [
+    { section: "Displacement", question: "Chlorine water is added to potassium bromide solution. What forms?", marks: 1,
+      options: ["Potassium chloride and bromine", "No reaction", "Potassium bromide and chlorine", "Potassium and bromine chloride"], answer: "Potassium chloride and bromine" }
+  ]);
 
+  chem("Group 0: the noble gases", [
+    { section: "Noble gases", question: "Why are the noble gases unreactive?", marks: 1,
+      options: ["They have full outer shells", "They are gases", "They have no electrons", "They have very large atoms"], answer: "They have full outer shells" }
+  ]);
 
-QUESTION_BANK.add({
-  topic: "Rates of reaction",
-  title: "Rates of Reaction",
-  type: "choice",
-  questionsPerSet: 10,
-  tip: "Mean rate = amount of product formed (or reactant used) ÷ time. Reactions go faster with higher temperature, concentration or pressure, a bigger surface area, or a catalyst: these give more frequent successful collisions (or, for a catalyst, a lower activation energy).",
-  questions: [
-    { section: "Section A: Measuring rate", question: "60 cm³ of gas is made in 30 s. Calculate the mean rate of reaction.", type: "number", marks: 2, answer: "2 cm³/s" },
-    { section: "Section A: Measuring rate", question: "A flask loses 2.4 g in 120 s. Calculate the mean rate of reaction, in g/s.", type: "number", marks: 2, answer: "0.02 g/s" },
-    { section: "Section A: Measuring rate", text: "The graph shows the volume of gas made during a reaction.", question: "When is the reaction fastest?", marks: 1,
+  chem("Measuring rates and interpreting rate graphs", [
+    { section: "Mean rate", question: "60 cm³ of gas is made in 30 s. Calculate the mean rate of reaction.", type: "number", marks: 2, answer: "2 cm³/s" },
+    { section: "Mean rate", question: "A flask loses 2.4 g in 120 s. Calculate the mean rate of reaction, in g/s.", type: "number", marks: 2, answer: "0.02 g/s" },
+    { section: "Rate graphs", text: "The graph shows the volume of gas made during a reaction.", question: "When is the reaction fastest?", marks: 1,
       options: ["At the start", "In the middle", "At the end", "It is the same throughout"], answer: "At the start",
       graph: { x: [0, 60], xstep: 10, y: [0, 70], ystep: 10, xlabel: "Time (s)", ylabel: "Volume of gas (cm³)", curves: ["60*(1 - 0.5^(x/8))"] } },
+    { section: "Rate graphs", question: "Explain why the rate of reaction slows down as a reaction goes on.", type: "explain", marks: 2,
+      answer: "The reactants are being used up, so there are fewer reactant particles. This means fewer collisions per second, so the rate decreases until one reactant runs out." }
+  ]);
 
-    { section: "Section B: Collision theory", question: "Why does increasing the temperature speed up a reaction?", marks: 1,
+  chem("Collision theory and factors affecting rate", [
+    { section: "Collision theory", question: "Why does increasing the temperature speed up a reaction?", marks: 1,
       options: ["Particles move faster, so there are more frequent collisions with enough energy", "It lowers the activation energy", "There are more particles", "The particles get bigger"],
       answer: "Particles move faster, so there are more frequent collisions with enough energy" },
-    { section: "Section B: Collision theory", question: "Which reacts fastest with acid?", marks: 1, options: ["Magnesium powder", "A magnesium ribbon", "A lump of magnesium", "They all react at the same rate"], answer: "Magnesium powder" },
-    { section: "Section B: Collision theory", question: "How does a catalyst speed up a reaction?", marks: 1,
+    { section: "Surface area", question: "Which reacts fastest with acid?", marks: 1, options: ["Magnesium powder", "A magnesium ribbon", "A lump of magnesium", "They all react at the same rate"], answer: "Magnesium powder" }
+  ]);
+
+  chem("Catalysts and enzymes", [
+    { section: "Catalysts", question: "How does a catalyst speed up a reaction?", marks: 1,
       options: ["It provides a different pathway with a lower activation energy", "It gives the particles more energy", "It increases the concentration", "It gets used up in the reaction"],
-      answer: "It provides a different pathway with a lower activation energy" },
-    { section: "Section B: Collision theory", question: "Explain why the rate of reaction slows down as a reaction goes on.", type: "explain", marks: 2,
-      answer: "The reactants are being used up, so there are fewer reactant particles. This means fewer collisions per second, so the rate decreases until one reactant runs out." }
-  ]
-});
+      answer: "It provides a different pathway with a lower activation energy" }
+  ]);
 
+  chem("Exothermic and endothermic reactions", [
+    { section: "Energy changes", question: "Which reaction is endothermic?", marks: 1, options: ["Thermal decomposition", "Combustion", "Neutralisation", "Respiration"], answer: "Thermal decomposition" },
+    { section: "Energy changes", question: "During an exothermic reaction, what happens to the temperature of the surroundings?", marks: 1, options: ["It rises", "It falls", "It stays the same", "It drops to zero"], answer: "It rises" },
+    { section: "Measuring temperature change", question: "In a practical, the temperature goes from 21 °C to 29 °C. What is the temperature change?", type: "number", marks: 1, answer: "8 °C" }
+  ]);
 
-QUESTION_BANK.add({
-  topic: "Crude oil & alkanes",
-  title: "Crude Oil and Alkanes",
-  type: "choice",
-  questionsPerSet: 10,
-  tip: "Alkanes are saturated hydrocarbons with the general formula CₙH₂ₙ₊₂ (methane, ethane, propane, butane). Fractional distillation separates crude oil by boiling point. Cracking breaks long alkanes into shorter alkanes and alkenes; alkenes turn bromine water colourless.",
-  questions: [
-    { section: "Section A: Alkanes", question: "How many hydrogen atoms are in an alkane with 5 carbon atoms?", type: "number", marks: 1, answer: "12" },
-    { section: "Section A: Alkanes", question: "What is the name of C₃H₈?", marks: 1, options: ["Propane", "Butane", "Ethane", "Propene"], answer: "Propane" },
-    { section: "Section A: Alkanes", question: "What are the products of the complete combustion of an alkane?", marks: 1,
-      options: ["Carbon dioxide and water", "Carbon monoxide and water", "Carbon and hydrogen", "Carbon dioxide and hydrogen"], answer: "Carbon dioxide and water" },
-    { section: "Section A: Alkanes", text: "C₃H₈ + ?O₂ → 3CO₂ + 4H₂O", question: "What number balances the oxygen?", type: "number", marks: 1, answer: "5" },
+  chem("Bond breaking and bond making", [
+    { section: "Bonds and energy", question: "A reaction needs more energy to break bonds than is released making bonds. What type of reaction is it?", marks: 1,
+      options: ["Endothermic", "Exothermic"], answer: "Endothermic" },
+    { section: "Bonds and energy", question: "Tom says breaking bonds releases energy. Explain his mistake.", type: "explain", marks: 1,
+      answer: "Breaking bonds always takes in energy (endothermic). Energy is released when new bonds are made." }
+  ]);
 
-    { section: "Section B: Crude oil", question: "In fractional distillation, where are the fractions with the shortest molecules collected?", marks: 1,
+  chem("Calculating energy changes from bond energies", [
+    { section: "Bond energies", text: "H₂ + Cl₂ → 2HCl. Bond energies: H–H = 436 kJ/mol, Cl–Cl = 242 kJ/mol, H–Cl = 431 kJ/mol.", question: "Calculate the overall energy change, in kJ/mol.", type: "number", marks: 3, answer: "−184" }
+  ]);
+
+  chem("Activation energy and reaction profiles", [
+    { section: "Reaction profiles", text: "The reaction profile shows the energy of the reactants and products.", question: "Is this reaction exothermic or endothermic?", marks: 1,
+      options: ["Exothermic", "Endothermic"], answer: "Exothermic",
+      graph: { x: [0, 10], y: [0, 100], ystep: 10, xlabel: "Progress of reaction", ylabel: "Energy (kJ)", lines: [[[0, 40], [2, 40], [5, 80], [8, 20], [10, 20]]] } },
+    { section: "Reaction profiles", text: "The reaction profile shows the energy of the reactants and products.", question: "What is the activation energy, in kJ?", type: "number", marks: 1, answer: "40",
+      graph: { x: [0, 10], y: [0, 100], ystep: 10, xlabel: "Progress of reaction", ylabel: "Energy (kJ)", lines: [[[0, 40], [2, 40], [5, 80], [8, 20], [10, 20]]] } }
+  ]);
+
+  chem("Crude oil, hydrocarbons and fractional distillation", [
+    { section: "Fractional distillation", question: "In fractional distillation, where are the fractions with the shortest molecules collected?", marks: 1,
       options: ["At the top of the column", "At the bottom of the column", "In the middle", "They aren't collected"], answer: "At the top of the column" },
-    { section: "Section B: Crude oil", question: "How does viscosity change as hydrocarbon chains get longer?", marks: 1, options: ["It increases", "It decreases", "It stays the same"], answer: "It increases" },
-    { section: "Section B: Crude oil", question: "What is the test for an alkene?", marks: 1,
-      options: ["Bromine water turns from orange to colourless", "Limewater turns milky", "A lit splint pops", "A glowing splint relights"], answer: "Bromine water turns from orange to colourless" },
-    { section: "Section B: Crude oil", question: "Explain why oil companies crack long-chain hydrocarbons.", type: "explain", marks: 2,
+    { section: "Properties of fractions", question: "How does viscosity change as hydrocarbon chains get longer?", marks: 1, options: ["It increases", "It decreases", "It stays the same"], answer: "It increases" }
+  ]);
+
+  chem("Alkanes and homologous series", [
+    { section: "Alkanes", question: "How many hydrogen atoms are in an alkane with 5 carbon atoms?", type: "number", marks: 1, answer: "12" },
+    { section: "Alkanes", question: "What is the name of C₃H₈?", marks: 1, options: ["Propane", "Butane", "Ethane", "Propene"], answer: "Propane" }
+  ]);
+
+  chem("Complete and incomplete combustion", [
+    { section: "Complete combustion", question: "What are the products of the complete combustion of an alkane?", marks: 1,
+      options: ["Carbon dioxide and water", "Carbon monoxide and water", "Carbon and hydrogen", "Carbon dioxide and hydrogen"], answer: "Carbon dioxide and water" },
+    { section: "Complete combustion", text: "C₃H₈ + ?O₂ → 3CO₂ + 4H₂O", question: "What number balances the oxygen?", type: "number", marks: 1, answer: "5" }
+  ]);
+
+  chem("Cracking", [
+    { section: "Cracking", question: "Explain why oil companies crack long-chain hydrocarbons.", type: "explain", marks: 2,
       answer: "There is more demand for short-chain fractions (like petrol) than crude oil supplies, and too little demand for long chains. Cracking turns the long chains into useful shorter alkanes, plus alkenes for making polymers." }
-  ]
-});
+  ]);
+
+  chem("Reactions of alkenes and the bromine water test", [
+    { section: "Testing for alkenes", question: "What is the test for an alkene?", marks: 1,
+      options: ["Bromine water turns from orange to colourless", "Limewater turns milky", "A lit splint pops", "A glowing splint relights"], answer: "Bromine water turns from orange to colourless" }
+  ]);
+})();
 
 
 QUESTION_BANK.add({
