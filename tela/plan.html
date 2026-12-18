@@ -238,41 +238,67 @@
   .topic-list input { margin-top: 2px; }
   .topic-list small { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
   .topic-list .empty { grid-column: 1 / -1; padding: 8px 2px; }
-  /* Arrange days: a pop-up over Plan my weeks. Topics are chips in the new plan's colour; drag (or tap, then tap a day) to move them. */
+  /* Arrange days: a pop-up over Plan my weeks with the plan on a calendar and the topics left over beside it.
+     Topics are chips in the new plan's colour; drag them (or tap one, then a day) to move them. */
   .arrange-btn { width: 100%; margin-top: 22px; }
   #schedOverlay { z-index: 55; }
-  .sched-planner .planner-body { padding-top: 16px; }
+  .planner.sched-planner { width: min(1120px, 100%); height: calc(100vh - 32px); }
+  .sched-planner .planner-body { flex: 1; min-height: 0; overflow: hidden; padding: 16px 20px; }
   #schedReset { margin-right: auto; }
-  .schedule { display: flex; flex-direction: column; gap: 4px; }
-  .s-day {
-    display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 46px; padding: 4px 6px 4px 2px;
-    border: 1.5px dashed transparent; border-radius: 10px; background: var(--brown-50); transition: background-color .12s ease, border-color .12s ease;
+  .schedule { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; height: 100%; }
+  .s-cal, .s-side { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .s-week, .s-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .s-week { position: sticky; top: 0; z-index: 1; background: var(--white); padding-bottom: 6px; }
+  .s-week span { font-size: var(--fs-xs); font-weight: 600; color: var(--muted); text-align: center; }
+  .s-cell {
+    min-width: 0; min-height: 104px; display: flex; flex-direction: column; gap: 4px; padding: 6px;
+    border: 1.5px solid transparent; border-radius: 10px; background: var(--brown-50); transition: background-color .12s ease, border-color .12s ease;
   }
-  .s-day.new-week { margin-top: 10px; }
-  .schedule.dragging .s-day, .schedule.moving .s-day { border-color: var(--line); }
-  .s-day.over, .schedule.moving .s-day:hover { border-color: var(--pdot); background: var(--pbg); }
-  .s-out { margin-top: 14px; align-items: start; background: var(--white); border-color: var(--line); }
-  .s-date { border: none; background: none; font: inherit; font-size: var(--fs-sm); color: var(--muted); text-align: left; padding: 6px 8px; border-radius: 6px; cursor: default; }
-  .s-date b { color: var(--ink); font-weight: 600; }
-  .schedule.moving .s-date, .schedule.moving .s-day { cursor: pointer; }
-  .s-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .s-cell.rest { background: var(--white); border-color: var(--brown-100); }
+  .s-cell.off { background: none; }
+  .s-cell.off .s-date { opacity: .4; }
+  .schedule.dragging .s-drop, .schedule.moving .s-drop { border-style: dashed; border-color: var(--line); }
+  .s-drop.over, .schedule.moving .s-drop:hover { border-style: dashed; border-color: var(--pdot); background: var(--pbg); }
+  .s-date { align-self: flex-start; border: none; background: none; font: inherit; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); padding: 2px 4px; border-radius: 6px; cursor: default; }
+  .s-cell.rest .s-date { color: var(--muted); font-weight: 500; }
+  .s-side { border: 1.5px solid transparent; border-radius: 12px; background: var(--brown-50); padding: 0 10px 10px; transition: background-color .12s ease, border-color .12s ease; }
+  .s-side-head {
+    position: sticky; top: 0; z-index: 1; display: block; width: 100%; padding: 12px 2px 10px; border: none; background: inherit;
+    font: inherit; font-size: var(--fs-base); font-weight: 700; color: var(--ink); text-align: left; cursor: default;
+  }
+  .schedule.moving .s-date, .schedule.moving .s-side-head, .schedule.moving .s-drop { cursor: pointer; }
+  .s-chips { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .s-side .s-chips { gap: 6px; }
   .s-chip {
-    display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 4px 10px 4px 8px;
-    border: 1.5px solid transparent; border-radius: 8px; background: var(--pbg); color: var(--pc);
+    display: flex; align-items: center; gap: 6px; width: 100%; min-height: 34px; padding: 4px 10px 4px 8px;
+    border: 1.5px solid transparent; border-radius: 8px; background: var(--pbg); color: var(--pc); text-align: left;
     font: inherit; font-size: 13px; font-weight: 600; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
-  .s-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .s-cell .s-chip { min-height: 28px; padding: 3px 6px; gap: 4px; font-size: 12px; }
+  .s-chip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .s-chip svg { flex: none; }
   .s-chip .grip { opacity: .5; }
   .s-chip.pinned { border-color: var(--pdot); }
-  .s-out .s-chip { background: var(--brown-50); color: var(--ink); }
+  .s-side .s-chip { background: var(--white); color: var(--ink); }
   .s-chip[aria-pressed="true"] { background: var(--pdot); border-color: var(--pdot); color: var(--white); }
-  .s-chip:focus-visible, .s-date:focus-visible { outline: 3px solid var(--green-600); outline-offset: 2px; }
+  .s-chip:focus-visible, .s-date:focus-visible, .s-side-head:focus-visible { outline: 3px solid var(--green-600); outline-offset: 2px; }
   .s-dragging { opacity: .3; }
   .s-ghost { position: fixed; z-index: 70; margin: 0; pointer-events: none; cursor: grabbing; box-shadow: 0 10px 24px rgba(10, 61, 44, .25); transform: rotate(-2deg); }
   .s-ghost.landing { box-shadow: 0 2px 6px rgba(10, 61, 44, .12); transition: box-shadow .24s ease; }
-  @media (max-width: 620px) { .s-day { grid-template-columns: 64px minmax(0, 1fr); } .s-date b { display: block; } }
-  @media (prefers-reduced-motion: reduce) { .s-day { transition: none; } .s-ghost { transform: none; } }
+  @media (max-width: 900px) { .schedule { grid-template-columns: minmax(0, 1fr) 200px; } }
+  /* On a phone the list goes under the calendar, and the whole pop-up scrolls */
+  @media (max-width: 620px) {
+    .planner.sched-planner { height: 92vh; }
+    .sched-planner .planner-body { overflow-y: auto; padding: 12px; }
+    .schedule { grid-template-columns: minmax(0, 1fr); height: auto; }
+    .s-cal, .s-side { overflow: visible; }
+    .s-week, .s-grid { gap: 3px; }
+    .s-cell { min-height: 72px; padding: 3px; }
+    .s-cell .s-chip { min-height: 24px; padding: 2px 4px; font-size: 11px; }
+    .s-cell .s-chip svg { display: none; }
+    .s-side-head { position: static; }
+  }
+  @media (prefers-reduced-motion: reduce) { .s-cell, .s-side { transition: none; } .s-ghost { transform: none; } }
   /* Unticked boxes: a line draws through the words and they fade */
   .cx { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0 1.5px; transition: background-size .3s ease-out, opacity .3s ease-out; }
   .topic-list label > span { transition: opacity .3s ease-out; }
@@ -792,9 +818,10 @@ TelaDB.start("student").then(() => {
   // Works out the plan without saving it, so the panel can show the schedule it will make.
   // Topics dragged onto a day (pins) go there first; the rest fill the study days in order, prefs.perDay a day.
   function buildPlan() {
-    const dates = [];
+    const dates = [], span = [];   // (study days; every day of the plan's weeks, which topics can be moved onto too)
     for (let i = 0; i < prefs.weeks * 7; i++) {
       const d = fromKey(startDay); d.setDate(d.getDate() + i);
+      span.push(dayKey(d));
       if (prefs.days.includes(d.getDay())) dates.push(dayKey(d));
     }
     // Topics already in a running plan from today on aren't planned twice.
@@ -806,7 +833,7 @@ TelaDB.start("student").then(() => {
     else pool.sort((a, b) => (prefs.order === "started"
       ? ((a[0].status === "doing" ? 0 : 1) - (b[0].status === "doing" ? 0 : 1)) || levelRank(a[0].grade) - levelRank(b[0].grade) : 0) || a[1] - b[1]);
     pool = pool.map(([t]) => t.title);
-    const changes = {}, inDates = new Set(dates);
+    const changes = {}, inDates = new Set(span);
     pool.forEach(t => { const k = pins.get(norm(t)); if (inDates.has(k)) (changes[k] ||= []).push(t); });
     let rest = pool.filter(t => !pins.has(norm(t)) || !inDates.has(pins.get(norm(t))) && pins.get(norm(t)) !== OUT);
     for (const k of dates) {
@@ -815,7 +842,7 @@ TelaDB.start("student").then(() => {
       if (add.length) changes[k] = [...(changes[k] || []), ...add];
     }
     const added = Object.values(changes).reduce((n, l) => n + l.length, 0);
-    return { changes, added, dates, busy, left: [...rest, ...pool.filter(t => pins.get(norm(t)) === OUT)] };
+    return { changes, added, dates, span, busy, left: [...rest, ...pool.filter(t => pins.get(norm(t)) === OUT)] };
   }
 
   const pills = (group, items, isOn) => `<div class="pills" role="group">${items.map(([value, text]) =>
@@ -875,34 +902,45 @@ TelaDB.start("student").then(() => {
     if ($("schedOverlay").classList.contains("open")) renderSchedule(r);
   }
 
-  // ---------- "Arrange days": its own pop-up over Plan my weeks, showing the schedule the choices make, one row per
-  // study day. Topics can be dragged (on a phone: press and hold, then drag) or tapped and then a day tapped, onto any
+  // ---------- "Arrange days": its own pop-up over Plan my weeks, showing the schedule the choices make on a calendar,
+  // with the topics left over to the side. Topics can be dragged (on a phone: press and hold, then drag) or tapped and then a day tapped, onto any
   // day or into "Not in plan". It's only drawn while open, so ticking topics in the panel stays quick.
   const GRIP = `<svg class="grip" width="8" height="12" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg>`;
   const PIN = `<svg class="pin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 3 4H7l3-4z"/></svg>`;
   function renderSchedule(r = buildPlan()) {
-    const c = PLAN_COLOURS[newColour] || PLAN_COLOURS[0];
+    const c = PLAN_COLOURS[newColour] || PLAN_COLOURS[0], inSpan = new Set(r.span), study = new Set(r.dates);
     $("schedReset").disabled = !pins.size;
     $("schedDone").disabled = !r.added;
     const chip = t => {
-      const p = pins.get(norm(t)), pinned = p === OUT || r.dates.includes(p), m = !!moving && norm(moving) === norm(t);
-      return `<button type="button" class="s-chip${pinned ? " pinned" : ""}" data-chip="${esc(t)}" aria-pressed="${m}"
+      const p = pins.get(norm(t)), pinned = p === OUT || inSpan.has(p), m = !!moving && norm(moving) === norm(t);
+      return `<button type="button" class="s-chip${pinned ? " pinned" : ""}" data-chip="${esc(t)}" aria-pressed="${m}" title="${esc(t)}"
         aria-label="${esc(t)}${pinned ? ", moved here" : ""}. ${m ? "Now pick a day" : "Move to another day"}">${GRIP}<span>${esc(t)}</span>${pinned ? PIN : ""}</button>`;
     };
-    const day = (k, i) => {
-      const d = fromKey(k), list = r.changes[k] || [];
-      const newWeek = i && (d.getDay() === 1 || fromKey(r.dates[i - 1]) < new Date(d.getFullYear(), d.getMonth(), d.getDate() - 6));
-      return `<div class="s-day${newWeek ? " new-week" : ""}" data-drop="${k}">
-        <button type="button" class="s-date" data-drop="${k}" aria-label="${esc(d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }))}${moving ? ": move here" : ""}">
-          <b>${d.toLocaleDateString(undefined, { weekday: "short" })}</b> ${d.toLocaleDateString(undefined, { day: "numeric", month: "short" })}</button>
-        <div class="s-chips">${list.map(chip).join("")}</div></div>`;
-    };
+    // Whole weeks, Monday to Sunday, from the plan's first day to its last. Days outside the plan are shown but take
+    // nothing; days in it that aren't study days get nothing by themselves but can have topics moved onto them.
+    const first = fromKey(r.span[0]), last = fromKey(r.span.at(-1));
+    first.setDate(first.getDate() - (first.getDay() + 6) % 7);
+    last.setDate(last.getDate() + (7 - last.getDay()) % 7);
+    let cells = "";
+    for (const d = new Date(first); d <= last; d.setDate(d.getDate() + 1)) {
+      const k = dayKey(d), on = inSpan.has(k), list = r.changes[k] || [];
+      const label = d.getDate() === 1 || k === r.span[0] ? d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : d.getDate();
+      cells += on
+        ? `<div class="s-cell s-drop${study.has(k) ? "" : " rest"}" data-drop="${k}">
+            <button type="button" class="s-date" data-drop="${k}" aria-label="${esc(d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }))}${moving ? ": move here" : ""}">${label}</button>
+            <div class="s-chips">${list.map(chip).join("")}</div></div>`
+        : `<div class="s-cell off" aria-hidden="true"><span class="s-date">${label}</span></div>`;
+    }
     $("schedBody").innerHTML = `
       <div class="schedule${moving ? " moving" : ""}" style="--pc:${c.text};--pbg:${c.bg};--pdot:${c.dot}">
-        ${r.dates.map(day).join("")}
-        <div class="s-day s-out" data-drop="${OUT}">
-          <button type="button" class="s-date" data-drop="${OUT}"${moving ? ` aria-label="Not in plan: move here"` : ""}><b>Not in plan</b></button>
-          <div class="s-chips">${r.left.map(chip).join("")}</div></div>
+        <div class="s-cal">
+          <div class="s-week" aria-hidden="true">${WEEKDAYS.map(([, w]) => `<span>${w}</span>`).join("")}</div>
+          <div class="s-grid">${cells}</div>
+        </div>
+        <div class="s-side s-drop" data-drop="${OUT}">
+          <button type="button" class="s-side-head" data-drop="${OUT}"${moving ? ` aria-label="Not in plan: move here"` : ""}>Not in plan</button>
+          <div class="s-chips">${r.left.map(chip).join("")}</div>
+        </div>
       </div>`;
   }
   function openSchedule() {
@@ -975,12 +1013,16 @@ TelaDB.start("student").then(() => {
     e.preventDefault();
     drag.ghost.style.left = e.clientX - drag.dx + "px";
     drag.ghost.style.top = e.clientY - drag.dy + "px";
-    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest(".s-day");
+    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest(".s-drop");
     if (over !== drag.over) { drag.over?.classList.remove("over"); over?.classList.add("over"); drag.over = over; }
-    // Near the top or bottom of the pop-up, it scrolls.
-    const body = $("schedBody").getBoundingClientRect();
-    if (e.clientY < body.top + 40) $("schedBody").scrollTop -= 12;
-    else if (e.clientY > body.bottom - 40) $("schedBody").scrollTop += 12;
+    // Near the top or bottom of the part being dragged over (the calendar, the list beside it, or on a phone the
+    // whole pop-up), that part scrolls.
+    const box = [over?.closest(".s-cal, .s-side"), $("schedBody")].find(el => el && el.scrollHeight > el.clientHeight + 1);
+    if (box) {
+      const edge = box.getBoundingClientRect();
+      if (e.clientY < edge.top + 40) box.scrollTop -= 12;
+      else if (e.clientY > edge.bottom - 40) box.scrollTop += 12;
+    }
   }, { passive: false });
   // Once a finger has picked a topic up, it moves the topic, not the page.
   $("schedBody").addEventListener("touchmove", e => { if (drag && drag.ghost) e.preventDefault(); }, { passive: false });
