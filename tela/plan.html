@@ -283,6 +283,8 @@
   .s-chip[aria-pressed="true"] { background: var(--pdot); border-color: var(--pdot); color: var(--white); }
   .s-chip:focus-visible, .s-date:focus-visible, .s-side-head:focus-visible { outline: 3px solid var(--green-600); outline-offset: 2px; }
   .s-dragging { opacity: .3; }
+  /* The topic a dragged (or picked-up) one would replace */
+  .s-chip.replace, .schedule.moving .s-cell .s-chip:not([aria-pressed="true"]):hover { outline: 2px dashed var(--pdot); outline-offset: 1px; opacity: .55; }
   .s-ghost { position: fixed; z-index: 70; margin: 0; pointer-events: none; cursor: grabbing; box-shadow: 0 10px 24px rgba(10, 61, 44, .25); transform: rotate(-2deg); }
   .s-ghost.landing { box-shadow: 0 2px 6px rgba(10, 61, 44, .12); transition: box-shadow .24s ease; }
   @media (max-width: 900px) { .schedule { grid-template-columns: minmax(0, 1fr) 200px; } }
@@ -798,10 +800,13 @@ TelaDB.start("student").then(() => {
   });
   // Each run starts a new plan: its name and colour are picked here (not remembered, since every plan gets its own).
   let prefs, startDay, newName, newColour, nameEdited;   // (until the student types a name, it follows the subjects picked)
-  // The schedule: topics the student has dragged onto a day (norm(title) → day, or OUT to leave it out of this plan),
-  // the topic picked up by a tap (to tap onto a day), and a fixed random order for "Mixed up" so the schedule holds still.
+  // The schedule: where topics have been put (norm(title) → day, or OUT to leave it out of this plan), the topics the
+  // student moved themselves (shown with a pin), their order within a day, the topic picked up by a tap (to tap onto a
+  // day), and a fixed random order for "Mixed up" so the schedule holds still.
+  // The first move fixes every topic where it is (frozen), so a move only changes the topics it touches; changing the
+  // options in Plan my weeks lets the rest fill in afresh around the topics the student moved (thaw).
   const OUT = "out";
-  let pins = new Map(), moving = null, mixOrder = new Map();
+  let pins = new Map(), moved = new Set(), order = new Map(), frozen = false, moving = null, mixOrder = new Map();
   const mixRank = title => { if (!mixOrder.has(norm(title))) mixOrder.set(norm(title), Math.random()); return mixOrder.get(norm(title)); };
   const suggestedName = () => freeName((prefs.subjects.length === 1 ? prefs.subjects[0] : prefs.subjects.length ? prefs.subjects.join(" and ") : "My") + " plan");
 
@@ -835,8 +840,9 @@ TelaDB.start("student").then(() => {
     pool = pool.map(([t]) => t.title);
     const changes = {}, inDates = new Set(span);
     pool.forEach(t => { const k = pins.get(norm(t)); if (inDates.has(k)) (changes[k] ||= []).push(t); });
+    for (const k in changes) changes[k].sort((a, b) => (order.get(norm(a)) || 0) - (order.get(norm(b)) || 0));
     let rest = pool.filter(t => !pins.has(norm(t)) || !inDates.has(pins.get(norm(t))) && pins.get(norm(t)) !== OUT);
-    for (const k of dates) {
+    for (const k of frozen ? [] : dates) {   // (once frozen, nothing fills in by itself)
       if (prefs.existing === "skip" && busy(k) && !changes[k]) continue;
       const add = rest.splice(0, Math.max(0, prefs.perDay - (changes[k] || []).length));
       if (add.length) changes[k] = [...(changes[k] || []), ...add];
@@ -895,7 +901,12 @@ TelaDB.start("student").then(() => {
   }
 
   // Start plan is greyed out when the choices would add nothing (and so is Arrange days, with no study days).
+  // Called when the options in Plan my weeks change, so topics the student didn't move fill in afresh.
   function renderPreview() {
+    if (frozen) { for (const t of [...pins.keys()]) if (!moved.has(t)) pins.delete(t); frozen = false; }
+    refresh();
+  }
+  function refresh() {
     const r = buildPlan();
     $("planApply").disabled = !r.added;
     $("pArrange").disabled = !r.dates.length;
@@ -909,10 +920,10 @@ TelaDB.start("student").then(() => {
   const PIN = `<svg class="pin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 3 4H7l3-4z"/></svg>`;
   function renderSchedule(r = buildPlan()) {
     const c = PLAN_COLOURS[newColour] || PLAN_COLOURS[0], inSpan = new Set(r.span), study = new Set(r.dates);
-    $("schedReset").disabled = !pins.size;
+    $("schedReset").disabled = !moved.size;
     $("schedDone").disabled = !r.added;
     const chip = t => {
-      const p = pins.get(norm(t)), pinned = p === OUT || inSpan.has(p), m = !!moving && norm(moving) === norm(t);
+      const p = pins.get(norm(t)), pinned = moved.has(norm(t)) && (p === OUT || inSpan.has(p)), m = !!moving && norm(moving) === norm(t);
       return `<button type="button" class="s-chip${pinned ? " pinned" : ""}" data-chip="${esc(t)}" aria-pressed="${m}" title="${esc(t)}"
         aria-label="${esc(t)}${pinned ? ", moved here" : ""}. ${m ? "Now pick a day" : "Move to another day"}">${GRIP}<span>${esc(t)}</span>${pinned ? PIN : ""}</button>`;
     };
@@ -955,26 +966,51 @@ TelaDB.start("student").then(() => {
     moving = null;
     $("schedOverlay").classList.remove("open");
     $("planOverlay").inert = false;
-    renderPreview();
+    refresh();
     $("pArrange").focus();
   }
   // Redraws the schedule with every topic gliding from where it was to where it now is, rather than jumping.
   // (landing: a topic that isn't animated here because the dragged copy flies into its place instead)
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function glide(change, landing) {
-    const before = new Map([...$("schedBody").querySelectorAll(".s-chip")].map(c => [norm(c.dataset.chip), c.getBoundingClientRect()]));
+    // Only topics on screen are measured and moved (nobody sees the rest), and every position is read before any
+    // animation starts: starting one makes the browser redo the layout before the next read, which with ~150 topics
+    // froze the page on each drop.
+    const seen = r => r.bottom > 0 && r.top < innerHeight && r.width > 0;
+    const before = new Map();
+    $("schedBody").querySelectorAll(".s-chip").forEach(c => { const r = c.getBoundingClientRect(); if (seen(r)) before.set(norm(c.dataset.chip), r); });
     change();
     if (calm()) return;
+    const moves = [];
     $("schedBody").querySelectorAll(".s-chip").forEach(c => {
-      const a = before.get(norm(c.dataset.chip)), b = c.getBoundingClientRect();
       if (landing && norm(c.dataset.chip) === norm(landing)) return;
-      if (!a) { c.animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease-out" }); return; }
-      const dx = a.left - b.left, dy = a.top - b.top;
-      if (Math.abs(dx) + Math.abs(dy) > 1) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 280, easing: "cubic-bezier(.2, .8, .2, 1)" });
+      const a = before.get(norm(c.dataset.chip)), b = c.getBoundingClientRect();
+      if (!seen(b) && !a) return;
+      if (!a) moves.push([c, [{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], 200, "ease-out"]);
+      else if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 1)
+        moves.push([c, [{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px)` }, { transform: "none" }], 280, "cubic-bezier(.2, .8, .2, 1)"]);
     });
+    moves.forEach(([c, frames, duration, easing]) => c.animate(frames, { duration, easing }));
   }
-  function moveTo(title, k, landing) {
-    glide(() => { pins.set(norm(title), k); moving = null; renderPreview(); }, landing);
+  // Puts a topic on a day (k), or with OUT into "Not in plan". Dropped on a day, it's added to the end of the day;
+  // dropped on another topic (cover), it takes that topic's place and the covered topic goes where it came from.
+  let orderN = 0;
+  function place(title, k, cover) {
+    if (!frozen) {
+      const r = buildPlan();
+      r.span.forEach(d => (r.changes[d] || []).forEach(t => { pins.set(norm(t), d); order.set(norm(t), ++orderN); }));
+      frozen = true;
+    }
+    const t = norm(title), from = pins.get(t) || OUT, at = order.get(t);
+    pins.set(t, k); moved.add(t); order.set(t, ++orderN);
+    if (cover && norm(cover) !== t) {
+      const c = norm(cover);
+      order.set(t, order.get(c));
+      pins.set(c, from); moved.add(c); order.set(c, from === OUT ? ++orderN : at);
+    }
+  }
+  function moveTo(title, k, landing, cover) {
+    glide(() => { place(title, k, cover); moving = null; refresh(); }, landing);
     const again = $("schedBody").querySelector(`[data-chip="${CSS.escape(title)}"]`);
     if (again) again.focus({ preventScroll: true });
   }
@@ -1013,7 +1049,11 @@ TelaDB.start("student").then(() => {
     e.preventDefault();
     drag.ghost.style.left = e.clientX - drag.dx + "px";
     drag.ghost.style.top = e.clientY - drag.dy + "px";
-    const over = document.elementFromPoint(e.clientX, e.clientY)?.closest(".s-drop");
+    // Over a topic on a day, the dragged one will take its place (that topic is marked); anywhere else on a day, it's added.
+    const hit = document.elementFromPoint(e.clientX, e.clientY);
+    const cover = hit?.closest(".s-cell .s-chip:not(.s-dragging)") || null;
+    if (cover !== drag.cover) { drag.cover?.classList.remove("replace"); cover?.classList.add("replace"); drag.cover = cover; }
+    const over = hit?.closest(".s-drop");
     if (over !== drag.over) { drag.over?.classList.remove("over"); over?.classList.add("over"); drag.over = over; }
     // Near the top or bottom of the part being dragged over (the calendar, the list beside it, or on a phone the
     // whole pop-up), that part scrolls.
@@ -1029,13 +1069,13 @@ TelaDB.start("student").then(() => {
   $("schedBody").addEventListener("contextmenu", e => { if (e.target.closest(".s-chip")) e.preventDefault(); });
   function endDrag(drop) {
     if (!drag) return;
-    const { ghost, over, title, hold } = drag;
+    const { ghost, over, title, hold, cover } = drag;
     clearTimeout(hold);
     drag = null;
     if (!ghost) return;   // (a tap: the click handler picks the topic up)
     dropped = true; setTimeout(() => dropped = false);   // (so the click that follows the drop doesn't also pick the topic up)
-    if (drop && over) moveTo(title, over.dataset.drop, title);
-    else glide(renderPreview, title);
+    if (drop && over) moveTo(title, over.dataset.drop, title, cover?.dataset.chip);
+    else glide(refresh, title);
     // The dragged copy settles into the topic's new place, then hands over to it.
     const chip = $("schedBody").querySelector(`[data-chip="${CSS.escape(title)}"]`);
     if (!chip || calm()) { ghost.remove(); return; }
@@ -1052,13 +1092,19 @@ TelaDB.start("student").then(() => {
   document.addEventListener("pointerup", () => endDrag(true));
   document.addEventListener("pointercancel", () => endDrag(false));
 
-  // Tap a topic to pick it up, then a day to put it there (tapping it again puts it down).
+  // Tap a topic to pick it up, then a day to add it there, or another topic on a day to put it in that topic's place
+  // (tapping it again puts it down).
   $("schedBody").addEventListener("click", e => {
     if (dropped) { dropped = false; return; }
     const chip = e.target.closest(".s-chip");
+    if (chip && moving && norm(moving) !== norm(chip.dataset.chip)) {
+      const cell = chip.closest(".s-cell");
+      moveTo(moving, cell ? cell.dataset.drop : OUT, null, cell ? chip.dataset.chip : null);
+      return;
+    }
     if (chip) {
       const t = chip.dataset.chip;
-      moving = moving && norm(moving) === norm(t) ? null : t;
+      moving = moving ? null : t;
       renderSchedule();
       $("schedBody").querySelector(`[data-chip="${CSS.escape(t)}"]`).focus({ preventScroll: true });
       return;
@@ -1066,7 +1112,7 @@ TelaDB.start("student").then(() => {
     const target = e.target.closest("[data-drop]");
     if (target && moving) moveTo(moving, target.dataset.drop);
   });
-  $("schedReset").addEventListener("click", () => { glide(() => { pins = new Map(); moving = null; renderPreview(); }); $("schedDone").focus(); });
+  $("schedReset").addEventListener("click", () => { glide(() => { pins = new Map(); moved = new Set(); order = new Map(); frozen = false; moving = null; refresh(); }); $("schedDone").focus(); });
   $("schedDone").addEventListener("click", closeSchedule);
   $("schedClose").addEventListener("click", closeSchedule);
   $("schedOverlay").addEventListener("click", e => { if (e.target === $("schedOverlay")) closeSchedule(); });
@@ -1078,7 +1124,7 @@ TelaDB.start("student").then(() => {
     if (!EXISTING.some(([v]) => v === prefs.existing)) prefs.existing = prefs.existing === "keep" ? "skip" : "share";   // (older choices)
     startDay = today;
     newName = suggestedName(); newColour = freeColour(); nameEdited = false;
-    pins = new Map(); moving = null; mixOrder = new Map();
+    pins = new Map(); moved = new Set(); order = new Map(); frozen = false; moving = null; mixOrder = new Map();
     renderPlanner();
     $("planOverlay").classList.add("open");
     document.querySelectorAll("header, main").forEach(el => el.inert = true);
