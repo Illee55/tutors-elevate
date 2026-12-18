@@ -683,6 +683,12 @@
   .choice-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .choice-btn { min-width: 64px; font-size: 18px; }
   .choice-btn.selected { background: var(--green-700); border-color: var(--green-700); color: var(--white); }
+  /* A choice that was a wrong first try: crossed out so the second go is between the rest */
+  .choice-btn.tried { text-decoration: line-through; opacity: .45; }
+  /* Check pressed with nothing typed: the box gives a small shake */
+  .nudge { animation: nudge .32s ease; }
+  @keyframes nudge { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+  @media (prefers-reduced-motion: reduce) { .nudge { animation: none; } }
   /* Put-in-order steps (sentences, so they stack) and matching */
   .seq-widget, .match-widget { margin-bottom: 12px; }
   .seq-pool, .seq-answer { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 12px; margin: 0 0 12px; }
@@ -706,8 +712,8 @@
   .mark-notes { margin-top: 6px; font-size: 13px; color: var(--muted); }
 
   .q-section {
-    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
-    color: var(--brown-700); margin: 28px 0 14px; padding-bottom: 6px; border-bottom: 2px solid var(--brown-200);
+    font-size: var(--fs-md); font-weight: 700; letter-spacing: -.01em;
+    color: var(--ink); margin: 32px 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--brown-200);
   }
   .q-section:first-of-type { margin-top: 4px; }
   .answer-row textarea {
@@ -1054,6 +1060,9 @@
     .head-row { flex-wrap: nowrap; }
     .part, .diagram, .practice-done { margin-left: 0; }
     .q-block.no-stem > .q-num { position: static; display: grid; margin-bottom: 10px; }
+    /* When the first part comes straight after the number, the number goes inside that card, beside the question */
+    .q-block.no-stem:has(> .q-num + .part) > .q-num { position: absolute; left: 14px; top: 13px; z-index: 1; margin: 0; }
+    .q-block.no-stem > .q-num + .part > .part-text { padding-left: 38px; min-height: 28px; }
     .practice-head, .practice-body { padding-left: 16px; padding-right: 16px; }
   }
 </style>
@@ -1793,11 +1802,11 @@ TelaDB.start("student").then(() => {
     const first = blocks[0];
     const key = String(first.topic || "").trim().toLowerCase();
     const items = [];
-    blocks.forEach((t, blockIndex) => {
+    blocks.forEach(t => {
     if (!key || !Array.isArray(t.questions)) { bankProblems.push("a topic is missing its name or its questions list"); return; }
     const topicKind = KIND_FOR_TYPE[t.type] || "expr";
-    // Later blocks' sections lose their "Section A:" letters so they don't clash with the first block's.
-    const sectionFor = q => blockIndex === 0 ? q.section || "" : String(q.section || "").replace(/^Section [A-Z]:\s*/i, "");
+    // Sections lose their "Section A:" letters: the headings read as plain names.
+    const sectionFor = q => String(q.section || "").replace(/^Section [A-Z]:\s*/i, "");
     t.questions.forEach((q, i) => {
       // A question that can't be read is skipped rather than stopping the whole dashboard.
       try { addQuestion(q, i); }
@@ -3697,9 +3706,9 @@ TelaDB.start("student").then(() => {
     clearResult(part);
   }
 
-  function choiceHTML(spec, value) {
+  function choiceHTML(spec, value, tried) {
     return `<div class="choice-row">${spec.options.map(o =>
-      `<button type="button" class="choice-btn${value && normText(o) === normText(value) ? " selected" : ""}" data-value="${esc(o)}">${esc(o)}</button>`
+      `<button type="button" class="choice-btn${value && normText(o) === normText(value) ? (tried ? " tried" : " selected") : ""}"${tried && value && normText(o) === normText(value) ? " disabled" : ""} data-value="${esc(o)}">${esc(o)}</button>`
     ).join("")}</div>`;
   }
 
@@ -3711,7 +3720,7 @@ TelaDB.start("student").then(() => {
 
   // Explanations can't be marked automatically, so the student compares with a model answer and marks themselves.
   function markPart(spec, saved) {
-    if (!saved) return null;
+    if (!saved || saved.again) return null;   // a wrong first try waiting for a second go isn't marked yet
     if (spec.kind === "explain") {
       if (saved.self === undefined) return null;
       return { correct: saved.self, message: saved.self ? "You marked this as right." : "You marked this as not quite right." };
@@ -3782,9 +3791,14 @@ TelaDB.start("student").then(() => {
           <button type="button" class="self-mark" data-self="yes">Yes, I got it</button>
           <button type="button" class="self-mark" data-self="no">Not quite</button>`;
     }
+    // A wrong first try: say so and leave the part open for another go, without giving the answer away.
+    if (saved && saved.again) {
+      const first = markPart(spec, { value: saved.value }), said = first ? first.message : "Not quite.";
+      return esc(/try again\.?$/i.test(said) ? said : `${said.replace(/\s*Keep going\.?$/i, "")} Try again.`);
+    }
     if (!result) return "";
     if (result.correct || result.unreadable) return esc(result.message);
-    // Wrong answers are final, so the correct answer is shown straight away.
+    // A second wrong answer is final, so the correct answer is shown.
     const message = result.message.replace(/\s*(Tap a number in your order to move it back, then try again|Try again|Keep going)\.?$/i, "");
     if (spec.kind === "sequence") return `${esc(message)}<span class="right-answer">The right order:</span><ol class="right-list">${spec.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
     if (spec.kind === "match") return `${esc(message)}<span class="right-answer">The right matches:</span><ul class="right-list">${spec.pairs.map(([t, d]) => `<li><b>${esc(t)}</b>: ${esc(d)}</li>`).join("")}</ul>`;
@@ -3792,9 +3806,10 @@ TelaDB.start("student").then(() => {
     return `${esc(message)} <span class="right-answer">Answer: <b>${esc(spec.answer)}</b></span>`;
   }
 
-  // An answered part (right or wrong) is locked: there's one try at each question.
+  // An answered part is locked once it's right, or wrong twice. A wrong first try stays open, shown as wrong.
   const isFinal = result => !!result && !result.unreadable;
-  function partClass(result) {
+  function partClass(result, saved) {
+    if (saved && saved.again) return "incorrect";
     return isFinal(result) ? (result.correct ? "correct locked" : "incorrect locked") : "";
   }
   function lockPart(partEl) {
@@ -4006,13 +4021,13 @@ TelaDB.start("student").then(() => {
           ? `<textarea rows="3" placeholder="Write your explanation" ${aria}>${value}</textarea>`
           : `<input type="text" value="${value}" placeholder="${kind === "coords" ? (plot ? "Click the grid, or type (x, y)" : "Type (x, y)") : "Your answer"}" autocomplete="off" autocapitalize="none" spellcheck="false" ${kind === "num" ? `inputmode="decimal"` : ""} ${aria}>`;
         html += `
-          <div class="part ${partClass(result)}" data-id="${id}">
+          <div class="part ${partClass(result, saved)}" data-id="${id}">
             <div class="part-text">${label ? `<b>(${label})</b> ` : ""}${esc(text)} <span class="marks">(${marks} mark${marks > 1 ? "s" : ""})</span>${helpBtn}</div>
             ${helpBox}
             ${graph ? `<div class="graph-wrap in-part">${graphSVG(graph, plot)}</div>` : ""}
             ${scale ? `<div class="graph-wrap in-part">${scaleSVG(scale, mark)}</div>` : ""}
             ${kind === "order" ? orderWidgetHTML(spec, saved ? saved.value : "") : ""}
-            ${kind === "choice" ? choiceHTML(spec, saved ? saved.value : "") : ""}
+            ${kind === "choice" ? choiceHTML(spec, saved ? saved.value : "", !!saved && saved.again) : ""}
             ${kind === "clock" ? `<div class="graph-wrap in-part">${clockSVG(null, true, saved ? saved.value.split(",").map(Number) : null)}</div>` : ""}
             ${kind === "drawangle" ? `<div class="graph-wrap in-part">${angleSVG(saved ? Number(saved.value) : 30, true)}</div>` : ""}
             ${kind === "column" ? `<div class="graph-wrap in-part col-wrap">${columnHTML(spec, saved ? saved.value : "", result)}</div>` : ""}
@@ -4032,7 +4047,7 @@ TelaDB.start("student").then(() => {
               ${kind === "primes" ? `<button type="button" class="sq-btn" data-insert="×" title="Insert ×">×</button>` : ""}
               ${kind === "stdform" ? `<button type="button" class="sq-btn" data-insert=" × 10^" title="Insert × 10^">× 10ⁿ</button>` : ""}
               ${kind === "expression" ? `<button type="button" class="sq-btn" data-insert="√" title="Insert √">√</button><button type="button" class="sq-btn" data-insert="π" title="Insert π">π</button>` : ""}
-              <button type="button" class="btn btn-primary check-btn">Check</button>
+              ${kind === "choice" ? "" : `<button type="button" class="btn btn-primary check-btn">Check</button>`}
             </div>
             <div class="feedback">${feedbackHTML(spec, result, saved)}</div>
           </div>`;
@@ -4057,9 +4072,9 @@ TelaDB.start("student").then(() => {
       const result = markPart(practiceSpecs[id], practiceSaved[id]);
       parts++; marks += m;
       if (isFinal(result)) answered++;
-      if (isFinal(result) && result.correct) { correct++; earned += m; }
+      if (isFinal(result) && result.correct) { correct++; if (!practiceSaved[id].second) earned += m; }
     }));
-    $("practiceScore").textContent = `${correct} of ${parts} correct · ${earned} / ${marks} marks`;
+    $("practiceScore").textContent = `${answered} of ${parts} answered · ${earned} / ${marks} marks`;
     $("practiceDone").textContent = correct === parts
       ? "All correct! Great work." + (practiceTime.doneIn !== null ? ` You finished in ${TelaActivity.format(practiceTime.doneIn / 1000)}.` : "")
       : answered === parts
@@ -4125,22 +4140,27 @@ TelaDB.start("student").then(() => {
   }
 
   // Records an answer (and, for explanations, the student's own mark), saves it straight away and updates the part.
-  // A marked answer is final: the part locks and the student moves on. One that can't be read isn't kept.
+  // A right answer, or a second wrong one, is final: the part locks and the student moves on. A wrong first try is
+  // kept as "again" and the part stays open (explanations are marked by the student, so they don't get one). A right
+  // second try counts as right but earns no marks. An answer that can't be read isn't kept.
   function recordPart(partEl, saved) {
     const id = partEl.dataset.id;
     const spec = practiceSpecs[id];
-    const result = markPart(spec, saved);
+    let result = markPart(spec, saved);
     if (result && result.unreadable) {
       partEl.querySelector(".feedback").textContent = result.message;
       return;
     }
+    const before = practiceSaved[id];
+    if (before && before.again) saved = { ...saved, second: true };
+    else if (result && !result.correct && spec.kind !== "explain") { saved = { ...saved, again: true }; result = null; }
     practiceSaved[id] = saved;
     savePractice();
     partEl.classList.toggle("correct", !!result && result.correct);
-    partEl.classList.toggle("incorrect", !!result && !result.correct);
+    partEl.classList.toggle("incorrect", saved.again || !!result && !result.correct);
     partEl.querySelector(".feedback").innerHTML = feedbackHTML(spec, result, saved);
     if (spec.kind === "column" || spec.kind === "filltree") {
-      const wrong = new Set(result && result.wrong || []);
+      const wrong = new Set((result || saved.again && markPart(spec, { value: saved.value }) || {}).wrong || []);
       partEl.querySelectorAll(".col-cell, .tree-in").forEach(c => c.classList.toggle("bad", wrong.has(Number(c.dataset.i))));
     }
     let score = updatePracticeScore();
@@ -4160,6 +4180,11 @@ TelaDB.start("student").then(() => {
         if (!practiceRetry) noteBestScore(score);
         setTimeout(() => showFinish(score, before), 600);
       } else moveToNext(partEl);
+    } else if (saved.again) {
+      // Straight back into the answer for the second go (a choice question just waits for another tap).
+      const box = partEl.querySelector("input:not([type=hidden]), textarea");
+      if (box) { box.focus({ preventScroll: true }); box.select(); }
+      partEl.querySelectorAll(".choice-btn.selected").forEach(b => { b.classList.remove("selected"); b.classList.add("tried"); b.disabled = true; });
     }
   }
 
@@ -4202,7 +4227,13 @@ TelaDB.start("student").then(() => {
         "Click on the grid to plot your answer first.";
       return;
     }
-    if (!value) { field.focus(); return; }
+    if (!value) {
+      // Nothing typed: a little shake and a word in the feedback spot, so Check never seems to do nothing.
+      partEl.querySelector(".feedback").textContent = field.tagName === "TEXTAREA" ? "Write your answer first." : "Type your answer first.";
+      field.classList.remove("nudge"); void field.offsetWidth; field.classList.add("nudge");
+      field.focus();
+      return;
+    }
     recordPart(partEl, { value });
   }
 
@@ -4353,7 +4384,7 @@ TelaDB.start("student").then(() => {
       answerBox.value = [...part.querySelectorAll(".select-btn.selected")].map(b => b.dataset.value).join("|");
       clearResult(part);
     }
-    else if (choiceBtn) choiceClick(part, choiceBtn);
+    else if (choiceBtn) { choiceClick(part, choiceBtn); checkPart(part); }   // a choice is checked as soon as it's picked
     else if (e.target.closest(".check-btn")) checkPart(part);
     else if (e.target.closest(".self-mark")) {
       const value = part.querySelector("textarea").value.trim();
@@ -4477,19 +4508,22 @@ TelaDB.start("student").then(() => {
     const pts = svg && readPoints(e.target.value);
     if (svg) drawPlotted(svg, pts || []);
   });
-  // Each question has one try, so Enter asks first: the first press says what will happen, a second press checks.
+  // Enter checks. On the second go (the last one) it asks first: the first press says so, a second press checks.
   // (The Check button checks straight away.) Typing again cancels the first press.
   $("practiceBody").addEventListener("keydown", e => {
     if (e.key !== "Enter" || !e.target.matches(".part:not(.locked) input")) return;
     e.preventDefault();
-    const part = e.target.closest(".part"), value = e.target.value.trim();
-    if (!value || part.dataset.armed === value) { delete part.dataset.armed; checkPart(part); return; }
+    const part = e.target.closest(".part"), value = e.target.value.trim(), last = (practiceSaved[part.dataset.id] || {}).again;
+    if (!value || !last || part.dataset.armed === value) { delete part.dataset.armed; checkPart(part); return; }
     part.dataset.armed = value;
-    part.querySelector(".feedback").textContent = "Press Enter again to check. You get one try.";
+    part.querySelector(".feedback").textContent = "Press Enter again to check. This is your last try.";
   });
+  // Changing an answer clears what was said about it (a first press of Enter, "Not quite", or "Type your answer first").
   $("practiceBody").addEventListener("input", e => {
-    const part = e.target.closest(".part[data-armed]");
-    if (part) { delete part.dataset.armed; part.querySelector(".feedback").textContent = ""; }
+    const part = e.target.closest(".part:not(.locked)");
+    if (!part) return;
+    delete part.dataset.armed;
+    if (part.classList.contains("incorrect") || part.querySelector(".feedback").textContent) clearResult(part);
   });
   $("practiceClose").addEventListener("click", closePractice);
   $("practiceOverlay").addEventListener("click", e => { if (e.target === $("practiceOverlay")) closePractice(); });
