@@ -8992,9 +8992,7 @@ QUESTION_BANK.add({
   ]);
 
   chem("Isotopes and relative atomic mass", [
-    { section: "Isotopes", question: "What are isotopes?", marks: 1,
-      options: ["Atoms of the same element with different numbers of neutrons", "Atoms with different numbers of protons", "Ions of the same element", "Atoms of different elements with the same mass"],
-      answer: "Atoms of the same element with different numbers of neutrons" },
+    { section: "Isotopes", question: "Write the definition of \"isotopes\".", type: "explain", marks: 2, answer: "Isotopes are atoms of the same element, so they have the same number of protons, but they have different numbers of neutrons." },
     { section: "Isotopes", question: "Explain why isotopes of an element have the same chemical properties.", type: "explain", marks: 1,
       answer: "Chemical reactions depend on the electrons. Isotopes have the same number of protons and so the same number and arrangement of electrons; only the neutrons differ." }
   ]);
@@ -9060,9 +9058,7 @@ QUESTION_BANK.add({
 
   chem("Limiting reactants and stoichiometry", [
     { section: "Masses from equations", text: "2Mg + O₂ → 2MgO (Mg = 24, O = 16)", question: "What mass of magnesium oxide forms from 12 g of magnesium?", type: "number", marks: 3, answer: "20 g" },
-    { section: "Limiting reactants", question: "What is the limiting reactant?", marks: 1,
-      options: ["The reactant that is used up first, which stops the reaction", "The reactant there is most of", "The catalyst", "The product with the smallest mass"],
-      answer: "The reactant that is used up first, which stops the reaction" }
+    { section: "Limiting reactants", question: "Write the definition of \"limiting reactant\".", type: "explain", marks: 1, answer: "The limiting reactant is the reactant that is completely used up first, so it limits how much product can be made." }
   ]);
 
   chem("Concentration in mol dm⁻³", [
@@ -9075,8 +9071,7 @@ QUESTION_BANK.add({
   ]);
 
   chem("Strong and weak, dilute and concentrated acids", [
-    { section: "Strong and weak acids", question: "What makes a strong acid strong?", marks: 1,
-      options: ["It fully dissociates in water", "It is very concentrated", "It has a high pH", "It reacts slowly"], answer: "It fully dissociates in water" }
+    { section: "Strong and weak acids", question: "Write the definition of \"strong acid\".", type: "explain", marks: 1, answer: "A strong acid is one that fully dissociates into ions in water." }
   ]);
 
   chem("Bases, neutralisation and reactions of acids", [
@@ -9260,7 +9255,7 @@ QUESTION_BANK.add({
     { section: "Balancing", question: "Balance the ionic equation for magnesium reacting with an acid.", type: "equation", marks: 1, equation: "Mg + [2]H⁺ → Mg²⁺ + H₂" },
     mc("Displacement", "Zinc is added to copper sulfate solution. Which is the ionic equation?", ["Zn + Cu²⁺ → Zn²⁺ + Cu", "Zn + CuSO₄ → ZnSO₄ + Cu", "Zn²⁺ + Cu → Zn + Cu²⁺", "Zn + SO₄²⁻ → ZnSO₄"], "Zn + Cu²⁺ → Zn²⁺ + Cu", 2),
     mc("Spectator ions", "In the reaction of zinc with copper sulfate solution, which ions are spectator ions?", ["SO₄²⁻", "Cu²⁺", "Zn²⁺", "There are none"], "SO₄²⁻"),
-    mc("Spectator ions", "What is a spectator ion?", ["An ion that is in the mixture but isn't changed by the reaction", "An ion that forms the precipitate", "An ion that speeds up the reaction", "An ion with no charge"], "An ion that is in the mixture but isn't changed by the reaction"),
+    { section: "Spectator ions", question: "Write the definition of \"spectator ion\".", type: "explain", marks: 1, answer: "A spectator ion is an ion that is in the mixture but isn't changed by the reaction, so it is left out of the ionic equation." },
     mc("Neutralisation", "Hydrochloric acid reacts with potassium hydroxide solution. Which is the ionic equation?", ["H⁺ + OH⁻ → H₂O", "K⁺ + Cl⁻ → KCl", "HCl + OH⁻ → H₂O + Cl⁻", "H + OH → H₂O"], "H⁺ + OH⁻ → H₂O"),
     num("Checking charges", "What is the total positive charge on the left-hand side of this equation? (Give the number.)", "2", 1, "2Ag⁺ + Cu → 2Ag + Cu²⁺")
   ]);
@@ -9335,7 +9330,7 @@ QUESTION_BANK.add({
   ]);
 
   add("Covalent bonding and simple molecules", [
-    mc("Covalent bonds", "What is a covalent bond?", ["A shared pair of electrons", "The attraction between oppositely charged ions", "A transferred electron", "The attraction between molecules"], "A shared pair of electrons"),
+    { section: "Covalent bonds", question: "Write the definition of \"covalent bond\".", type: "explain", marks: 1, answer: "A covalent bond is a shared pair of electrons between two atoms." },
     mc("Covalent bonds", "Which pair of elements join with covalent bonds?", ["Carbon and oxygen", "Sodium and chlorine", "Magnesium and oxygen", "Copper and zinc"], "Carbon and oxygen"),
     num("Covalent bonds", "How many covalent bonds are in a molecule of ammonia, NH₃?", "3"),
     num("Covalent bonds", "How many covalent bonds are in a molecule of methane, CH₄?", "4"),
@@ -9349,7 +9344,7 @@ QUESTION_BANK.add({
     mc("Identifying substances", "A substance melts at 801 °C, conducts electricity when molten and dissolves in water. What type of substance is it?", ["Ionic", "Simple molecular", "Giant covalent", "Metallic"], "Ionic"),
     mc("Identifying substances", "A substance melts at −182 °C and doesn't conduct electricity. What type of substance is it?", ["Simple molecular", "Ionic", "Giant covalent", "Metallic"], "Simple molecular"),
     mc("Identifying substances", "Which type of substance has a very high melting point and doesn't conduct electricity in any state (graphite apart)?", ["Giant covalent", "Ionic", "Metallic", "Simple molecular"], "Giant covalent"),
-    mc("Metals", "What is metallic bonding?", ["Attraction between positive metal ions and delocalised electrons", "Shared pairs of electrons between metal atoms", "Attraction between positive and negative ions", "Weak forces between metal molecules"], "Attraction between positive metal ions and delocalised electrons"),
+    { section: "Metals", question: "Write the definition of \"metallic bonding\".", type: "explain", marks: 2, answer: "Metallic bonding is the strong electrostatic attraction between positive metal ions and a sea of delocalised electrons." },
     mc("Metals", "Why do metals conduct electricity?", ["Their delocalised electrons can move through the structure", "Their ions can move", "They have weak bonds", "They contain water"], "Their delocalised electrons can move through the structure"),
     mc("Metals", "Why can metals be bent and shaped?", ["The layers of ions can slide over each other", "The bonds are weak", "The electrons are fixed in place", "They are made of small molecules"], "The layers of ions can slide over each other"),
     mc("Ionic compounds", "Why don't solid ionic compounds conduct electricity?", ["The ions are held in fixed positions", "They have no ions", "Their electrons are delocalised", "Their bonds are covalent"], "The ions are held in fixed positions"),
@@ -9360,12 +9355,12 @@ QUESTION_BANK.add({
     num("Graphite", "In graphite, how many other carbon atoms is each carbon atom bonded to?", "3"),
     mc("Graphite", "Why is graphite soft and slippery?", ["Its layers are held together weakly and can slide", "It has no covalent bonds", "It is made of small molecules", "It contains water"], "Its layers are held together weakly and can slide"),
     mc("Graphite", "Which use of graphite depends on it being slippery?", ["As a lubricant", "In cutting tools", "As an insulator", "In jewellery"], "As a lubricant"),
-    mc("Graphene", "What is graphene?", ["A single layer of graphite", "A ball-shaped carbon molecule", "A form of diamond", "A carbon polymer"], "A single layer of graphite"),
-    mc("Fullerenes", "What is a fullerene, such as C₆₀?", ["A hollow molecule made of carbon atoms", "A giant lattice of carbon atoms", "A layer of carbon atoms", "A carbon ion"], "A hollow molecule made of carbon atoms"),
+    { section: "Graphene", question: "Write the definition of \"graphene\".", type: "explain", marks: 1, answer: "Graphene is a single layer of graphite, one atom thick, with each carbon atom bonded to three others." },
+    { section: "Fullerenes", question: "Write the definition of \"fullerene\".", type: "explain", marks: 1, answer: "A fullerene is a molecule made of carbon atoms arranged in a hollow shape, such as a ball (C₆₀) or a tube." },
     mc("Fullerenes", "Why does C₆₀ melt at a much lower temperature than diamond?", ["Only weak forces between its molecules need overcoming", "Its covalent bonds are weaker", "It is a metal", "It has fewer atoms"], "Only weak forces between its molecules need overcoming"),
     mc("Diamond", "Why is diamond used in cutting tools?", ["It is very hard", "It conducts electricity", "It is slippery", "It has a low melting point"], "It is very hard"),
     mc("Diamond", "Why doesn't diamond conduct electricity?", ["All its outer electrons are used in bonds, so none are free", "It has no electrons", "Its ions are fixed", "It is made of molecules"], "All its outer electrons are used in bonds, so none are free"),
-    mc("Polymers", "What is a polymer?", ["A very long molecule made of many repeating units", "A giant ionic lattice", "A single layer of atoms", "A mixture of small molecules"], "A very long molecule made of many repeating units")
+    { section: "Polymers", question: "Write the definition of \"polymer\".", type: "explain", marks: 1, answer: "A polymer is a very long molecule made of many small repeating units (monomers) joined together." }
   ]);
 
   add("Relative formula mass and percentage by mass", [
@@ -9381,7 +9376,7 @@ QUESTION_BANK.add({
   ]);
 
   add("Empirical and molecular formulae", [
-    mc("Empirical formulae", "What is an empirical formula?", ["The simplest whole-number ratio of atoms of each element in a compound", "The actual number of atoms in a molecule", "The formula of an ion", "The mass of one molecule"], "The simplest whole-number ratio of atoms of each element in a compound"),
+    { section: "Empirical formulae", question: "Write the definition of \"empirical formula\".", type: "explain", marks: 1, answer: "An empirical formula is the simplest whole-number ratio of atoms of each element in a compound." },
     mc("Empirical formulae", "What is the empirical formula of ethane, C₂H₆?", ["CH₃", "C₂H₆", "CH₂", "C₂H₃"], "CH₃"),
     mc("Empirical formulae", "What is the empirical formula of glucose, C₆H₁₂O₆?", ["CH₂O", "C₆H₁₂O₆", "C₃H₆O₃", "CHO"], "CH₂O"),
     mc("Empirical formulae", "What is the empirical formula of hydrogen peroxide, H₂O₂?", ["HO", "H₂O", "H₂O₂", "HO₂"], "HO"),
@@ -9421,7 +9416,7 @@ QUESTION_BANK.add({
   ]);
 
   add("Moles and the Avogadro constant", [
-    mc("Moles", "What is one mole of a substance?", ["The amount that contains 6.02 × 10²³ particles", "The mass of one atom", "One gram of the substance", "The amount that fills 1 dm³"], "The amount that contains 6.02 × 10²³ particles"),
+    { section: "Moles", question: "Write the definition of \"one mole\".", type: "explain", marks: 2, answer: "One mole of a substance contains 6.02 × 10²³ particles (the Avogadro constant). Its mass in grams equals the relative formula mass." },
     num("Moles", "How many moles are in 36 g of water (relative formula mass = 18)?", "2"),
     num("Moles", "How many moles are in 4 g of sodium hydroxide (relative formula mass = 40)?", "0.1"),
     num("Moles", "What is the mass, in g, of 3 mol of carbon dioxide (relative formula mass = 44)?", "132"),
@@ -9473,7 +9468,7 @@ QUESTION_BANK.add({
   ]);
 
   add("Pure substances and mixtures", [
-    mc("Pure substances", "In chemistry, what is a pure substance?", ["A single element or compound, not mixed with anything else", "Anything natural with nothing added", "A substance that is safe to eat", "A mixture of elements"], "A single element or compound, not mixed with anything else"),
+    { section: "Pure substances", question: "Write the definition of \"pure substance\".", type: "explain", marks: 1, answer: "A pure substance is a single element or a single compound, not mixed with anything else." },
     mc("Pure substances", "How does the melting point show that a substance is pure?", ["It melts at one sharp temperature", "It melts over a wide range", "It melts below room temperature", "It doesn't melt"], "It melts at one sharp temperature"),
     mc("Pure substances", "How does an impure substance usually melt compared with the pure substance?", ["Over a range of temperatures, starting lower", "At exactly the same temperature", "At a higher, sharp temperature", "It doesn't melt at all"], "Over a range of temperatures, starting lower"),
     mc("Pure substances", "A sample of aspirin melts between 128 °C and 133 °C. Pure aspirin melts at 136 °C. What does this show?", ["The sample is impure", "The sample is pure", "The thermometer is broken", "Aspirin is a mixture"], "The sample is impure"),
@@ -9526,7 +9521,7 @@ QUESTION_BANK.add({
   ]);
 
   add("Making water potable", [
-    mc("Potable water", "What is potable water?", ["Water that is safe to drink", "Pure water with nothing dissolved in it", "Seawater", "Distilled water only"], "Water that is safe to drink"),
+    { section: "Potable water", question: "Write the definition of \"potable water\".", type: "explain", marks: 1, answer: "Potable water is water that is safe to drink." },
     mc("Potable water", "Is potable water pure in the chemical sense?", ["No, it still has substances dissolved in it", "Yes, it's 100% water", "Yes, because it's been filtered", "Only if it's chlorinated"], "No, it still has substances dissolved in it"),
     mc("Treating fresh water", "What does sedimentation do in water treatment?", ["Lets large insoluble particles settle to the bottom", "Kills microorganisms", "Removes dissolved salts", "Adds fluoride"], "Lets large insoluble particles settle to the bottom"),
     mc("Treating fresh water", "Why is water filtered in water treatment?", ["To remove small insoluble particles", "To kill microorganisms", "To remove dissolved salts", "To warm it up"], "To remove small insoluble particles"),
@@ -9580,19 +9575,19 @@ QUESTION_BANK.add({
   add("Strong and weak, dilute and concentrated acids", [
     mc("Strong and weak", "Which of these is a weak acid?", ["Ethanoic acid", "Hydrochloric acid", "Nitric acid", "Sulfuric acid"], "Ethanoic acid"),
     mc("Strong and weak", "Which of these is a strong acid?", ["Nitric acid", "Ethanoic acid", "Citric acid", "Carbonic acid"], "Nitric acid"),
-    mc("Strong and weak", "What makes an acid weak?", ["It only partially dissociates in water", "It is very dilute", "It has a high pH", "It doesn't contain hydrogen"], "It only partially dissociates in water"),
+    { section: "Strong and weak", question: "Write the definition of \"weak acid\".", type: "explain", marks: 1, answer: "A weak acid only partially dissociates into ions in water." },
     mc("Strong and weak", "Which symbol shows that ethanoic acid only partly dissociates?", ["⇌", "→", "+", "="], "⇌"),
     mc("Strong and weak", "Which equation shows hydrochloric acid dissociating?", ["HCl → H⁺ + Cl⁻", "HCl → H + Cl", "HCl + H₂O → Cl₂", "H⁺ + Cl⁻ → HCl"], "HCl → H⁺ + Cl⁻"),
-    mc("Dilute and concentrated", "What does 'concentrated' mean for an acid?", ["There is a lot of acid in a given volume of solution", "The acid fully dissociates", "The acid has a pH of 7", "The acid is hot"], "There is a lot of acid in a given volume of solution"),
-    mc("Dilute and concentrated", "What does 'dilute' mean for an acid?", ["There is a small amount of acid in a given volume of solution", "The acid only partly dissociates", "The acid has no H⁺ ions", "The acid is weak"], "There is a small amount of acid in a given volume of solution"),
+    { section: "Dilute and concentrated", question: "Write the definition of \"concentrated acid\".", type: "explain", marks: 1, answer: "A concentrated acid has a large amount of acid dissolved in a given volume of solution." },
+    { section: "Dilute and concentrated", question: "Write the definition of \"dilute acid\".", type: "explain", marks: 1, answer: "A dilute acid has a small amount of acid dissolved in a given volume of solution." },
     mc("Dilute and concentrated", "Can a weak acid be concentrated?", ["Yes: strength and concentration are different things", "No: weak acids are always dilute", "Only if it is heated", "Only if it is a strong acid too"], "Yes: strength and concentration are different things"),
     mc("Comparing acids", "A strong acid and a weak acid have the same concentration. Which has the lower pH?", ["The strong acid", "The weak acid", "They have the same pH"], "The strong acid"),
     mc("Comparing acids", "Why does 1 mol dm⁻³ hydrochloric acid react faster with magnesium than 1 mol dm⁻³ ethanoic acid?", ["It has a higher concentration of H⁺ ions", "It is more concentrated", "It is hotter", "Ethanoic acid doesn't react with magnesium"], "It has a higher concentration of H⁺ ions")
   ]);
 
   add("Bases, neutralisation and reactions of acids", [
-    mc("Bases and alkalis", "What is a base?", ["A substance that reacts with an acid to make a salt and water only", "Any substance with a pH below 7", "A metal", "A substance that releases H⁺ ions"], "A substance that reacts with an acid to make a salt and water only"),
-    mc("Bases and alkalis", "What is an alkali?", ["A base that dissolves in water", "An acid that dissolves in water", "Any metal oxide", "A neutral solution"], "A base that dissolves in water"),
+    { section: "Bases and alkalis", question: "Write the definition of \"base\".", type: "explain", marks: 1, answer: "A base is a substance that reacts with an acid to make a salt and water only." },
+    { section: "Bases and alkalis", question: "Write the definition of \"alkali\".", type: "explain", marks: 1, answer: "An alkali is a base that dissolves in water, giving hydroxide ions (OH⁻)." },
     mc("Reactions of acids", "What are the products when a metal reacts with an acid?", ["A salt and hydrogen", "A salt and water", "A salt, water and carbon dioxide", "An alkali and hydrogen"], "A salt and hydrogen"),
     mc("Reactions of acids", "Zinc reacts with hydrochloric acid. What are the products?", ["Zinc chloride and hydrogen", "Zinc oxide and hydrogen", "Zinc chloride and water", "Zinc and chlorine"], "Zinc chloride and hydrogen"),
     mc("Reactions of acids", "Sodium carbonate reacts with hydrochloric acid. What are the products?", ["Sodium chloride, water and carbon dioxide", "Sodium chloride and hydrogen", "Sodium oxide and carbon dioxide", "Sodium hydroxide and carbon dioxide"], "Sodium chloride, water and carbon dioxide"),
@@ -9632,14 +9627,14 @@ QUESTION_BANK.add({
     mc("Solubility rules", "Which of these carbonates is soluble?", ["Sodium carbonate", "Calcium carbonate", "Copper carbonate", "Zinc carbonate"], "Sodium carbonate"),
     mc("Solubility rules", "Which of these hydroxides is soluble?", ["Potassium hydroxide", "Copper hydroxide", "Iron(III) hydroxide", "Magnesium hydroxide"], "Potassium hydroxide"),
     mc("Solubility rules", "Which of these lead compounds is soluble?", ["Lead nitrate", "Lead chloride", "Lead sulfate", "Lead carbonate"], "Lead nitrate"),
-    mc("Precipitates", "What is a precipitate?", ["An insoluble solid that forms when two solutions are mixed", "A gas given off in a reaction", "A salt dissolved in water", "A crystal made by evaporation"], "An insoluble solid that forms when two solutions are mixed"),
+    { section: "Precipitates", question: "Write the definition of \"precipitate\".", type: "explain", marks: 1, answer: "A precipitate is an insoluble solid that forms when two solutions react." },
     mc("Precipitates", "Lead nitrate solution is mixed with sodium chloride solution. What is the precipitate?", ["Lead chloride", "Sodium nitrate", "Lead nitrate", "Sodium chloride"], "Lead chloride"),
     mc("Making insoluble salts", "Which two solutions could you mix to make barium sulfate?", ["Barium chloride and sodium sulfate", "Barium sulfate and water", "Barium carbonate and sodium chloride", "Sodium sulfate and sodium chloride"], "Barium chloride and sodium sulfate"),
     steps("Making insoluble salts", "Put the steps for making a pure, dry insoluble salt in order.", ["Mix the two solutions", "Filter off the precipitate", "Wash it with distilled water", "Leave it to dry in a warm place"])
   ]);
 
   add("Electrolysis: electrolytes, ions and products", [
-    mc("Electrolytes", "What is an electrolyte?", ["An ionic compound that is molten or dissolved, so it conducts", "A metal that conducts electricity", "A solid that conducts electricity", "Any liquid"], "An ionic compound that is molten or dissolved, so it conducts"),
+    { section: "Electrolytes", question: "Write the definition of \"electrolyte\".", type: "explain", marks: 1, answer: "An electrolyte is an ionic compound that is molten or dissolved in water, so its ions can move and it conducts electricity." },
     word("Electrodes", "What is the negative electrode called?", "cathode"),
     word("Electrodes", "What is the positive electrode called?", "anode"),
     mc("Electrodes", "Which ions move towards the cathode?", ["Positive ions", "Negative ions", "Both", "Neither"], "Positive ions"),
@@ -9651,7 +9646,7 @@ QUESTION_BANK.add({
   ]);
 
   add("Half equations, oxidation and reduction in electrolysis", [
-    mc("Oxidation and reduction", "What is reduction?", ["Gain of electrons", "Loss of electrons", "Gain of protons", "Loss of oxygen only"], "Gain of electrons"),
+    { section: "Oxidation and reduction", question: "Write the definition of \"reduction (in terms of electrons)\".", type: "explain", marks: 1, answer: "Reduction is the gain of electrons." },
     mc("Oxidation and reduction", "At which electrode does oxidation happen?", ["The anode", "The cathode", "Both", "Neither"], "The anode"),
     mc("Oxidation and reduction", "What happens to chloride ions at the anode?", ["They lose electrons and are oxidised", "They gain electrons and are reduced", "They gain protons", "Nothing"], "They lose electrons and are oxidised"),
     mc("Half equations", "Which is the half equation for making chlorine at the anode?", ["2Cl⁻ → Cl₂ + 2e⁻", "Cl₂ + 2e⁻ → 2Cl⁻", "Cl⁻ → Cl + e⁻", "2Cl⁻ + 2e⁻ → Cl₂"], "2Cl⁻ → Cl₂ + 2e⁻"),
@@ -9717,8 +9712,8 @@ QUESTION_BANK.add({
   ]);
 
   add("Displacement reactions as redox reactions", [
-    mc("Redox", "What is a redox reaction?", ["One where oxidation and reduction happen at the same time", "One that only involves oxygen", "One that is reversible", "One that gives out heat"], "One where oxidation and reduction happen at the same time"),
-    mc("Redox", "In terms of electrons, what is oxidation?", ["Loss of electrons", "Gain of electrons", "Loss of protons", "Gain of neutrons"], "Loss of electrons"),
+    { section: "Redox", question: "Write the definition of \"redox reaction\".", type: "explain", marks: 1, answer: "A redox reaction is one in which oxidation and reduction happen at the same time." },
+    { section: "Redox", question: "Write the definition of \"oxidation (in terms of electrons)\".", type: "explain", marks: 1, answer: "Oxidation is the loss of electrons." },
     mc("Redox", "In Mg + Cu²⁺ → Mg²⁺ + Cu, which species is oxidised?", ["Magnesium atoms", "Copper ions", "Magnesium ions", "Copper atoms"], "Magnesium atoms"),
     mc("Redox", "In Mg + Cu²⁺ → Mg²⁺ + Cu, which species is reduced?", ["Copper ions", "Magnesium atoms", "Magnesium ions", "Copper atoms"], "Copper ions"),
     mc("Half equations", "Which half equation shows zinc being oxidised?", ["Zn → Zn²⁺ + 2e⁻", "Zn²⁺ + 2e⁻ → Zn", "Zn + 2e⁻ → Zn²⁺", "Zn → Zn⁺ + e⁻"], "Zn → Zn²⁺ + 2e⁻"),
@@ -9730,13 +9725,13 @@ QUESTION_BANK.add({
   ]);
 
   add("Extracting metals: ores, oxidation and reduction", [
-    mc("Ores", "What is an ore?", ["A rock with enough of a metal or metal compound to make extracting it worthwhile", "Any rock containing metal", "A pure metal found in the ground", "A metal alloy"], "A rock with enough of a metal or metal compound to make extracting it worthwhile"),
+    { section: "Ores", question: "Write the definition of \"ore\".", type: "explain", marks: 1, answer: "An ore is a rock that contains enough of a metal or metal compound to make extracting it worthwhile." },
     mc("Ores", "Why is gold found in the ground as the metal itself?", ["It is very unreactive", "It is very reactive", "It is a liquid", "It is magnetic"], "It is very unreactive"),
     mc("Methods", "How is iron extracted from its ore?", ["Heating with carbon", "Electrolysis", "Dissolving in water", "Heating with copper"], "Heating with carbon"),
     mc("Methods", "How is aluminium extracted from its ore?", ["Electrolysis", "Heating with carbon", "Displacement by copper", "Filtration"], "Electrolysis"),
     mc("Methods", "Why can't aluminium be extracted by heating its oxide with carbon?", ["Aluminium is more reactive than carbon", "Aluminium is less reactive than carbon", "Carbon melts first", "Aluminium oxide is a gas"], "Aluminium is more reactive than carbon"),
     mc("Methods", "Why is extracting a metal by electrolysis expensive?", ["It uses large amounts of electricity", "It needs gold electrodes", "It is very slow", "The metal produced is impure"], "It uses large amounts of electricity"),
-    mc("Oxidation and reduction", "In terms of oxygen, what is reduction?", ["Loss of oxygen", "Gain of oxygen", "Gain of electrons only", "Loss of hydrogen"], "Loss of oxygen"),
+    { section: "Oxidation and reduction", question: "Write the definition of \"reduction (in terms of oxygen)\".", type: "explain", marks: 1, answer: "Reduction is the loss of oxygen from a substance." },
     mc("Oxidation and reduction", "In 2CuO + C → 2Cu + CO₂, which substance is reduced?", ["Copper oxide", "Carbon", "Copper", "Carbon dioxide"], "Copper oxide"),
     mc("Oxidation and reduction", "In 2CuO + C → 2Cu + CO₂, which substance is oxidised?", ["Carbon", "Copper oxide", "Copper", "Carbon dioxide"], "Carbon")
   ]);
@@ -9759,7 +9754,7 @@ QUESTION_BANK.add({
     mc("Recycling", "Recycling aluminium compared with extracting it from its ore uses…", ["Much less energy", "More energy", "The same energy", "No energy at all"], "Much less energy"),
     mc("Recycling", "What is a disadvantage of recycling metals?", ["Collecting, sorting and transporting them costs money and energy", "Recycled metals can't be used again", "It uses more ore", "It fills landfill sites"], "Collecting, sorting and transporting them costs money and energy"),
     mc("Recycling", "Which of these is a benefit of recycling metals?", ["Less waste goes to landfill", "More mining is needed", "More carbon dioxide is released", "Ores run out faster"], "Less waste goes to landfill"),
-    mc("Life-cycle assessments", "What does a life-cycle assessment (LCA) look at?", ["The environmental impact of a product over its whole life", "Only how much a product costs", "How long a product lasts", "How popular a product is"], "The environmental impact of a product over its whole life"),
+    { section: "Life-cycle assessments", question: "Write the definition of \"life-cycle assessment (LCA)\".", type: "explain", marks: 2, answer: "A life-cycle assessment looks at the environmental impact of a product over its whole life: getting the raw materials, making it, using it and disposing of it." },
     steps("Life-cycle assessments", "Put the stages of a life-cycle assessment in order.", ["Getting the raw materials", "Making the product", "Using the product", "Disposing of the product"]),
     mc("Life-cycle assessments", "Which of these is NOT usually part of an LCA?", ["The profit the company makes", "Energy used in manufacturing", "Waste produced in disposal", "Raw materials used"], "The profit the company makes"),
     mc("Life-cycle assessments", "Why can LCAs be biased or open to opinion?", ["Some effects, such as pollution, are hard to give a number to", "They always use exact measurements", "Only scientists can read them", "They ignore raw materials"], "Some effects, such as pollution, are hard to give a number to"),
@@ -9772,7 +9767,7 @@ QUESTION_BANK.add({
     mc("Reversible reactions", "Blue hydrated copper sulfate is heated. What colour does it turn?", ["White", "Black", "Green", "Red"], "White"),
     mc("Reversible reactions", "What happens when water is added to white anhydrous copper sulfate?", ["It turns blue and gets warm", "It turns black", "It gives off a gas", "Nothing happens"], "It turns blue and gets warm"),
     mc("Reversible reactions", "Ammonium chloride is heated at the bottom of a test tube. Why does white solid reappear near the top?", ["The gases cool and react to form ammonium chloride again", "The solid melts and flows upwards", "Water condenses there", "The glass reacts"], "The gases cool and react to form ammonium chloride again"),
-    mc("Dynamic equilibrium", "What is true at dynamic equilibrium?", ["The forward and backward reactions happen at the same rate", "Both reactions have stopped", "There are no reactants left", "Only the forward reaction happens"], "The forward and backward reactions happen at the same rate"),
+    { section: "Dynamic equilibrium", question: "Write the definition of \"dynamic equilibrium\".", type: "explain", marks: 2, answer: "Dynamic equilibrium is reached in a closed system when the forward and backward reactions happen at the same rate. The amounts of reactants and products then stay constant." },
     mc("Dynamic equilibrium", "At equilibrium, what happens to the concentrations of reactants and products?", ["They stay constant", "They keep changing", "They become equal", "They both fall to zero"], "They stay constant"),
     mc("Dynamic equilibrium", "Where can dynamic equilibrium only be reached?", ["In a closed system", "In an open beaker", "In a vacuum", "At room temperature"], "In a closed system"),
     mc("The Haber process", "Which equation shows the Haber process?", ["N₂ + 3H₂ ⇌ 2NH₃", "N₂ + H₂ ⇌ NH₃", "2N + 3H₂ ⇌ 2NH₃", "N₂ + 3H₂ → 2NH₃ + O₂"], "N₂ + 3H₂ ⇌ 2NH₃"),
@@ -9800,18 +9795,18 @@ QUESTION_BANK.add({
     mc("Transition metals", "Which of these is a typical property of transition metals?", ["They form coloured compounds", "They have low melting points", "They are very soft", "They react violently with water"], "They form coloured compounds"),
     mc("Transition metals", "Transition metals and their compounds are often used as…", ["Catalysts", "Fuels", "Insulators", "Indicators"], "Catalysts"),
     mc("Rusting", "What does iron need in order to rust?", ["Oxygen and water", "Oxygen only", "Water only", "Carbon dioxide and water"], "Oxygen and water"),
-    mc("Rusting", "What is rust?", ["Hydrated iron(III) oxide", "Iron carbonate", "Iron chloride", "Pure iron"], "Hydrated iron(III) oxide"),
+    { section: "Rusting", question: "Write the definition of \"rust\".", type: "explain", marks: 1, answer: "Rust is hydrated iron(III) oxide, formed when iron reacts with oxygen and water." },
     mc("Rusting", "An iron nail is put in boiled water with a layer of oil on top. Why doesn't it rust?", ["There is no oxygen in the water", "There is no water", "The oil reacts with the iron", "Boiled water is too hot"], "There is no oxygen in the water"),
     mc("Corrosion", "Corrosion is an example of which type of reaction?", ["Oxidation", "Reduction", "Neutralisation", "Decomposition"], "Oxidation"),
     mc("Preventing corrosion", "Which of these is a barrier method of stopping rusting?", ["Painting", "Attaching magnesium blocks", "Adding salt", "Heating it"], "Painting"),
-    mc("Preventing corrosion", "What is galvanising?", ["Coating iron with zinc", "Coating iron with paint", "Mixing iron with carbon", "Coating iron with oil"], "Coating iron with zinc"),
+    { section: "Preventing corrosion", question: "Write the definition of \"galvanising\".", type: "explain", marks: 1, answer: "Galvanising is coating iron or steel with a layer of zinc to stop it rusting." },
     mc("Preventing corrosion", "Why does zinc stop iron rusting even when the zinc coating is scratched?", ["Zinc is more reactive, so it corrodes instead of the iron", "Zinc is less reactive than iron", "Zinc repels water", "Zinc is a catalyst"], "Zinc is more reactive, so it corrodes instead of the iron"),
     mc("Preventing corrosion", "Why doesn't aluminium corrode much, even though it is reactive?", ["A thin layer of aluminium oxide protects it", "It doesn't react with oxygen", "It is always painted", "It is an alloy"], "A thin layer of aluminium oxide protects it"),
     mc("Electroplating", "Why might a steel object be electroplated with chromium?", ["To protect it from corrosion and make it look better", "To make it lighter", "To make it magnetic", "To make it conduct better"], "To protect it from corrosion and make it look better")
   ]);
 
   add("Alloys and the uses of metals", [
-    mc("Alloys", "What is an alloy?", ["A mixture of a metal with one or more other elements", "A pure metal", "A compound of two metals", "A metal ore"], "A mixture of a metal with one or more other elements"),
+    { section: "Alloys", question: "Write the definition of \"alloy\".", type: "explain", marks: 1, answer: "An alloy is a mixture of a metal with one or more other elements." },
     mc("Alloys", "Why are alloys harder than pure metals?", ["Different-sized atoms disrupt the layers, so they can't slide easily", "Alloys have stronger covalent bonds", "Alloys have no electrons", "Alloys are made of molecules"], "Different-sized atoms disrupt the layers, so they can't slide easily"),
     mc("Alloys", "Steel is an alloy of iron and which element?", ["Carbon", "Copper", "Tin", "Zinc"], "Carbon"),
     mc("Alloys", "Brass is an alloy of copper and which metal?", ["Zinc", "Tin", "Iron", "Aluminium"], "Zinc"),
@@ -9845,7 +9840,7 @@ QUESTION_BANK.add({
     mc("Method", "Why is the burette rinsed with the acid before it is filled?", ["So any water left inside doesn't dilute the acid", "To clean off the indicator", "To warm it up", "To check it doesn't leak"], "So any water left inside doesn't dilute the acid"),
     num("Results", "The burette reads 0.50 cm³ at the start and 24.70 cm³ at the end. What is the titre in cm³?", "24.2"),
     num("Results", "Titres of 24.20 cm³ and 24.10 cm³ are concordant. What is their mean in cm³?", "24.15"),
-    mc("Results", "What are concordant results?", ["Titres within 0.10 cm³ of each other", "Titres that are all exactly the same", "The first rough titre", "Titres more than 1 cm³ apart"], "Titres within 0.10 cm³ of each other"),
+    { section: "Results", question: "Write the definition of \"concordant results\".", type: "explain", marks: 1, answer: "Concordant results are titres that are within 0.10 cm³ of each other." },
     steps("Method", "Put the steps of a titration in order.", ["Use a pipette to put 25.0 cm³ of alkali in a conical flask", "Add a few drops of indicator", "Add acid from the burette, swirling, until the indicator changes colour", "Record the volume of acid added", "Repeat until you get concordant results"])
   ]);
 
@@ -9867,7 +9862,7 @@ QUESTION_BANK.add({
     num("Percentage yield", "The theoretical yield is 4.8 g and the actual yield is 3.6 g. What is the percentage yield?", "75", 2),
     num("Percentage yield", "Heating 10 g of calcium carbonate could make 5.6 g of calcium oxide. Only 4.2 g is made. What is the percentage yield?", "75", 2),
     mc("Percentage yield", "Which is a reason the actual yield is less than the theoretical yield?", ["Some product is lost when it is separated", "The reactants are too pure", "Mass is destroyed", "The catalyst is used up"], "Some product is lost when it is separated"),
-    mc("Atom economy", "What does atom economy measure?", ["The percentage of the reactants' mass that ends up in the useful product", "How fast a reaction is", "How much product is actually made", "The cost of the reactants"], "The percentage of the reactants' mass that ends up in the useful product"),
+    { section: "Atom economy", question: "Write the definition of \"atom economy\".", type: "explain", marks: 2, answer: "Atom economy is the percentage of the total mass of the reactants that ends up in the useful product." },
     num("Atom economy", "What is the atom economy for making calcium oxide? (CaCO₃ = 100, CaO = 56)", "56", 2, "CaCO₃ → CaO + CO₂"),
     num("Atom economy", "What is the atom economy of a reaction with only one product?", "100"),
     num("Atom economy", "What is the atom economy for making ethanol by fermentation, to 1 decimal place? (C₆H₁₂O₆ = 180, C₂H₅OH = 46)", "51.1", 3, "C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂"),
@@ -9896,7 +9891,7 @@ QUESTION_BANK.add({
     num("Molar volume", "Convert 24 dm³ into cm³.", "24000"),
     num("Mass and volume", "What volume, in dm³, does 8 g of oxygen, O₂, take up at room temperature and pressure? (O = 16)", "6", 2),
     num("Mass and volume", "What is the mass, in g, of 4.8 dm³ of carbon dioxide at room temperature and pressure? (CO₂ = 44)", "8.8", 2),
-    mc("Avogadro's law", "What does Avogadro's law say?", ["Equal volumes of gases at the same temperature and pressure contain the same number of molecules", "All gases have the same mass", "Gas volume doubles when temperature doubles", "Gases always react in a 1:1 ratio"], "Equal volumes of gases at the same temperature and pressure contain the same number of molecules"),
+    { section: "Avogadro's law", question: "Write the definition of \"Avogadro's law\".", type: "explain", marks: 2, answer: "Avogadro's law says that equal volumes of gases at the same temperature and pressure contain the same number of molecules." },
     num("Reacting volumes", "What volume of oxygen, in cm³, reacts with 50 cm³ of hydrogen?", "25", 2, "2H₂(g) + O₂(g) → 2H₂O(l)"),
     num("Reacting volumes", "What volume of ammonia, in cm³, is made from 30 cm³ of hydrogen (with excess nitrogen)?", "20", 2, "N₂(g) + 3H₂(g) → 2NH₃(g)")
   ]);
@@ -10053,12 +10048,12 @@ QUESTION_BANK.add({
   ]);
 
   add("Catalysts and enzymes", [
-    mc("Catalysts", "What is a catalyst?", ["A substance that speeds up a reaction without being used up", "A reactant that is used up", "A substance that slows down a reaction", "A product of the reaction"], "A substance that speeds up a reaction without being used up"),
+    { section: "Catalysts", question: "Write the definition of \"catalyst\".", type: "explain", marks: 2, answer: "A catalyst is a substance that speeds up a reaction without being used up. It gives the reaction a pathway with a lower activation energy." },
     mc("Catalysts", "What happens to the mass of a catalyst during a reaction?", ["It stays the same", "It decreases", "It increases"], "It stays the same"),
     mc("Catalysts", "Does a catalyst appear in the balanced equation as a reactant?", ["No", "Yes"], "No"),
     mc("Catalysts", "Which catalyst speeds up the decomposition of hydrogen peroxide?", ["Manganese(IV) oxide", "Sodium chloride", "Copper sulfate solution only", "Iron in the Haber process"], "Manganese(IV) oxide"),
     mc("Catalysts", "Why are catalysts useful in industry?", ["Reactions can run fast enough at lower temperatures, saving energy and money", "They increase the yield of every reaction", "They are used up, so they are easy to remove", "They make products purer"], "Reactions can run fast enough at lower temperatures, saving energy and money"),
-    mc("Enzymes", "What are enzymes?", ["Biological catalysts", "Types of sugar", "Fats", "Minerals"], "Biological catalysts"),
+    { section: "Enzymes", question: "Write the definition of \"enzyme\".", type: "explain", marks: 1, answer: "An enzyme is a biological catalyst (a protein that speeds up reactions in living things)." },
     mc("Enzymes", "Enzymes in yeast are used in industry to make which product?", ["Alcoholic drinks", "Ammonia", "Plastics", "Steel"], "Alcoholic drinks"),
     mc("Enzymes", "Why does a reaction catalysed by an enzyme slow down at high temperatures?", ["The enzyme is denatured", "The particles move too slowly", "The enzyme is used up as a reactant", "The activation energy increases"], "The enzyme is denatured"),
     mc("Reaction profiles", "On a reaction profile, what does a catalyst change?", ["It lowers the activation energy", "It raises the energy of the products", "It changes the overall energy change", "It removes the products"], "It lowers the activation energy")
@@ -10101,7 +10096,7 @@ QUESTION_BANK.add({
   ]);
 
   add("Activation energy and reaction profiles", [
-    mc("Activation energy", "What is activation energy?", ["The minimum energy particles need to react when they collide", "The energy given out by a reaction", "The energy stored in the products", "The energy of a catalyst"], "The minimum energy particles need to react when they collide"),
+    { section: "Activation energy", question: "Write the definition of \"activation energy\".", type: "explain", marks: 1, answer: "Activation energy is the minimum energy that particles need when they collide in order to react." },
     mc("Reaction profiles", "On the reaction profile for an exothermic reaction, where are the products?", ["Lower than the reactants", "Higher than the reactants", "At the same level as the reactants", "At the top of the curve"], "Lower than the reactants"),
     mc("Reaction profiles", "On the reaction profile for an endothermic reaction, where are the products?", ["Higher than the reactants", "Lower than the reactants", "At the same level", "Below the x-axis"], "Higher than the reactants"),
     mc("Reaction profiles", "On a reaction profile, the activation energy is the difference between…", ["The reactants and the top of the curve", "The reactants and the products", "The products and the top of the curve", "The axis and the products"], "The reactants and the top of the curve"),
@@ -10113,8 +10108,8 @@ QUESTION_BANK.add({
 
   // ---------- Fuels and Earth Science ----------
   add("Crude oil, hydrocarbons and fractional distillation", [
-    mc("Crude oil", "What is crude oil?", ["A complex mixture of hydrocarbons", "A single compound", "A pure element", "A mixture of metals"], "A complex mixture of hydrocarbons"),
-    mc("Crude oil", "What is a hydrocarbon?", ["A compound made of hydrogen and carbon only", "A compound of hydrogen, carbon and oxygen", "Any fuel", "A mixture of hydrogen and carbon"], "A compound made of hydrogen and carbon only"),
+    { section: "Crude oil", question: "Write the definition of \"crude oil\".", type: "explain", marks: 1, answer: "Crude oil is a complex mixture of hydrocarbons, formed over millions of years from the remains of tiny sea organisms." },
+    { section: "Crude oil", question: "Write the definition of \"hydrocarbon\".", type: "explain", marks: 1, answer: "A hydrocarbon is a compound made of hydrogen and carbon atoms only." },
     mc("Crude oil", "Why is crude oil called a finite resource?", ["It is being used up much faster than it forms", "It is easy to find", "It can be made in a lab", "It is renewable"], "It is being used up much faster than it forms"),
     mc("Fractions", "Which fraction is used as fuel for aircraft?", ["Kerosene", "Bitumen", "Fuel oil", "Gases"], "Kerosene"),
     mc("Fractions", "Which fraction is used to surface roads?", ["Bitumen", "Petrol", "Kerosene", "Diesel oil"], "Bitumen"),
@@ -10172,7 +10167,7 @@ QUESTION_BANK.add({
   ]);
 
   add("Cracking", [
-    mc("Cracking", "What is cracking?", ["Breaking long-chain hydrocarbons into shorter, more useful ones", "Joining small molecules into polymers", "Separating crude oil into fractions", "Burning fuels"], "Breaking long-chain hydrocarbons into shorter, more useful ones"),
+    { section: "Cracking", question: "Write the definition of \"cracking\".", type: "explain", marks: 2, answer: "Cracking is breaking long-chain hydrocarbons down into shorter, more useful alkanes and alkenes, using a high temperature and a catalyst." },
     mc("Cracking", "What are the products of cracking?", ["Shorter alkanes and alkenes", "Only alkanes", "Carbon dioxide and water", "Hydrogen and carbon"], "Shorter alkanes and alkenes"),
     mc("Cracking", "Which conditions are used for cracking?", ["A high temperature and a catalyst", "A low temperature and water", "High pressure and no heat", "Electricity"], "A high temperature and a catalyst"),
     mc("Why crack", "Why is cracking needed?", ["There is more demand than supply for the shorter-chain fractions", "Long-chain fractions sell for more", "It makes crude oil", "It removes sulfur"], "There is more demand than supply for the shorter-chain fractions"),
@@ -10300,7 +10295,7 @@ QUESTION_BANK.add({
   ]);
 
   add("Addition polymers", [
-    mc("Polymers", "What is a monomer?", ["A small molecule that joins with others to make a polymer", "A long chain molecule", "A type of catalyst", "A polymer with one bond"], "A small molecule that joins with others to make a polymer"),
+    { section: "Polymers", question: "Write the definition of \"monomer\".", type: "explain", marks: 1, answer: "A monomer is a small molecule that can join with many others to make a polymer." },
     mc("Polymers", "Which monomer is used to make poly(ethene)?", ["Ethene", "Ethane", "Ethanol", "Propene"], "Ethene"),
     mc("Polymers", "What feature must a monomer have to form an addition polymer?", ["A C=C double bond", "An –OH group", "Only single bonds", "A metal atom"], "A C=C double bond"),
     mc("Polymers", "Which monomer is used to make PVC, poly(chloroethene)?", ["Chloroethene", "Ethene", "Chlorine", "Tetrafluoroethene"], "Chloroethene"),
@@ -10316,7 +10311,7 @@ QUESTION_BANK.add({
     mc("Condensation", "What else is made when a condensation polymer forms?", ["A small molecule such as water", "Nothing", "Oxygen", "Carbon dioxide"], "A small molecule such as water"),
     mc("Condensation", "How many functional groups does each monomer in a condensation polymer usually have?", ["Two", "One", "None", "Four"], "Two"),
     mc("Polyesters", "Which two types of monomer make a polyester?", ["A dicarboxylic acid and a diol", "Two alkenes", "An alkane and an alcohol", "An amino acid and a sugar"], "A dicarboxylic acid and a diol"),
-    mc("Polyesters", "What is a diol?", ["A molecule with two –OH groups", "A molecule with two C=C bonds", "An alcohol with two carbons", "A type of acid"], "A molecule with two –OH groups"),
+    { section: "Polyesters", question: "Write the definition of \"diol\".", type: "explain", marks: 1, answer: "A diol is a molecule with two –OH (alcohol) groups." },
     mc("Polyesters", "Which link joins the monomers in a polyester?", ["An ester link", "A C=C double bond", "An ionic bond", "A metallic bond"], "An ester link"),
     num("Polyesters", "How many water molecules are given off when 100 ester links form?", "100"),
     mc("Comparing", "How is condensation polymerisation different from addition polymerisation?", ["It usually involves two different monomers and gives off a small molecule", "It needs a C=C bond", "It makes only one product", "It doesn't need monomers"], "It usually involves two different monomers and gives off a small molecule"),
@@ -10334,7 +10329,7 @@ QUESTION_BANK.add({
     mc("Recycling", "Burning waste polymers can be useful because…", ["The energy released can generate electricity", "It makes oxygen", "It makes crude oil", "It reduces carbon dioxide"], "The energy released can generate electricity"),
     mc("Natural polymers", "Which of these is a natural polymer?", ["Starch", "PVC", "Poly(ethene)", "PTFE"], "Starch"),
     mc("Natural polymers", "Which of these polymers is found in plant cell walls?", ["Cellulose", "Poly(propene)", "Nylon", "Polyester"], "Cellulose"),
-    mc("Biodegradable", "What does biodegradable mean?", ["It can be broken down by microorganisms", "It can be recycled", "It dissolves in water", "It burns easily"], "It can be broken down by microorganisms"),
+    { section: "Biodegradable", question: "Write the definition of \"biodegradable\".", type: "explain", marks: 1, answer: "Biodegradable means it can be broken down by microorganisms." },
     ex("Recycling", "Give one advantage and one disadvantage of recycling plastic bottles instead of putting them in landfill.", "Advantage: it saves crude oil (a finite resource) and reduces landfill. Disadvantage: the bottles have to be collected, sorted and cleaned, which costs money and uses energy.")
   ]);
 
@@ -10407,7 +10402,7 @@ QUESTION_BANK.add({
     mc("Ceramics", "Which properties are typical of ceramics such as glass and clay?", ["Hard, brittle and good insulators", "Soft, flexible and good conductors", "Malleable and shiny", "Low melting points"], "Hard, brittle and good insulators"),
     mc("Polymers", "Which properties are typical of polymers?", ["Low density, flexible and electrical insulators", "Very dense and brittle", "Good electrical conductors", "Very high melting points"], "Low density, flexible and electrical insulators"),
     mc("Metals", "Which properties are typical of metals?", ["Good conductors of heat and electricity, and malleable", "Brittle and insulating", "Low density and soft", "Transparent"], "Good conductors of heat and electricity, and malleable"),
-    mc("Composites", "What is a composite material?", ["Two or more materials combined, with a reinforcement held in a matrix", "A pure element", "A type of alloy", "A single polymer"], "Two or more materials combined, with a reinforcement held in a matrix"),
+    { section: "Composites", question: "Write the definition of \"composite material\".", type: "explain", marks: 2, answer: "A composite is two or more materials combined: a reinforcement held in a matrix, giving properties that neither has alone." },
     mc("Composites", "Which of these is a composite?", ["Fibreglass", "Copper", "Glass", "Poly(ethene)"], "Fibreglass"),
     mc("Composites", "Which building material is a composite?", ["Reinforced concrete", "Brass", "Steel", "PVC"], "Reinforced concrete"),
     mc("Choosing", "Which material is best for a saucepan handle?", ["A heat-resistant polymer", "Copper", "Aluminium", "Glass"], "A heat-resistant polymer"),
