@@ -238,9 +238,11 @@
   .topic-list input { margin-top: 2px; }
   .topic-list small { display: block; margin-top: 2px; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
   .topic-list .empty { grid-column: 1 / -1; padding: 8px 2px; }
-  /* Plan my weeks: the schedule. Topics are chips in the new plan's colour; drag (or tap, then tap a day) to move them. */
-  .s-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 20px 0 10px; }
-  .planner-body .s-head h3 { margin: 0; }
+  /* Arrange days: a pop-up over Plan my weeks. Topics are chips in the new plan's colour; drag (or tap, then tap a day) to move them. */
+  .arrange-btn { width: 100%; margin-top: 22px; }
+  #schedOverlay { z-index: 55; }
+  .sched-planner .planner-body { padding-top: 16px; }
+  #schedReset { margin-right: auto; }
   .schedule { display: flex; flex-direction: column; gap: 4px; }
   .s-day {
     display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 46px; padding: 4px 6px 4px 2px;
@@ -249,7 +251,7 @@
   .s-day.new-week { margin-top: 10px; }
   .schedule.dragging .s-day, .schedule.moving .s-day { border-color: var(--line); }
   .s-day.over, .schedule.moving .s-day:hover { border-color: var(--pdot); background: var(--pbg); }
-  .s-out { margin-top: 14px; background: var(--white); border-color: var(--line); }
+  .s-out { margin-top: 14px; align-items: start; background: var(--white); border-color: var(--line); }
   .s-date { border: none; background: none; font: inherit; font-size: var(--fs-sm); color: var(--muted); text-align: left; padding: 6px 8px; border-radius: 6px; cursor: default; }
   .s-date b { color: var(--ink); font-weight: 600; }
   .schedule.moving .s-date, .schedule.moving .s-day { cursor: pointer; }
@@ -257,7 +259,7 @@
   .s-chip {
     display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 34px; padding: 4px 10px 4px 8px;
     border: 1.5px solid transparent; border-radius: 8px; background: var(--pbg); color: var(--pc);
-    font: inherit; font-size: 13px; font-weight: 600; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    font: inherit; font-size: 13px; font-weight: 600; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   }
   .s-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .s-chip svg { flex: none; }
@@ -376,6 +378,21 @@
     <div class="planner-foot">
       <button type="button" class="btn btn-line" id="planCancel">Cancel</button>
       <button type="button" class="btn btn-primary" id="planApply">Start plan</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="schedOverlay">
+  <div class="planner sched-planner" role="dialog" aria-modal="true" aria-labelledby="schedTitle">
+    <div class="planner-head">
+      <h2 id="schedTitle">Arrange days</h2>
+      <button type="button" class="icon-btn" id="schedClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="planner-body" id="schedBody"></div>
+    <div class="planner-foot">
+      <button type="button" class="btn btn-line" id="schedReset">Reset</button>
+      <button type="button" class="btn btn-primary" id="schedDone">Done</button>
     </div>
   </div>
 </div>
@@ -846,18 +863,27 @@ TelaDB.start("student").then(() => {
         <div><label class="p-label" for="pExisting">Days other plans already use</label><select id="pExisting">${options(EXISTING, prefs.existing)}</select></div>
       </div>
 
-      <div id="pSchedule"></div>`;
+      <button type="button" class="btn btn-line arrange-btn" id="pArrange">Arrange days</button>`;
     renderPreview();
   }
 
-  // The schedule the choices make, one row per study day. Topics can be dragged (or tapped, then a day tapped) onto
-  // any day, or into "Not in plan"; Start plan is greyed out when nothing would be added.
-  const GRIP = `<svg class="grip" width="8" height="12" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg>`;
-  const PIN = `<svg class="pin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 3 4H7l3-4z"/></svg>`;
+  // Start plan is greyed out when the choices would add nothing (and so is Arrange days, with no study days).
   function renderPreview() {
     const r = buildPlan();
     $("planApply").disabled = !r.added;
+    $("pArrange").disabled = !r.dates.length;
+    if ($("schedOverlay").classList.contains("open")) renderSchedule(r);
+  }
+
+  // ---------- "Arrange days": its own pop-up over Plan my weeks, showing the schedule the choices make, one row per
+  // study day. Topics can be dragged (on a phone: press and hold, then drag) or tapped and then a day tapped, onto any
+  // day or into "Not in plan". It's only drawn while open, so ticking topics in the panel stays quick.
+  const GRIP = `<svg class="grip" width="8" height="12" viewBox="0 0 8 12" fill="currentColor" aria-hidden="true"><circle cx="2" cy="2" r="1.1"/><circle cx="6" cy="2" r="1.1"/><circle cx="2" cy="6" r="1.1"/><circle cx="6" cy="6" r="1.1"/><circle cx="2" cy="10" r="1.1"/><circle cx="6" cy="10" r="1.1"/></svg>`;
+  const PIN = `<svg class="pin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5M9 3h6l-1 6 3 4H7l3-4z"/></svg>`;
+  function renderSchedule(r = buildPlan()) {
     const c = PLAN_COLOURS[newColour] || PLAN_COLOURS[0];
+    $("schedReset").disabled = !pins.size;
+    $("schedDone").disabled = !r.added;
     const chip = t => {
       const p = pins.get(norm(t)), pinned = p === OUT || r.dates.includes(p), m = !!moving && norm(moving) === norm(t);
       return `<button type="button" class="s-chip${pinned ? " pinned" : ""}" data-chip="${esc(t)}" aria-pressed="${m}"
@@ -871,8 +897,7 @@ TelaDB.start("student").then(() => {
           <b>${d.toLocaleDateString(undefined, { weekday: "short" })}</b> ${d.toLocaleDateString(undefined, { day: "numeric", month: "short" })}</button>
         <div class="s-chips">${list.map(chip).join("")}</div></div>`;
     };
-    $("pSchedule").innerHTML = !r.dates.length ? "" : `
-      <div class="s-head"><h3>Schedule</h3>${pins.size ? `<button type="button" class="link-btn" data-unpin>Reset</button>` : ""}</div>
+    $("schedBody").innerHTML = `
       <div class="schedule${moving ? " moving" : ""}" style="--pc:${c.text};--pbg:${c.bg};--pdot:${c.dot}">
         ${r.dates.map(day).join("")}
         <div class="s-day s-out" data-drop="${OUT}">
@@ -880,14 +905,29 @@ TelaDB.start("student").then(() => {
           <div class="s-chips">${r.left.map(chip).join("")}</div></div>
       </div>`;
   }
+  function openSchedule() {
+    moving = null;
+    renderSchedule();
+    $("schedOverlay").classList.add("open");
+    $("planOverlay").inert = true;
+    $("schedBody").scrollTop = 0;
+    $("schedClose").focus();
+  }
+  function closeSchedule() {
+    moving = null;
+    $("schedOverlay").classList.remove("open");
+    $("planOverlay").inert = false;
+    renderPreview();
+    $("pArrange").focus();
+  }
   // Redraws the schedule with every topic gliding from where it was to where it now is, rather than jumping.
   // (landing: a topic that isn't animated here because the dragged copy flies into its place instead)
   const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function glide(change, landing) {
-    const before = new Map([...$("pSchedule").querySelectorAll(".s-chip")].map(c => [norm(c.dataset.chip), c.getBoundingClientRect()]));
+    const before = new Map([...$("schedBody").querySelectorAll(".s-chip")].map(c => [norm(c.dataset.chip), c.getBoundingClientRect()]));
     change();
     if (calm()) return;
-    $("pSchedule").querySelectorAll(".s-chip").forEach(c => {
+    $("schedBody").querySelectorAll(".s-chip").forEach(c => {
       const a = before.get(norm(c.dataset.chip)), b = c.getBoundingClientRect();
       if (landing && norm(c.dataset.chip) === norm(landing)) return;
       if (!a) { c.animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease-out" }); return; }
@@ -897,52 +937,65 @@ TelaDB.start("student").then(() => {
   }
   function moveTo(title, k, landing) {
     glide(() => { pins.set(norm(title), k); moving = null; renderPreview(); }, landing);
-    const again = $("pSchedule").querySelector(`[data-chip="${CSS.escape(title)}"]`);
+    const again = $("schedBody").querySelector(`[data-chip="${CSS.escape(title)}"]`);
     if (again) again.focus({ preventScroll: true });
   }
 
-  // Dragging a topic: pointer events (mouse, pen and touch alike). A press that doesn't move counts as a tap.
+  // Dragging a topic, with pointer events. A mouse or pen drags as soon as it moves; a finger has to press and hold
+  // first, so a quick swipe over the topics still scrolls. A press that doesn't move counts as a tap.
   let drag = null, dropped = false;
-  $("plannerBody").addEventListener("pointerdown", e => {
+  $("schedBody").addEventListener("pointerdown", e => {
     dropped = false;
     const chip = e.target.closest(".s-chip");
     if (!chip || e.button) return;
-    drag = { chip, title: chip.dataset.chip, x: e.clientX, y: e.clientY, ghost: null, over: null };
+    drag = { chip, title: chip.dataset.chip, x: e.clientX, y: e.clientY, ghost: null, over: null, touch: e.pointerType === "touch" };
+    if (drag.touch) {
+      const d = drag;
+      d.hold = setTimeout(() => { if (drag === d) { pickUp(); navigator.vibrate?.(10); } }, 250);
+    }
   });
+  function pickUp() {
+    const b = drag.chip.getBoundingClientRect();
+    drag.dx = drag.x - b.left; drag.dy = drag.y - b.top;
+    drag.ghost = drag.chip.cloneNode(true);
+    drag.ghost.classList.add("s-ghost");
+    drag.ghost.style.cssText = `width:${b.width}px;left:${b.left}px;top:${b.top}px;` + $("schedBody").querySelector(".schedule").getAttribute("style");
+    document.body.appendChild(drag.ghost);
+    if (!calm()) drag.ghost.animate([{ transform: "none", boxShadow: "none" }, { transform: "rotate(-2deg)" }], { duration: 140, easing: "ease-out" });
+    drag.chip.classList.add("s-dragging");
+    $("schedBody").querySelector(".schedule").classList.add("dragging");
+  }
   document.addEventListener("pointermove", e => {
     if (!drag) return;
     if (!drag.ghost) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
-      const b = drag.chip.getBoundingClientRect();
-      drag.dx = drag.x - b.left; drag.dy = drag.y - b.top;
-      drag.ghost = drag.chip.cloneNode(true);
-      drag.ghost.classList.add("s-ghost");
-      drag.ghost.style.cssText = `width:${b.width}px;` + $("pSchedule").querySelector(".schedule").getAttribute("style");
-      document.body.appendChild(drag.ghost);
-      if (!calm()) drag.ghost.animate([{ transform: "none", boxShadow: "none" }, { transform: "rotate(-2deg)" }], { duration: 140, easing: "ease-out" });
-      drag.chip.classList.add("s-dragging");
-      $("pSchedule").querySelector(".schedule").classList.add("dragging");
+      if (drag.touch) { clearTimeout(drag.hold); drag = null; return; }   // (moved before the hold: it's a scroll)
+      pickUp();
     }
     e.preventDefault();
     drag.ghost.style.left = e.clientX - drag.dx + "px";
     drag.ghost.style.top = e.clientY - drag.dy + "px";
     const over = document.elementFromPoint(e.clientX, e.clientY)?.closest(".s-day");
     if (over !== drag.over) { drag.over?.classList.remove("over"); over?.classList.add("over"); drag.over = over; }
-    // Near the top or bottom of the panel, it scrolls.
-    const body = $("plannerBody").getBoundingClientRect();
-    if (e.clientY < body.top + 40) $("plannerBody").scrollTop -= 12;
-    else if (e.clientY > body.bottom - 40) $("plannerBody").scrollTop += 12;
+    // Near the top or bottom of the pop-up, it scrolls.
+    const body = $("schedBody").getBoundingClientRect();
+    if (e.clientY < body.top + 40) $("schedBody").scrollTop -= 12;
+    else if (e.clientY > body.bottom - 40) $("schedBody").scrollTop += 12;
   }, { passive: false });
+  // Once a finger has picked a topic up, it moves the topic, not the page.
+  $("schedBody").addEventListener("touchmove", e => { if (drag && drag.ghost) e.preventDefault(); }, { passive: false });
+  $("schedBody").addEventListener("contextmenu", e => { if (e.target.closest(".s-chip")) e.preventDefault(); });
   function endDrag(drop) {
     if (!drag) return;
-    const { ghost, over, title } = drag;
+    const { ghost, over, title, hold } = drag;
+    clearTimeout(hold);
     drag = null;
     if (!ghost) return;   // (a tap: the click handler picks the topic up)
     dropped = true; setTimeout(() => dropped = false);   // (so the click that follows the drop doesn't also pick the topic up)
     if (drop && over) moveTo(title, over.dataset.drop, title);
     else glide(renderPreview, title);
     // The dragged copy settles into the topic's new place, then hands over to it.
-    const chip = $("pSchedule").querySelector(`[data-chip="${CSS.escape(title)}"]`);
+    const chip = $("schedBody").querySelector(`[data-chip="${CSS.escape(title)}"]`);
     if (!chip || calm()) { ghost.remove(); return; }
     const g = ghost.getBoundingClientRect(), b = chip.getBoundingClientRect();
     chip.style.opacity = "0";
@@ -956,6 +1009,25 @@ TelaDB.start("student").then(() => {
   }
   document.addEventListener("pointerup", () => endDrag(true));
   document.addEventListener("pointercancel", () => endDrag(false));
+
+  // Tap a topic to pick it up, then a day to put it there (tapping it again puts it down).
+  $("schedBody").addEventListener("click", e => {
+    if (dropped) { dropped = false; return; }
+    const chip = e.target.closest(".s-chip");
+    if (chip) {
+      const t = chip.dataset.chip;
+      moving = moving && norm(moving) === norm(t) ? null : t;
+      renderSchedule();
+      $("schedBody").querySelector(`[data-chip="${CSS.escape(t)}"]`).focus({ preventScroll: true });
+      return;
+    }
+    const target = e.target.closest("[data-drop]");
+    if (target && moving) moveTo(moving, target.dataset.drop);
+  });
+  $("schedReset").addEventListener("click", () => { glide(() => { pins = new Map(); moving = null; renderPreview(); }); $("schedDone").focus(); });
+  $("schedDone").addEventListener("click", closeSchedule);
+  $("schedClose").addEventListener("click", closeSchedule);
+  $("schedOverlay").addEventListener("click", e => { if (e.target === $("schedOverlay")) closeSchedule(); });
 
   function openPlanner() {
     prefs = { ...defaults(), ...(TelaDB.kvGet(PREFS_KEY) || {}) };
@@ -984,7 +1056,13 @@ TelaDB.start("student").then(() => {
     if (e.key !== "Escape" || !$("planOverlay").classList.contains("open")) return;
     // Escape closes an open date picker first, then the panel.
     if ($("pStartPop") && !$("pStartPop").hidden) { e.stopPropagation(); closeDatePop(true); return; }
-    if (moving) { const t = moving; moving = null; renderPreview(); $("pSchedule").querySelector(`[data-chip="${CSS.escape(t)}"]`)?.focus(); return; }
+    // In Arrange days, Escape puts down a picked-up topic, or else closes Arrange days.
+    if ($("schedOverlay").classList.contains("open")) {
+      e.stopPropagation();
+      if (!moving) return closeSchedule();
+      const t = moving; moving = null; renderSchedule(); $("schedBody").querySelector(`[data-chip="${CSS.escape(t)}"]`)?.focus();
+      return;
+    }
     if (!document.querySelector(".dd-list")) closePlanner();
   }, true);   // (before the drop-down's own handler, so Escape closes an open list first, not the whole panel)
   // ---------- The Start date: the site's own date picker (a drop-down button and a month of days) instead of the browser's.
@@ -1047,19 +1125,7 @@ TelaDB.start("student").then(() => {
   });
 
   $("plannerBody").addEventListener("click", e => {
-    // The schedule: tap a topic to pick it up, then a day to put it there (tapping it again puts it down).
-    if (dropped) { dropped = false; return; }
-    const sChip = e.target.closest(".s-chip");
-    if (sChip) {
-      const t = sChip.dataset.chip;
-      moving = moving && norm(moving) === norm(t) ? null : t;
-      renderPreview();
-      $("pSchedule").querySelector(`[data-chip="${CSS.escape(t)}"]`).focus({ preventScroll: true });
-      return;
-    }
-    const target = e.target.closest("#pSchedule [data-drop]");
-    if (target && moving) { moveTo(moving, target.dataset.drop); return; }
-    if (e.target.closest("[data-unpin]")) { glide(() => { pins = new Map(); moving = null; renderPreview(); }); $("pSchedule").querySelector("h3").scrollIntoView({ block: "nearest" }); return; }
+    if (e.target.closest("#pArrange")) { openSchedule(); return; }
     if (e.target.closest("#pStart")) { $("pStartPop").hidden ? openDatePop() : closeDatePop(true); return; }
     const nav = e.target.closest("[data-dp]");
     if (nav) {
