@@ -10199,6 +10199,213 @@ QUESTION_BANK.add({
   ]);
 })();
 
+/* ---------------------------------------------------------------------
+   MORE CHEMISTRY (set 5, December 2026): Separate Chemistry 2. Original
+   questions for Edexcel 1CH0; condensation polymers are Higher only.
+   --------------------------------------------------------------------- */
+(() => {
+  const add = (topic, questions) => QUESTION_BANK.add({ topic, title: topic, type: "choice", questionsPerSet: 10, questions });
+  const mc = (section, question, options, answer, marks = 1) => ({ section, question, marks, options, answer });
+  const num = (section, question, answer, marks = 1, text) => ({ section, ...(text ? { text } : {}), question, type: "number", marks, answer });
+  const word = (section, question, answer) => ({ section, question, type: "word", marks: 1, answer });
+  const ex = (section, question, answer, marks = 2) => ({ section, question, type: "explain", marks, answer });
+  const steps = (section, question, list) => ({ section, question, type: "sequence", marks: 2, steps: list });
+
+  add("Flame tests and tests for metal ions", [
+    mc("Flame tests", "What colour flame do sodium ions give?", ["Yellow", "Lilac", "Red", "Blue-green"], "Yellow"),
+    mc("Flame tests", "What colour flame do copper(II) ions give?", ["Blue-green", "Yellow", "Lilac", "Orange-red"], "Blue-green"),
+    mc("Flame tests", "What colour flame do lithium ions give?", ["Red", "Lilac", "Yellow", "Green"], "Red"),
+    mc("Flame tests", "What colour flame do calcium ions give?", ["Orange-red", "Lilac", "Blue-green", "Yellow"], "Orange-red"),
+    mc("Flame tests", "Why is the nichrome wire dipped in hydrochloric acid before a flame test?", ["To clean it, so no other ions affect the colour", "To make the flame hotter", "To dissolve the sample", "To stop the wire melting"], "To clean it, so no other ions affect the colour"),
+    mc("Hydroxide tests", "Sodium hydroxide solution is added to a solution of copper(II) ions. What forms?", ["A blue precipitate", "A green precipitate", "A brown precipitate", "A white precipitate"], "A blue precipitate"),
+    mc("Hydroxide tests", "Sodium hydroxide solution gives a green precipitate. Which ion is present?", ["Iron(II), Fe²⁺", "Iron(III), Fe³⁺", "Copper(II), Cu²⁺", "Calcium, Ca²⁺"], "Iron(II), Fe²⁺"),
+    mc("Hydroxide tests", "Sodium hydroxide solution gives a brown precipitate. Which ion is present?", ["Iron(III), Fe³⁺", "Iron(II), Fe²⁺", "Aluminium, Al³⁺", "Copper(II), Cu²⁺"], "Iron(III), Fe³⁺"),
+    mc("Hydroxide tests", "A white precipitate forms with sodium hydroxide and dissolves when more is added. Which ion is present?", ["Aluminium, Al³⁺", "Calcium, Ca²⁺", "Copper(II), Cu²⁺", "Iron(II), Fe²⁺"], "Aluminium, Al³⁺"),
+    mc("Ammonium ions", "How do you test for ammonium ions?", ["Warm with sodium hydroxide; the gas turns damp red litmus blue", "Add silver nitrate; a white precipitate forms", "Do a flame test; it gives a lilac flame", "Add acid; it fizzes"], "Warm with sodium hydroxide; the gas turns damp red litmus blue")
+  ]);
+
+  add("Tests for negative ions (anions)", [
+    mc("Carbonates", "How do you test for carbonate ions?", ["Add dilute acid and bubble the gas through limewater", "Add silver nitrate", "Add barium chloride", "Do a flame test"], "Add dilute acid and bubble the gas through limewater"),
+    mc("Carbonates", "What shows that carbonate ions are present?", ["Fizzing, and the gas turns limewater milky", "A white precipitate with silver nitrate", "A yellow flame", "A brown precipitate"], "Fizzing, and the gas turns limewater milky"),
+    mc("Sulfates", "Which reagents test for sulfate ions?", ["Dilute hydrochloric acid, then barium chloride solution", "Dilute nitric acid, then silver nitrate solution", "Sodium hydroxide solution", "Limewater"], "Dilute hydrochloric acid, then barium chloride solution"),
+    mc("Sulfates", "What is seen if sulfate ions are present?", ["A white precipitate", "A cream precipitate", "A blue precipitate", "Fizzing"], "A white precipitate"),
+    mc("Halides", "Which reagents test for halide ions?", ["Dilute nitric acid, then silver nitrate solution", "Dilute hydrochloric acid, then barium chloride solution", "Sodium hydroxide solution", "Limewater"], "Dilute nitric acid, then silver nitrate solution"),
+    mc("Halides", "What colour precipitate do chloride ions give with silver nitrate?", ["White", "Cream", "Yellow", "Blue"], "White"),
+    mc("Halides", "What colour precipitate do bromide ions give with silver nitrate?", ["Cream", "White", "Yellow", "Green"], "Cream"),
+    mc("Halides", "What colour precipitate do iodide ions give with silver nitrate?", ["Yellow", "White", "Cream", "Brown"], "Yellow"),
+    mc("Halides", "Why isn't hydrochloric acid used to acidify the sample in the halide test?", ["It contains chloride ions, which would give a precipitate", "It is too weak", "It reacts with silver to make a gas", "It changes the colour of the flame"], "It contains chloride ions, which would give a precipitate"),
+    mc("Acidifying", "Why is acid added first in the sulfate and halide tests?", ["To remove carbonate ions, which would also form a precipitate", "To speed up the reaction", "To make the precipitate dissolve", "To change the colour"], "To remove carbonate ions, which would also form a precipitate")
+  ]);
+
+  add("Core practical: identifying the ions in unknown salts", [
+    mc("Results", "A salt gives a lilac flame and a white precipitate with acidified silver nitrate. What is it?", ["Potassium chloride", "Sodium chloride", "Potassium iodide", "Lithium bromide"], "Potassium chloride", 2),
+    mc("Results", "A salt gives a yellow flame and a white precipitate with acidified barium chloride. What is it?", ["Sodium sulfate", "Sodium chloride", "Potassium sulfate", "Sodium carbonate"], "Sodium sulfate", 2),
+    mc("Results", "A salt solution gives a blue precipitate with sodium hydroxide and a cream precipitate with acidified silver nitrate. What is it?", ["Copper(II) bromide", "Copper(II) chloride", "Iron(II) bromide", "Iron(III) bromide"], "Copper(II) bromide", 2),
+    mc("Results", "A salt solution gives a green precipitate with sodium hydroxide and a white precipitate with acidified barium chloride. What is it?", ["Iron(II) sulfate", "Iron(III) sulfate", "Copper(II) sulfate", "Iron(II) chloride"], "Iron(II) sulfate", 2),
+    mc("Results", "A solid salt fizzes with dilute acid, and the gas turns limewater milky. It gives a red flame. What is it?", ["Lithium carbonate", "Lithium chloride", "Calcium carbonate", "Sodium carbonate"], "Lithium carbonate", 2),
+    mc("Results", "A salt gives a brown precipitate with sodium hydroxide and a cream precipitate with acidified silver nitrate. What is it?", ["Iron(III) bromide", "Iron(II) bromide", "Iron(III) chloride", "Copper(II) bromide"], "Iron(III) bromide", 2),
+    mc("Method", "Why is only a few drops of sodium hydroxide added at first?", ["So you can see whether the precipitate dissolves in excess later", "To save chemicals", "To stop it fizzing", "To keep it cold"], "So you can see whether the precipitate dissolves in excess later"),
+    mc("Safety", "Why are eye goggles worn when using sodium hydroxide solution?", ["It is corrosive and can damage eyes", "It is flammable", "It gives off toxic gas", "It is radioactive"], "It is corrosive and can damage eyes"),
+    mc("Method", "In the ammonium test, why is the litmus paper dampened?", ["Ammonia gas needs to dissolve in water to change its colour", "To stop it burning", "To clean it", "So it sticks to the tube"], "Ammonia gas needs to dissolve in water to change its colour"),
+    ex("Method", "Describe how to show that a solution contains sulfate ions.", "Add a few drops of dilute hydrochloric acid, then a few drops of barium chloride solution. A white precipitate (of barium sulfate) shows sulfate ions are present.")
+  ]);
+
+  add("Instrumental analysis and flame photometry", [
+    mc("Instrumental methods", "Which is an advantage of instrumental methods over chemical tests?", ["They are faster, more accurate and more sensitive", "They need no equipment", "They are always cheaper", "They work without a sample"], "They are faster, more accurate and more sensitive"),
+    mc("Instrumental methods", "What does 'sensitive' mean for an instrumental method?", ["It can detect very small amounts of a substance", "It breaks easily", "It only works on solids", "It is easy to use"], "It can detect very small amounts of a substance"),
+    mc("Instrumental methods", "What is a disadvantage of instrumental methods?", ["The equipment is expensive and needs training to use", "They are very slow", "They are less accurate", "They use large samples"], "The equipment is expensive and needs training to use"),
+    mc("Flame photometry", "What two things can a flame photometer tell you about metal ions in a solution?", ["Which ions are present and their concentration", "Only their colour", "Only their mass", "Their melting point and density"], "Which ions are present and their concentration"),
+    mc("Flame photometry", "Why can a flame test fail to identify the ions in a mixture?", ["One colour can hide another", "Mixtures don't burn", "The wire melts", "Mixtures have no ions"], "One colour can hide another"),
+    mc("Flame photometry", "What does a flame photometer measure to find the concentration?", ["The intensity of the light given out", "The temperature of the flame", "The mass of the sample", "The size of the flame"], "The intensity of the light given out"),
+    mc("Calibration", "How is a calibration curve made?", ["Measure solutions of known concentration and plot reading against concentration", "Measure one unknown sample many times", "Weigh the samples", "Heat the solutions to dryness"], "Measure solutions of known concentration and plot reading against concentration"),
+    num("Calibration", "On a straight-line calibration graph through zero, a reading of 20 matches 0.4 g dm⁻³. A sample gives a reading of 30. What is its concentration in g dm⁻³?", "0.6", 2),
+    num("Calibration", "On a straight-line calibration graph through zero, a reading of 50 matches 10 mg dm⁻³. What concentration, in mg dm⁻³, gives a reading of 15?", "3", 2),
+    mc("Spectra", "Why does each metal ion give its own pattern of lines in a spectrum?", ["Each ion gives out light of particular wavelengths", "Each ion has a different mass", "Each ion burns at a different temperature", "Each ion is a different size"], "Each ion gives out light of particular wavelengths")
+  ]);
+
+  add("Alkanes and alkenes", [
+    mc("Alkenes", "What is the general formula of the alkenes?", ["CₙH₂ₙ", "CₙH₂ₙ₊₂", "CₙH₂ₙ₋₂", "CₙHₙ"], "CₙH₂ₙ"),
+    mc("Alkenes", "What is the functional group of the alkenes?", ["A carbon–carbon double bond, C=C", "–OH", "–COOH", "A carbon–hydrogen bond"], "A carbon–carbon double bond, C=C"),
+    mc("Alkenes", "What is the formula of ethene?", ["C₂H₄", "C₂H₆", "C₃H₆", "CH₄"], "C₂H₄"),
+    mc("Alkenes", "What is the formula of propene?", ["C₃H₆", "C₃H₈", "C₂H₄", "C₄H₈"], "C₃H₆"),
+    num("Alkenes", "An alkene has 4 carbon atoms. How many hydrogen atoms does it have?", "8"),
+    mc("Alkenes", "Why are alkenes described as unsaturated?", ["They contain a C=C double bond", "They contain only single bonds", "They are dissolved in water", "They don't burn"], "They contain a C=C double bond"),
+    mc("Comparing", "Which of these is an alkane?", ["C₅H₁₂", "C₅H₁₀", "C₂H₄", "C₃H₆"], "C₅H₁₂"),
+    mc("Comparing", "Which of these is an alkene?", ["C₄H₈", "C₄H₁₀", "CH₄", "C₂H₆"], "C₄H₈"),
+    word("Naming", "What is the name of the alkane with three carbon atoms?", "propane"),
+    mc("Comparing", "What are the products when an alkene burns completely?", ["Carbon dioxide and water", "Carbon monoxide only", "Hydrogen and carbon", "Water only"], "Carbon dioxide and water")
+  ]);
+
+  add("Reactions of alkenes and the bromine water test", [
+    mc("Bromine water", "What colour is bromine water?", ["Orange", "Colourless", "Purple", "Blue"], "Orange"),
+    mc("Bromine water", "Bromine water is shaken with an alkane. What happens?", ["It stays orange", "It turns colourless", "It turns blue", "A precipitate forms"], "It stays orange"),
+    mc("Addition", "What type of reaction happens between ethene and bromine?", ["Addition", "Displacement", "Neutralisation", "Decomposition"], "Addition"),
+    mc("Addition", "What is the product when ethene reacts with bromine?", ["Dibromoethane", "Bromoethene", "Ethane", "Hydrogen bromide"], "Dibromoethane"),
+    mc("Addition", "Which equation shows ethene reacting with bromine?", ["C₂H₄ + Br₂ → C₂H₄Br₂", "C₂H₄ + Br₂ → C₂H₃Br + HBr", "C₂H₆ + Br₂ → C₂H₅Br + HBr", "C₂H₄ + 2Br₂ → C₂Br₄ + 2H₂"], "C₂H₄ + Br₂ → C₂H₄Br₂", 2),
+    mc("Addition", "In an addition reaction with bromine, what happens to the C=C double bond?", ["It becomes a single bond", "It becomes a triple bond", "It stays the same", "It breaks the molecule into two"], "It becomes a single bond"),
+    mc("Addition", "Why don't alkanes react with bromine water in the same way?", ["They have no C=C double bond", "They are liquids", "They are too reactive", "They contain oxygen"], "They have no C=C double bond"),
+    mc("Combustion", "Why do alkenes often burn with a smokier flame than alkanes?", ["They are more likely to burn incompletely", "They contain oxygen", "They burn at a lower temperature", "They contain sulfur"], "They are more likely to burn incompletely"),
+    ex("Bromine water", "Describe how to tell apart two gases, one an alkane and one an alkene, using bromine water.", "Bubble each gas through (or shake it with) orange bromine water. The alkene turns it colourless; the alkane leaves it orange.")
+  ]);
+
+  add("Addition polymers", [
+    mc("Polymers", "What is a monomer?", ["A small molecule that joins with others to make a polymer", "A long chain molecule", "A type of catalyst", "A polymer with one bond"], "A small molecule that joins with others to make a polymer"),
+    mc("Polymers", "Which monomer is used to make poly(ethene)?", ["Ethene", "Ethane", "Ethanol", "Propene"], "Ethene"),
+    mc("Polymers", "What feature must a monomer have to form an addition polymer?", ["A C=C double bond", "An –OH group", "Only single bonds", "A metal atom"], "A C=C double bond"),
+    mc("Polymers", "Which monomer is used to make PVC, poly(chloroethene)?", ["Chloroethene", "Ethene", "Chlorine", "Tetrafluoroethene"], "Chloroethene"),
+    mc("Polymers", "Which polymer is made from propene?", ["Poly(propene)", "Poly(ethene)", "PVC", "PTFE"], "Poly(propene)"),
+    mc("Uses", "Why is PTFE used to coat non-stick pans?", ["It is slippery and resists heat", "It conducts electricity", "It dissolves in water", "It is very hard"], "It is slippery and resists heat"),
+    mc("Uses", "Why is PVC used for window frames and water pipes?", ["It is tough and doesn't rot", "It is a good conductor", "It is very flexible and stretchy", "It melts at room temperature"], "It is tough and doesn't rot"),
+    mc("Uses", "Why is poly(ethene) used for plastic bags?", ["It is flexible, cheap and waterproof", "It is very hard", "It conducts heat", "It is biodegradable"], "It is flexible, cheap and waterproof"),
+    mc("Addition polymerisation", "In addition polymerisation, what else is made besides the polymer?", ["Nothing", "Water", "Hydrogen", "Carbon dioxide"], "Nothing"),
+    num("Addition polymerisation", "A poly(ethene) molecule is made from 5000 ethene molecules. How many carbon atoms does it contain?", "10000")
+  ]);
+
+  add("Condensation polymers", [
+    mc("Condensation", "What else is made when a condensation polymer forms?", ["A small molecule such as water", "Nothing", "Oxygen", "Carbon dioxide"], "A small molecule such as water"),
+    mc("Condensation", "How many functional groups does each monomer in a condensation polymer usually have?", ["Two", "One", "None", "Four"], "Two"),
+    mc("Polyesters", "Which two types of monomer make a polyester?", ["A dicarboxylic acid and a diol", "Two alkenes", "An alkane and an alcohol", "An amino acid and a sugar"], "A dicarboxylic acid and a diol"),
+    mc("Polyesters", "What is a diol?", ["A molecule with two –OH groups", "A molecule with two C=C bonds", "An alcohol with two carbons", "A type of acid"], "A molecule with two –OH groups"),
+    mc("Polyesters", "Which link joins the monomers in a polyester?", ["An ester link", "A C=C double bond", "An ionic bond", "A metallic bond"], "An ester link"),
+    num("Polyesters", "How many water molecules are given off when 100 ester links form?", "100"),
+    mc("Comparing", "How is condensation polymerisation different from addition polymerisation?", ["It usually involves two different monomers and gives off a small molecule", "It needs a C=C bond", "It makes only one product", "It doesn't need monomers"], "It usually involves two different monomers and gives off a small molecule"),
+    mc("Natural polymers", "Which monomers make up proteins?", ["Amino acids", "Sugars", "Nucleotides", "Fatty acids"], "Amino acids"),
+    mc("Natural polymers", "Which natural polymers are made from sugars?", ["Starch and cellulose", "Proteins", "DNA", "Poly(ethene)"], "Starch and cellulose"),
+    mc("Natural polymers", "What are the monomers that make up DNA?", ["Nucleotides", "Amino acids", "Glucose", "Ethene"], "Nucleotides")
+  ]);
+
+  add("Problems with polymers, recycling and natural polymers", [
+    mc("Problems", "Why do most plastics cause problems in landfill?", ["They are not biodegradable, so they last for a very long time", "They rot too fast", "They dissolve in rain", "They are too heavy"], "They are not biodegradable, so they last for a very long time"),
+    mc("Problems", "Why can burning plastics be a problem?", ["It can release toxic gases", "It makes them biodegradable", "It needs no oxygen", "It makes new crude oil"], "It can release toxic gases"),
+    mc("Problems", "Most polymers are made from crude oil. Why is this a problem?", ["Crude oil is a finite resource", "Crude oil is renewable", "Crude oil is too pure", "Crude oil can't be burned"], "Crude oil is a finite resource"),
+    mc("Recycling", "What is a benefit of recycling polymers?", ["Less crude oil is used and less waste goes to landfill", "It is free", "It makes polymers biodegradable", "It needs no sorting"], "Less crude oil is used and less waste goes to landfill"),
+    mc("Recycling", "Why can recycling polymers be difficult?", ["Different polymers must be collected and sorted first", "Polymers can't be melted", "Polymers dissolve in water", "Polymers are all the same"], "Different polymers must be collected and sorted first"),
+    mc("Recycling", "Burning waste polymers can be useful because…", ["The energy released can generate electricity", "It makes oxygen", "It makes crude oil", "It reduces carbon dioxide"], "The energy released can generate electricity"),
+    mc("Natural polymers", "Which of these is a natural polymer?", ["Starch", "PVC", "Poly(ethene)", "PTFE"], "Starch"),
+    mc("Natural polymers", "Which of these polymers is found in plant cell walls?", ["Cellulose", "Poly(propene)", "Nylon", "Polyester"], "Cellulose"),
+    mc("Biodegradable", "What does biodegradable mean?", ["It can be broken down by microorganisms", "It can be recycled", "It dissolves in water", "It burns easily"], "It can be broken down by microorganisms"),
+    ex("Recycling", "Give one advantage and one disadvantage of recycling plastic bottles instead of putting them in landfill.", "Advantage: it saves crude oil (a finite resource) and reduces landfill. Disadvantage: the bottles have to be collected, sorted and cleaned, which costs money and uses energy.")
+  ]);
+
+  add("Alcohols", [
+    mc("Alcohols", "What is the functional group of the alcohols?", ["–OH", "–COOH", "C=C", "–NH₂"], "–OH"),
+    mc("Alcohols", "What is the formula of ethanol?", ["C₂H₅OH", "CH₃OH", "C₃H₇OH", "CH₃COOH"], "C₂H₅OH"),
+    mc("Alcohols", "What is the formula of methanol?", ["CH₃OH", "C₂H₅OH", "CH₄", "HCOOH"], "CH₃OH"),
+    word("Alcohols", "What is the name of the alcohol C₃H₇OH?", "propanol"),
+    word("Alcohols", "What is the name of the alcohol with four carbon atoms?", "butanol"),
+    mc("Reactions", "What are the products when ethanol burns completely?", ["Carbon dioxide and water", "Carbon monoxide and hydrogen", "Ethanoic acid and water", "Ethene and water"], "Carbon dioxide and water"),
+    mc("Reactions", "When ethanol is oxidised, what is made?", ["Ethanoic acid", "Ethene", "Methanol", "Ethane"], "Ethanoic acid"),
+    mc("Uses", "Which is a use of ethanol?", ["As a fuel and a solvent", "As a fertiliser", "As a non-stick coating", "As a metal ore"], "As a fuel and a solvent"),
+    mc("Homologous series", "Neighbouring alcohols in the series differ by…", ["CH₂", "OH", "CH₃", "H₂O"], "CH₂"),
+    num("Counting atoms", "How many hydrogen atoms are in one molecule of propanol, C₃H₇OH?", "8")
+  ]);
+
+  add("Core practical: temperature rise from burning alcohols", [
+    mc("Method", "What is used to burn the alcohol?", ["A spirit burner", "A Bunsen burner", "An electric heater", "A crucible"], "A spirit burner"),
+    mc("Method", "Why is the spirit burner weighed before and after?", ["To find the mass of alcohol burned", "To check it isn't leaking", "To find the temperature", "To work out the volume of water"], "To find the mass of alcohol burned"),
+    mc("Method", "Why is the lid put back on the spirit burner straight after use?", ["To stop the alcohol evaporating before it is weighed", "To keep it warm", "To stop it reacting", "To keep the flame going"], "To stop the alcohol evaporating before it is weighed"),
+    mc("Fair test", "Which of these should be kept the same for each alcohol?", ["The mass of water and the distance from the flame", "The type of alcohol", "The temperature rise", "The mass of alcohol burned"], "The mass of water and the distance from the flame"),
+    mc("Errors", "Why is the temperature rise usually smaller than expected?", ["Heat is lost to the surroundings", "The thermometer is too accurate", "The alcohol is too pure", "The water is too cold"], "Heat is lost to the surroundings"),
+    mc("Errors", "How could heat losses be reduced?", ["Use a draught shield and a lid on the can", "Use a bigger flame", "Stir less", "Use a glass beaker instead of a metal can"], "Use a draught shield and a lid on the can"),
+    num("Results", "A burner weighs 85.40 g before and 84.60 g after. What mass of alcohol burned, in g?", "0.8"),
+    num("Results", "The water goes from 19 °C to 43 °C. What is the temperature rise in °C?", "24"),
+    num("Results", "Burning 0.8 g of alcohol raises the temperature by 24 °C. What is the temperature rise per gram of alcohol burned, in °C?", "30", 2),
+    mc("Trends", "As the alcohols get bigger (ethanol, propanol, butanol, pentanol), what generally happens to the energy released per gram?", ["It increases", "It decreases", "It stays the same"], "It increases")
+  ]);
+
+  add("Carboxylic acids", [
+    mc("Carboxylic acids", "What is the functional group of the carboxylic acids?", ["–COOH", "–OH", "C=C", "–CHO"], "–COOH"),
+    mc("Carboxylic acids", "What is the formula of ethanoic acid?", ["CH₃COOH", "C₂H₅OH", "HCOOH", "C₂H₅COOH"], "CH₃COOH"),
+    word("Carboxylic acids", "What is the name of the carboxylic acid with one carbon atom, HCOOH?", "methanoic acid"),
+    word("Carboxylic acids", "What is the name of the carboxylic acid with three carbon atoms?", "propanoic acid"),
+    mc("Carboxylic acids", "Which everyday substance contains ethanoic acid?", ["Vinegar", "Lemonade", "Salt", "Bleach"], "Vinegar"),
+    mc("Properties", "Are carboxylic acids strong or weak acids?", ["Weak", "Strong"], "Weak"),
+    mc("Reactions", "Ethanoic acid reacts with sodium carbonate. What are the products?", ["Sodium ethanoate, water and carbon dioxide", "Sodium ethanoate and hydrogen", "Ethanol and carbon dioxide", "Sodium hydroxide and ethanoic acid"], "Sodium ethanoate, water and carbon dioxide"),
+    mc("Reactions", "What would you see when ethanoic acid is added to calcium carbonate?", ["Fizzing", "A blue precipitate", "A colour change to pink", "Nothing"], "Fizzing"),
+    mc("Making them", "How are carboxylic acids made from alcohols?", ["By oxidation", "By reduction", "By cracking", "By polymerisation"], "By oxidation"),
+    mc("Properties", "Ethanoic acid has a pH of about 3. What does this tell you?", ["It is a weak acid, so it only partially dissociates", "It is a strong acid", "It is an alkali", "It is neutral"], "It is a weak acid, so it only partially dissociates")
+  ]);
+
+  add("Fermentation and making ethanol", [
+    mc("Fermentation", "Which word equation shows fermentation?", ["Glucose → ethanol + carbon dioxide", "Glucose + oxygen → carbon dioxide + water", "Ethene + water → ethanol", "Ethanol → ethanoic acid"], "Glucose → ethanol + carbon dioxide"),
+    mc("Fermentation", "Which organism is used in fermentation?", ["Yeast", "Algae", "Bacteria only", "Moulds only"], "Yeast"),
+    mc("Fermentation", "Why is air kept out of a fermentation mixture?", ["So the ethanol isn't oxidised to ethanoic acid", "So the yeast can photosynthesise", "To keep it warm", "To stop it fizzing"], "So the ethanol isn't oxidised to ethanoic acid"),
+    mc("Conditions", "Roughly what temperature is best for fermentation?", ["About 30 °C", "About 0 °C", "About 100 °C", "About 450 °C"], "About 30 °C"),
+    mc("Conditions", "Why does fermentation stop if the temperature is too high?", ["The enzymes in the yeast are denatured", "The glucose evaporates", "The ethanol freezes", "The carbon dioxide can't escape"], "The enzymes in the yeast are denatured"),
+    mc("Conditions", "Why does fermentation stop when the ethanol concentration reaches about 15%?", ["The ethanol kills the yeast", "The glucose runs out at once", "The mixture becomes alkaline", "The carbon dioxide reacts"], "The ethanol kills the yeast"),
+    mc("Concentrating", "How is a more concentrated ethanol solution made from the fermentation mixture?", ["Fractional distillation", "Filtration", "Crystallisation", "Chromatography"], "Fractional distillation"),
+    mc("Concentrating", "Why can fractional distillation separate ethanol and water?", ["They have different boiling points", "They have different colours", "Ethanol is a solid", "Water is insoluble in ethanol"], "They have different boiling points"),
+    word("Fermentation", "Which gas is given off during fermentation?", "carbon dioxide"),
+    steps("Fermentation", "Put the steps of making a concentrated ethanol solution in order.", ["Mix glucose solution with yeast", "Keep it warm with air kept out", "Filter off the yeast", "Fractionally distil the mixture"])
+  ]);
+
+  add("Nanoparticles: sizes, uses and risks", [
+    mc("Size", "What is the size range of nanoparticles?", ["1–100 nm", "1–100 mm", "1–100 μm", "1–100 m"], "1–100 nm"),
+    mc("Size", "How many metres is 1 nm?", ["10⁻⁹ m", "10⁻⁶ m", "10⁻³ m", "10⁻¹² m"], "10⁻⁹ m"),
+    mc("Size", "How do nanoparticles compare with atoms?", ["They are made of a few hundred atoms, so they're bigger than single atoms", "They are smaller than atoms", "They are the same size as atoms", "They are smaller than electrons"], "They are made of a few hundred atoms, so they're bigger than single atoms"),
+    mc("Surface area", "Why do nanoparticles have different properties from the same material in bulk?", ["They have a very large surface area to volume ratio", "They are made of different atoms", "They have no surface", "They are always charged"], "They have a very large surface area to volume ratio"),
+    num("Surface area", "A cube-shaped nanoparticle has sides of 10 nm. Calculate its surface area to volume ratio (surface area ÷ volume).", "0.6", 3),
+    num("Surface area", "The sides of a cube are made 10 times smaller. By what factor does its surface area to volume ratio increase?", "10", 2),
+    mc("Uses", "Why are nanoparticles good catalysts?", ["Their large surface area means less material is needed", "They are cheap to make", "They are magnetic", "They are coloured"], "Their large surface area means less material is needed"),
+    mc("Uses", "Why are nanoparticles used in some sun creams?", ["They block UV light without leaving white marks on skin", "They make the cream smell nice", "They make the cream thicker", "They warm the skin"], "They block UV light without leaving white marks on skin"),
+    mc("Risks", "What is a possible risk of nanoparticles?", ["They could enter the body and cells, with unknown long-term effects", "They are radioactive", "They are always toxic", "They explode in air"], "They could enter the body and cells, with unknown long-term effects"),
+    ex("Risks", "Explain why some people are worried about using nanoparticles in cosmetics.", "Nanoparticles are so small they may be absorbed through the skin or breathed in and get into cells. They are quite new, so their long-term effects on health and the environment aren't yet known.")
+  ]);
+
+  add("Comparing materials: ceramics, polymers, composites and metals", [
+    mc("Ceramics", "Which properties are typical of ceramics such as glass and clay?", ["Hard, brittle and good insulators", "Soft, flexible and good conductors", "Malleable and shiny", "Low melting points"], "Hard, brittle and good insulators"),
+    mc("Polymers", "Which properties are typical of polymers?", ["Low density, flexible and electrical insulators", "Very dense and brittle", "Good electrical conductors", "Very high melting points"], "Low density, flexible and electrical insulators"),
+    mc("Metals", "Which properties are typical of metals?", ["Good conductors of heat and electricity, and malleable", "Brittle and insulating", "Low density and soft", "Transparent"], "Good conductors of heat and electricity, and malleable"),
+    mc("Composites", "What is a composite material?", ["Two or more materials combined, with a reinforcement held in a matrix", "A pure element", "A type of alloy", "A single polymer"], "Two or more materials combined, with a reinforcement held in a matrix"),
+    mc("Composites", "Which of these is a composite?", ["Fibreglass", "Copper", "Glass", "Poly(ethene)"], "Fibreglass"),
+    mc("Composites", "Which building material is a composite?", ["Reinforced concrete", "Brass", "Steel", "PVC"], "Reinforced concrete"),
+    mc("Choosing", "Which material is best for a saucepan handle?", ["A heat-resistant polymer", "Copper", "Aluminium", "Glass"], "A heat-resistant polymer"),
+    mc("Choosing", "Why is carbon fibre composite used for racing bikes?", ["It is strong but has a low density", "It is cheap", "It conducts electricity", "It is easy to recycle"], "It is strong but has a low density"),
+    mc("Choosing", "Why are ceramic tiles used on kitchen walls?", ["They are hard, waterproof and easy to clean", "They are flexible", "They conduct heat", "They are very light"], "They are hard, waterproof and easy to clean"),
+    ex("Choosing", "Suggest why electrical wires are made of copper covered in a polymer.", "Copper is an excellent conductor of electricity and can be drawn into wires. The polymer coating is a flexible insulator, so it stops electric shocks and short circuits.")
+  ]);
+})();
+
 
 QUESTION_BANK.add({
   topic: "Cell structure",
