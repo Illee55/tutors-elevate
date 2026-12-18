@@ -9678,6 +9678,258 @@ QUESTION_BANK.add({
   ]);
 })();
 
+/* ---------------------------------------------------------------------
+   MORE CHEMISTRY (set 3, December 2026): Extracting Metals and
+   Equilibria, and Separate Chemistry 1. Original questions for Edexcel
+   1CH0; moles, gas volumes and equilibrium shifts only in Higher topics.
+   --------------------------------------------------------------------- */
+(() => {
+  const add = (topic, questions) => QUESTION_BANK.add({ topic, title: topic, type: "choice", questionsPerSet: 10, questions });
+  const mc = (section, question, options, answer, marks = 1) => ({ section, question, marks, options, answer });
+  const num = (section, question, answer, marks = 1, text) => ({ section, ...(text ? { text } : {}), question, type: "number", marks, answer });
+  const word = (section, question, answer) => ({ section, question, type: "word", marks: 1, answer });
+  const ex = (section, question, answer, marks = 2) => ({ section, question, type: "explain", marks, answer });
+  const steps = (section, question, list) => ({ section, question, type: "sequence", marks: 2, steps: list });
+
+  // ---------- Extracting Metals and Equilibria ----------
+  add("The reactivity series and displacement reactions", [
+    mc("The reactivity series", "Which of these metals is the most reactive?", ["Potassium", "Magnesium", "Iron", "Copper"], "Potassium"),
+    steps("The reactivity series", "Put these metals in order of reactivity, most reactive first.", ["Potassium", "Magnesium", "Zinc", "Copper"]),
+    mc("The reactivity series", "What makes one metal more reactive than another?", ["It forms positive ions more easily", "It has a higher melting point", "It is denser", "It forms negative ions more easily"], "It forms positive ions more easily"),
+    mc("Reactions with water and acid", "Which metal reacts with cold water to give hydrogen?", ["Sodium", "Copper", "Silver", "Gold"], "Sodium"),
+    mc("Reactions with water and acid", "Calcium reacts with water. What are the products?", ["Calcium hydroxide and hydrogen", "Calcium oxide and hydrogen", "Calcium hydroxide and oxygen", "Calcium carbonate and water"], "Calcium hydroxide and hydrogen"),
+    mc("Reactions with water and acid", "Which metal doesn't react with dilute hydrochloric acid?", ["Copper", "Zinc", "Magnesium", "Iron"], "Copper"),
+    mc("Displacement", "Which mixture will react?", ["Zinc and copper sulfate solution", "Copper and zinc sulfate solution", "Iron and magnesium sulfate solution", "Silver and copper nitrate solution"], "Zinc and copper sulfate solution"),
+    mc("Displacement", "Iron is added to copper sulfate solution. What are the products?", ["Iron sulfate and copper", "Copper oxide and iron", "Iron oxide and sulfur", "No reaction happens"], "Iron sulfate and copper"),
+    mc("Displacement", "Zinc is put in blue copper sulfate solution. What would you see?", ["A red-brown solid forms and the blue colour fades", "Bubbles of oxygen", "The solution turns darker blue", "Nothing happens"], "A red-brown solid forms and the blue colour fades"),
+    mc("Displacement", "Metal X displaces copper from copper sulfate but doesn't displace zinc from zinc sulfate. Where is X in the reactivity series?", ["Between zinc and copper", "Above zinc", "Below copper", "Above potassium"], "Between zinc and copper", 2)
+  ]);
+
+  add("Displacement reactions as redox reactions", [
+    mc("Redox", "What is a redox reaction?", ["One where oxidation and reduction happen at the same time", "One that only involves oxygen", "One that is reversible", "One that gives out heat"], "One where oxidation and reduction happen at the same time"),
+    mc("Redox", "In terms of electrons, what is oxidation?", ["Loss of electrons", "Gain of electrons", "Loss of protons", "Gain of neutrons"], "Loss of electrons"),
+    mc("Redox", "In Mg + Cu²⁺ → Mg²⁺ + Cu, which species is oxidised?", ["Magnesium atoms", "Copper ions", "Magnesium ions", "Copper atoms"], "Magnesium atoms"),
+    mc("Redox", "In Mg + Cu²⁺ → Mg²⁺ + Cu, which species is reduced?", ["Copper ions", "Magnesium atoms", "Magnesium ions", "Copper atoms"], "Copper ions"),
+    mc("Half equations", "Which half equation shows zinc being oxidised?", ["Zn → Zn²⁺ + 2e⁻", "Zn²⁺ + 2e⁻ → Zn", "Zn + 2e⁻ → Zn²⁺", "Zn → Zn⁺ + e⁻"], "Zn → Zn²⁺ + 2e⁻"),
+    mc("Half equations", "Which half equation shows silver ions being reduced?", ["Ag⁺ + e⁻ → Ag", "Ag → Ag⁺ + e⁻", "Ag²⁺ + 2e⁻ → Ag", "Ag⁺ → Ag + e⁻"], "Ag⁺ + e⁻ → Ag"),
+    mc("Ionic equations", "Copper is added to silver nitrate solution. Which is the ionic equation?", ["Cu + 2Ag⁺ → Cu²⁺ + 2Ag", "Cu + Ag⁺ → Cu²⁺ + Ag", "Cu²⁺ + 2Ag → Cu + 2Ag⁺", "Cu + 2NO₃⁻ → Cu(NO₃)₂"], "Cu + 2Ag⁺ → Cu²⁺ + 2Ag", 2),
+    num("Electron transfer", "In Fe + Cu²⁺ → Fe²⁺ + Cu, how many electrons does each iron atom lose?", "2"),
+    mc("Ionic equations", "Magnesium reacts with copper sulfate solution. Which ion is a spectator ion?", ["SO₄²⁻", "Cu²⁺", "Mg²⁺", "There are none"], "SO₄²⁻"),
+    ex("Redox", "Explain, in terms of electrons, why zinc displaces copper from copper sulfate solution.", "Zinc is more reactive than copper, so it loses electrons more easily. Zinc atoms lose electrons (are oxidised) to form Zn²⁺ ions, and copper ions gain these electrons (are reduced) to form copper atoms.")
+  ]);
+
+  add("Extracting metals: ores, oxidation and reduction", [
+    mc("Ores", "What is an ore?", ["A rock with enough of a metal or metal compound to make extracting it worthwhile", "Any rock containing metal", "A pure metal found in the ground", "A metal alloy"], "A rock with enough of a metal or metal compound to make extracting it worthwhile"),
+    mc("Ores", "Why is gold found in the ground as the metal itself?", ["It is very unreactive", "It is very reactive", "It is a liquid", "It is magnetic"], "It is very unreactive"),
+    mc("Methods", "How is iron extracted from its ore?", ["Heating with carbon", "Electrolysis", "Dissolving in water", "Heating with copper"], "Heating with carbon"),
+    mc("Methods", "How is aluminium extracted from its ore?", ["Electrolysis", "Heating with carbon", "Displacement by copper", "Filtration"], "Electrolysis"),
+    mc("Methods", "Why can't aluminium be extracted by heating its oxide with carbon?", ["Aluminium is more reactive than carbon", "Aluminium is less reactive than carbon", "Carbon melts first", "Aluminium oxide is a gas"], "Aluminium is more reactive than carbon"),
+    mc("Methods", "Why is extracting a metal by electrolysis expensive?", ["It uses large amounts of electricity", "It needs gold electrodes", "It is very slow", "The metal produced is impure"], "It uses large amounts of electricity"),
+    mc("Oxidation and reduction", "In terms of oxygen, what is reduction?", ["Loss of oxygen", "Gain of oxygen", "Gain of electrons only", "Loss of hydrogen"], "Loss of oxygen"),
+    mc("Oxidation and reduction", "In 2CuO + C → 2Cu + CO₂, which substance is reduced?", ["Copper oxide", "Carbon", "Copper", "Carbon dioxide"], "Copper oxide"),
+    mc("Oxidation and reduction", "In 2CuO + C → 2Cu + CO₂, which substance is oxidised?", ["Carbon", "Copper oxide", "Copper", "Carbon dioxide"], "Carbon")
+  ]);
+
+  add("Biological methods of metal extraction", [
+    mc("Why they're needed", "Why are biological methods used to extract some metals?", ["High-grade ores are running out, and these work on low-grade ores", "They are faster than smelting", "They make purer metals than electrolysis", "They work for every metal"], "High-grade ores are running out, and these work on low-grade ores"),
+    mc("Phytoextraction", "In phytoextraction, what takes up the metal from the soil?", ["Plants", "Bacteria", "Fungi", "Earthworms"], "Plants"),
+    steps("Phytoextraction", "Put the steps of phytoextraction in order.", ["Grow plants on soil containing metal compounds", "The plants absorb the metal compounds", "Harvest and burn the plants", "Extract the metal from the ash"]),
+    mc("Phytoextraction", "What does the ash from burnt plants contain?", ["Metal compounds", "Pure metal", "Only carbon", "Nothing useful"], "Metal compounds"),
+    mc("Bioleaching", "In bioleaching, what produces a solution containing metal compounds?", ["Bacteria", "Plants", "Electricity", "Carbon"], "Bacteria"),
+    word("Bioleaching", "What is the solution made by bioleaching called?", "leachate"),
+    mc("Bioleaching", "Which metal is often extracted using these methods?", ["Copper", "Sodium", "Aluminium", "Potassium"], "Copper"),
+    mc("Getting the metal", "How can copper be obtained from a solution of copper compounds?", ["Displacement using scrap iron, or electrolysis", "Filtration", "Heating with water", "Adding more bacteria"], "Displacement using scrap iron, or electrolysis"),
+    mc("Pros and cons", "What is a disadvantage of biological extraction methods?", ["They are very slow", "They need huge amounts of electricity", "They can only use high-grade ores", "They make toxic gases"], "They are very slow"),
+    mc("Pros and cons", "What is an advantage of biological extraction methods?", ["Less damage to the landscape than mining", "They are very fast", "They make pure metal straight away", "They don't need any ore"], "Less damage to the landscape than mining")
+  ]);
+
+  add("Recycling metals and life-cycle assessments", [
+    mc("Recycling", "Why is recycling metals a good idea?", ["Metal ores are finite and recycling uses less energy than extraction", "Recycled metal is always stronger", "It costs nothing", "It makes new elements"], "Metal ores are finite and recycling uses less energy than extraction"),
+    mc("Recycling", "Recycling aluminium compared with extracting it from its ore uses…", ["Much less energy", "More energy", "The same energy", "No energy at all"], "Much less energy"),
+    mc("Recycling", "What is a disadvantage of recycling metals?", ["Collecting, sorting and transporting them costs money and energy", "Recycled metals can't be used again", "It uses more ore", "It fills landfill sites"], "Collecting, sorting and transporting them costs money and energy"),
+    mc("Recycling", "Which of these is a benefit of recycling metals?", ["Less waste goes to landfill", "More mining is needed", "More carbon dioxide is released", "Ores run out faster"], "Less waste goes to landfill"),
+    mc("Life-cycle assessments", "What does a life-cycle assessment (LCA) look at?", ["The environmental impact of a product over its whole life", "Only how much a product costs", "How long a product lasts", "How popular a product is"], "The environmental impact of a product over its whole life"),
+    steps("Life-cycle assessments", "Put the stages of a life-cycle assessment in order.", ["Getting the raw materials", "Making the product", "Using the product", "Disposing of the product"]),
+    mc("Life-cycle assessments", "Which of these is NOT usually part of an LCA?", ["The profit the company makes", "Energy used in manufacturing", "Waste produced in disposal", "Raw materials used"], "The profit the company makes"),
+    mc("Life-cycle assessments", "Why can LCAs be biased or open to opinion?", ["Some effects, such as pollution, are hard to give a number to", "They always use exact measurements", "Only scientists can read them", "They ignore raw materials"], "Some effects, such as pollution, are hard to give a number to"),
+    num("Comparing products", "Making bag A uses 1.6 MJ of energy and making bag B uses 2.4 MJ. How much more energy, in MJ, does bag B use?", "0.8"),
+    ex("Recycling", "Explain why recycling aluminium cans is better for the environment than making new aluminium.", "Recycling uses much less energy than extracting aluminium by electrolysis, so less fuel is burned and less carbon dioxide released. It also saves the ore, which is finite, and less mining is needed, so there is less damage to the landscape.")
+  ]);
+
+  add("Reversible reactions, dynamic equilibrium and the Haber process", [
+    mc("Reversible reactions", "What does the symbol ⇌ show?", ["The reaction is reversible", "The reaction is fast", "The reaction gives out heat", "The reaction is complete"], "The reaction is reversible"),
+    mc("Reversible reactions", "Blue hydrated copper sulfate is heated. What colour does it turn?", ["White", "Black", "Green", "Red"], "White"),
+    mc("Reversible reactions", "What happens when water is added to white anhydrous copper sulfate?", ["It turns blue and gets warm", "It turns black", "It gives off a gas", "Nothing happens"], "It turns blue and gets warm"),
+    mc("Reversible reactions", "Ammonium chloride is heated at the bottom of a test tube. Why does white solid reappear near the top?", ["The gases cool and react to form ammonium chloride again", "The solid melts and flows upwards", "Water condenses there", "The glass reacts"], "The gases cool and react to form ammonium chloride again"),
+    mc("Dynamic equilibrium", "What is true at dynamic equilibrium?", ["The forward and backward reactions happen at the same rate", "Both reactions have stopped", "There are no reactants left", "Only the forward reaction happens"], "The forward and backward reactions happen at the same rate"),
+    mc("Dynamic equilibrium", "At equilibrium, what happens to the concentrations of reactants and products?", ["They stay constant", "They keep changing", "They become equal", "They both fall to zero"], "They stay constant"),
+    mc("Dynamic equilibrium", "Where can dynamic equilibrium only be reached?", ["In a closed system", "In an open beaker", "In a vacuum", "At room temperature"], "In a closed system"),
+    mc("The Haber process", "Which equation shows the Haber process?", ["N₂ + 3H₂ ⇌ 2NH₃", "N₂ + H₂ ⇌ NH₃", "2N + 3H₂ ⇌ 2NH₃", "N₂ + 3H₂ → 2NH₃ + O₂"], "N₂ + 3H₂ ⇌ 2NH₃"),
+    mc("The Haber process", "Where does the nitrogen for the Haber process come from?", ["The air", "Natural gas", "Seawater", "Crude oil"], "The air"),
+    mc("The Haber process", "Which catalyst is used in the Haber process?", ["Iron", "Platinum", "Nickel", "Copper"], "Iron"),
+    num("The Haber process", "What temperature, in °C, is used in the Haber process?", "450"),
+    num("The Haber process", "What pressure, in atmospheres, is used in the Haber process?", "200")
+  ]);
+
+  add("Changing the position of equilibrium", [
+    mc("Pressure", "In N₂ + 3H₂ ⇌ 2NH₃, what happens to the position of equilibrium if the pressure is increased?", ["It moves right, towards ammonia", "It moves left", "It doesn't change"], "It moves right, towards ammonia"),
+    num("Pressure", "How many molecules of gas are on the left-hand side of N₂ + 3H₂ ⇌ 2NH₃?", "4"),
+    mc("Pressure", "In H₂ + I₂ ⇌ 2HI (all gases), what happens to the position of equilibrium if the pressure is increased?", ["It doesn't change", "It moves right", "It moves left"], "It doesn't change"),
+    mc("Pressure", "In N₂O₄ ⇌ 2NO₂, what happens to the position of equilibrium if the pressure is increased?", ["It moves left", "It moves right", "It doesn't change"], "It moves left"),
+    mc("Temperature", "The forward reaction in the Haber process is exothermic. What happens to the yield of ammonia if the temperature is raised?", ["It decreases", "It increases", "It stays the same"], "It decreases"),
+    mc("Temperature", "A reaction's forward direction is endothermic. What happens to the position of equilibrium if the temperature is raised?", ["It moves right", "It moves left", "It doesn't change"], "It moves right"),
+    mc("Temperature", "In 2NO₂ (brown) ⇌ N₂O₄ (colourless), the forward reaction is exothermic. The mixture is cooled. What would you see?", ["It gets paler", "It gets darker brown", "No change", "It turns blue"], "It gets paler", 2),
+    mc("Concentration", "In the Haber process, what happens if ammonia is removed as it forms?", ["The position of equilibrium moves right, so more ammonia forms", "The position moves left", "The reaction stops", "Nothing"], "The position of equilibrium moves right, so more ammonia forms"),
+    mc("Catalysts", "What effect does a catalyst have on the position of equilibrium?", ["None, it only makes equilibrium reached faster", "It moves it right", "It moves it left", "It stops the backward reaction"], "None, it only makes equilibrium reached faster"),
+    ex("Pressure", "Explain why increasing the pressure increases the yield of ammonia in the Haber process.", "There are 4 molecules of gas on the left and only 2 on the right. Increasing pressure moves the position of equilibrium towards the side with fewer gas molecules, which is the ammonia side, so more ammonia forms.")
+  ]);
+
+  // ---------- Separate Chemistry 1 ----------
+  add("Transition metals, corrosion and rusting", [
+    mc("Transition metals", "Which of these is a typical property of transition metals?", ["They form coloured compounds", "They have low melting points", "They are very soft", "They react violently with water"], "They form coloured compounds"),
+    mc("Transition metals", "Transition metals and their compounds are often used as…", ["Catalysts", "Fuels", "Insulators", "Indicators"], "Catalysts"),
+    mc("Rusting", "What does iron need in order to rust?", ["Oxygen and water", "Oxygen only", "Water only", "Carbon dioxide and water"], "Oxygen and water"),
+    mc("Rusting", "What is rust?", ["Hydrated iron(III) oxide", "Iron carbonate", "Iron chloride", "Pure iron"], "Hydrated iron(III) oxide"),
+    mc("Rusting", "An iron nail is put in boiled water with a layer of oil on top. Why doesn't it rust?", ["There is no oxygen in the water", "There is no water", "The oil reacts with the iron", "Boiled water is too hot"], "There is no oxygen in the water"),
+    mc("Corrosion", "Corrosion is an example of which type of reaction?", ["Oxidation", "Reduction", "Neutralisation", "Decomposition"], "Oxidation"),
+    mc("Preventing corrosion", "Which of these is a barrier method of stopping rusting?", ["Painting", "Attaching magnesium blocks", "Adding salt", "Heating it"], "Painting"),
+    mc("Preventing corrosion", "What is galvanising?", ["Coating iron with zinc", "Coating iron with paint", "Mixing iron with carbon", "Coating iron with oil"], "Coating iron with zinc"),
+    mc("Preventing corrosion", "Why does zinc stop iron rusting even when the zinc coating is scratched?", ["Zinc is more reactive, so it corrodes instead of the iron", "Zinc is less reactive than iron", "Zinc repels water", "Zinc is a catalyst"], "Zinc is more reactive, so it corrodes instead of the iron"),
+    mc("Preventing corrosion", "Why doesn't aluminium corrode much, even though it is reactive?", ["A thin layer of aluminium oxide protects it", "It doesn't react with oxygen", "It is always painted", "It is an alloy"], "A thin layer of aluminium oxide protects it"),
+    mc("Electroplating", "Why might a steel object be electroplated with chromium?", ["To protect it from corrosion and make it look better", "To make it lighter", "To make it magnetic", "To make it conduct better"], "To protect it from corrosion and make it look better")
+  ]);
+
+  add("Alloys and the uses of metals", [
+    mc("Alloys", "What is an alloy?", ["A mixture of a metal with one or more other elements", "A pure metal", "A compound of two metals", "A metal ore"], "A mixture of a metal with one or more other elements"),
+    mc("Alloys", "Why are alloys harder than pure metals?", ["Different-sized atoms disrupt the layers, so they can't slide easily", "Alloys have stronger covalent bonds", "Alloys have no electrons", "Alloys are made of molecules"], "Different-sized atoms disrupt the layers, so they can't slide easily"),
+    mc("Alloys", "Steel is an alloy of iron and which element?", ["Carbon", "Copper", "Tin", "Zinc"], "Carbon"),
+    mc("Alloys", "Brass is an alloy of copper and which metal?", ["Zinc", "Tin", "Iron", "Aluminium"], "Zinc"),
+    mc("Alloys", "Why is iron usually turned into steel before use?", ["Pure iron is too soft", "Pure iron is too expensive", "Pure iron conducts too well", "Pure iron is a liquid"], "Pure iron is too soft"),
+    num("Gold", "Pure gold is 24 carat. What percentage of 18-carat gold is gold?", "75", 2),
+    num("Gold", "What percentage of 9-carat gold is gold? Give your answer to 1 decimal place.", "37.5", 2),
+    mc("Uses", "Why is aluminium alloy used to build aircraft?", ["It has a low density and is strong", "It is very heavy", "It is magnetic", "It is cheap to extract"], "It has a low density and is strong"),
+    mc("Uses", "Why is copper used for electrical wires?", ["It is a good conductor and can be drawn into wires", "It is very hard", "It is magnetic", "It has a low melting point"], "It is a good conductor and can be drawn into wires"),
+    mc("Uses", "Why is gold used in jewellery?", ["It is shiny and doesn't corrode", "It is very hard", "It is cheap", "It is magnetic"], "It is shiny and doesn't corrode")
+  ]);
+
+  add("Concentration in mol dm⁻³", [
+    num("Calculating concentration", "0.2 mol of solute is dissolved to make 250 cm³ of solution. What is the concentration in mol dm⁻³?", "0.8", 2),
+    num("Calculating concentration", "0.5 mol of solute is dissolved to make 2 dm³ of solution. What is the concentration in mol dm⁻³?", "0.25"),
+    num("Calculating concentration", "4.0 g of sodium hydroxide (relative formula mass 40) is dissolved to make 500 cm³ of solution. What is the concentration in mol dm⁻³?", "0.2", 3),
+    num("Moles in solution", "How many moles of solute are in 25.0 cm³ of a 0.100 mol dm⁻³ solution?", "0.0025", 2),
+    num("Moles in solution", "How many moles of solute are in 2 dm³ of a 1.5 mol dm⁻³ solution?", "3"),
+    num("Mass and moles", "What mass, in g, of sodium chloride (relative formula mass 58.5) is in 1 dm³ of a 2 mol dm⁻³ solution?", "117", 2),
+    num("Converting units", "A sodium hydroxide solution is 0.5 mol dm⁻³. What is its concentration in g dm⁻³? (Relative formula mass = 40)", "20", 2),
+    num("Converting units", "A sulfuric acid solution contains 49 g dm⁻³. What is its concentration in mol dm⁻³? (Relative formula mass = 98)", "0.5", 2),
+    num("Volumes", "What volume, in dm³, of a 0.5 mol dm⁻³ solution contains 0.1 mol of solute?", "0.2", 2)
+  ]);
+
+  add("Core practical: acid-alkali titration", [
+    mc("Equipment", "Which piece of equipment measures exactly 25.0 cm³ of alkali into the flask?", ["A pipette", "A burette", "A measuring cylinder", "A beaker"], "A pipette"),
+    mc("Equipment", "Which piece of equipment adds the acid a little at a time?", ["A burette", "A pipette", "A measuring cylinder", "A funnel"], "A burette"),
+    mc("Indicators", "Why isn't universal indicator used in a titration?", ["It changes colour gradually, so the end point isn't sharp", "It is too expensive", "It doesn't work in acid", "It reacts with the alkali"], "It changes colour gradually, so the end point isn't sharp"),
+    mc("Indicators", "Phenolphthalein is in the alkali in the flask. What colour change shows the end point as acid is added?", ["Pink to colourless", "Colourless to pink", "Red to yellow", "Blue to red"], "Pink to colourless"),
+    mc("Method", "Why is the flask placed on a white tile?", ["So the colour change is easy to see", "To keep it cool", "To stop it slipping", "To catch spills"], "So the colour change is easy to see"),
+    mc("Method", "Why is the acid added drop by drop near the end point?", ["So you don't overshoot the end point", "To stop it splashing", "To keep the temperature constant", "To save acid"], "So you don't overshoot the end point"),
+    mc("Method", "Why is the burette rinsed with the acid before it is filled?", ["So any water left inside doesn't dilute the acid", "To clean off the indicator", "To warm it up", "To check it doesn't leak"], "So any water left inside doesn't dilute the acid"),
+    num("Results", "The burette reads 0.50 cm³ at the start and 24.70 cm³ at the end. What is the titre in cm³?", "24.2"),
+    num("Results", "Titres of 24.20 cm³ and 24.10 cm³ are concordant. What is their mean in cm³?", "24.15"),
+    mc("Results", "What are concordant results?", ["Titres within 0.10 cm³ of each other", "Titres that are all exactly the same", "The first rough titre", "Titres more than 1 cm³ apart"], "Titres within 0.10 cm³ of each other"),
+    steps("Method", "Put the steps of a titration in order.", ["Use a pipette to put 25.0 cm³ of alkali in a conical flask", "Add a few drops of indicator", "Add acid from the burette, swirling, until the indicator changes colour", "Record the volume of acid added", "Repeat until you get concordant results"])
+  ]);
+
+  add("Titration calculations", [
+    num("One to one", "25.0 cm³ of 0.100 mol dm⁻³ sodium hydroxide is neutralised by 20.0 cm³ of hydrochloric acid. What is the concentration of the acid in mol dm⁻³?", "0.125", 3, "NaOH + HCl → NaCl + H₂O"),
+    num("One to one", "25.0 cm³ of potassium hydroxide is neutralised by 22.5 cm³ of 0.200 mol dm⁻³ hydrochloric acid. What is the concentration of the potassium hydroxide in mol dm⁻³?", "0.18", 3, "KOH + HCl → KCl + H₂O"),
+    num("Steps", "How many moles of sodium hydroxide are in 25.0 cm³ of a 0.200 mol dm⁻³ solution?", "0.005", 2),
+    num("Steps", "Convert a titre of 24.0 cm³ into dm³.", "0.024"),
+    num("Ratios", "In H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O, how many moles of sodium hydroxide react with 1 mol of sulfuric acid?", "2"),
+    num("Ratios", "20.0 cm³ of 0.050 mol dm⁻³ sulfuric acid neutralises 25.0 cm³ of sodium hydroxide. What is the concentration of the sodium hydroxide in mol dm⁻³?", "0.08", 4, "H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O"),
+    num("Ratios", "What volume, in cm³, of 0.100 mol dm⁻³ sulfuric acid neutralises 25.0 cm³ of 0.100 mol dm⁻³ sodium hydroxide?", "12.5", 4, "H₂SO₄ + 2NaOH → Na₂SO₄ + 2H₂O"),
+    num("Mass concentration", "A potassium hydroxide solution is 0.18 mol dm⁻³. What is its concentration in g dm⁻³ to 3 significant figures? (Relative formula mass = 56)", "10.1", 2),
+    mc("Reliability", "Why are titrations repeated until results are concordant?", ["To make the result more reliable", "To use up the acid", "To change the end point", "To make the solution warmer"], "To make the result more reliable"),
+    mc("Reliability", "Why is the rough titre usually left out of the mean?", ["It is usually less accurate because the acid was added quickly", "It is always too small", "It uses a different indicator", "It is measured in different units"], "It is usually less accurate because the acid was added quickly")
+  ]);
+
+  add("Percentage yield and atom economy", [
+    num("Percentage yield", "A reaction could make 10 g of product but only 8 g is made. What is the percentage yield?", "80"),
+    num("Percentage yield", "The theoretical yield is 4.8 g and the actual yield is 3.6 g. What is the percentage yield?", "75", 2),
+    num("Percentage yield", "Heating 10 g of calcium carbonate could make 5.6 g of calcium oxide. Only 4.2 g is made. What is the percentage yield?", "75", 2),
+    mc("Percentage yield", "Which is a reason the actual yield is less than the theoretical yield?", ["Some product is lost when it is separated", "The reactants are too pure", "Mass is destroyed", "The catalyst is used up"], "Some product is lost when it is separated"),
+    mc("Atom economy", "What does atom economy measure?", ["The percentage of the reactants' mass that ends up in the useful product", "How fast a reaction is", "How much product is actually made", "The cost of the reactants"], "The percentage of the reactants' mass that ends up in the useful product"),
+    num("Atom economy", "What is the atom economy for making calcium oxide? (CaCO₃ = 100, CaO = 56)", "56", 2, "CaCO₃ → CaO + CO₂"),
+    num("Atom economy", "What is the atom economy of a reaction with only one product?", "100"),
+    num("Atom economy", "What is the atom economy for making ethanol by fermentation, to 1 decimal place? (C₆H₁₂O₆ = 180, C₂H₅OH = 46)", "51.1", 3, "C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂"),
+    mc("Atom economy", "Why is a high atom economy better?", ["Less waste is made, so it is more sustainable", "The reaction is faster", "The yield is always 100%", "The product is purer"], "Less waste is made, so it is more sustainable"),
+    mc("Atom economy", "What is the atom economy of the Haber process, N₂ + 3H₂ ⇌ 2NH₃?", ["100%", "50%", "75%", "25%"], "100%")
+  ]);
+
+  add("Choosing a reaction pathway", [
+    mc("Factors", "Which of these is NOT usually a reason for choosing a reaction pathway?", ["The colour of the reactants", "The atom economy", "The yield", "The rate of reaction"], "The colour of the reactants"),
+    mc("Factors", "A pathway has a low atom economy. Why might it still be chosen?", ["Its by-products can be sold or used", "Low atom economy is always best", "It makes more waste", "It needs more raw materials"], "Its by-products can be sold or used"),
+    mc("Comparing routes", "Route A has an atom economy of 100% and route B has 45%. Which makes less waste?", ["Route A", "Route B", "They're the same"], "Route A"),
+    mc("Comparing routes", "Which method of making ethanol has an atom economy of 100%?", ["Hydration of ethene", "Fermentation of glucose", "Both", "Neither"], "Hydration of ethene"),
+    mc("Comparing routes", "What is an advantage of making ethanol by fermentation?", ["It uses a renewable raw material", "It has a higher atom economy", "It is a fast continuous process", "It makes pure ethanol"], "It uses a renewable raw material"),
+    mc("Comparing routes", "What is a disadvantage of making ethanol by hydrating ethene?", ["Ethene comes from crude oil, which is non-renewable", "It makes carbon dioxide as a by-product", "It is very slow", "It needs yeast"], "Ethene comes from crude oil, which is non-renewable"),
+    mc("Conditions", "Why might a slightly lower yield be accepted for a much faster rate?", ["More product is made each day overall", "Lower yield is always cheaper", "Faster reactions use less energy", "Yield doesn't matter"], "More product is made each day overall"),
+    mc("Conditions", "What is a downside of using a very high temperature to speed up a reaction?", ["It costs more energy", "It always lowers the rate", "It removes the catalyst", "It stops equilibrium"], "It costs more energy"),
+    mc("Factors", "Why does the position of equilibrium matter when choosing a pathway?", ["It affects how much product can be made", "It sets the colour of the product", "It decides the atom economy", "It doesn't matter at all"], "It affects how much product can be made"),
+    ex("Comparing routes", "A company can choose a route with a high yield but low atom economy, or one with a lower yield but high atom economy. Give one reason for each choice.", "High yield: more of the product is made from the reactants, which is good if the by-products can be sold. High atom economy: less waste is made and fewer raw materials are wasted, which is more sustainable and cheaper to clean up.")
+  ]);
+
+  add("Molar volume of gases and Avogadro's law", [
+    num("Molar volume", "What volume, in dm³, does 1 mol of any gas take up at room temperature and pressure?", "24"),
+    num("Molar volume", "What volume, in dm³, does 2 mol of gas take up at room temperature and pressure?", "48"),
+    num("Molar volume", "What volume, in dm³, does 0.5 mol of gas take up at room temperature and pressure?", "12"),
+    num("Molar volume", "How many moles of gas are in 6 dm³ at room temperature and pressure?", "0.25"),
+    num("Molar volume", "Convert 24 dm³ into cm³.", "24000"),
+    num("Mass and volume", "What volume, in dm³, does 8 g of oxygen, O₂, take up at room temperature and pressure? (O = 16)", "6", 2),
+    num("Mass and volume", "What is the mass, in g, of 4.8 dm³ of carbon dioxide at room temperature and pressure? (CO₂ = 44)", "8.8", 2),
+    mc("Avogadro's law", "What does Avogadro's law say?", ["Equal volumes of gases at the same temperature and pressure contain the same number of molecules", "All gases have the same mass", "Gas volume doubles when temperature doubles", "Gases always react in a 1:1 ratio"], "Equal volumes of gases at the same temperature and pressure contain the same number of molecules"),
+    num("Reacting volumes", "What volume of oxygen, in cm³, reacts with 50 cm³ of hydrogen?", "25", 2, "2H₂(g) + O₂(g) → 2H₂O(l)"),
+    num("Reacting volumes", "What volume of ammonia, in cm³, is made from 30 cm³ of hydrogen (with excess nitrogen)?", "20", 2, "N₂(g) + 3H₂(g) → 2NH₃(g)")
+  ]);
+
+  add("The Haber process and fertilisers", [
+    mc("Fertilisers", "Which three elements do most fertilisers provide?", ["Nitrogen, phosphorus and potassium", "Carbon, hydrogen and oxygen", "Sodium, chlorine and iron", "Calcium, sulfur and magnesium"], "Nitrogen, phosphorus and potassium"),
+    mc("Fertilisers", "Why do farmers use fertilisers?", ["To replace elements used up by crops, so the plants grow better", "To kill pests", "To make soil acidic", "To stop weeds"], "To replace elements used up by crops, so the plants grow better"),
+    mc("Ammonia", "What is the formula of ammonia?", ["NH₃", "NH₄", "N₂H₄", "NO₃"], "NH₃"),
+    mc("Ammonia", "Where does the hydrogen for the Haber process usually come from?", ["Natural gas", "The air", "Crude oil only", "Sulfuric acid"], "Natural gas"),
+    mc("Ammonium salts", "Ammonia reacts with nitric acid. What is made?", ["Ammonium nitrate", "Ammonium sulfate", "Ammonium chloride", "Nitrogen dioxide"], "Ammonium nitrate"),
+    mc("Ammonium salts", "Ammonia reacts with sulfuric acid. What is made?", ["Ammonium sulfate", "Ammonium nitrate", "Ammonium sulfide", "Sulfur dioxide"], "Ammonium sulfate"),
+    mc("Ammonium salts", "What is the formula of ammonium nitrate?", ["NH₄NO₃", "NH₃NO₃", "NH₄NO₂", "(NH₄)₂NO₃"], "NH₄NO₃"),
+    mc("Ammonia", "Besides fertilisers, ammonia is used to make which acid?", ["Nitric acid", "Sulfuric acid", "Hydrochloric acid", "Ethanoic acid"], "Nitric acid"),
+    mc("Lab and industry", "How is making ammonium sulfate in the lab different from in industry?", ["The lab uses small-scale titration; industry is large-scale and continuous", "The lab uses higher temperatures", "Industry uses titration", "There is no difference"], "The lab uses small-scale titration; industry is large-scale and continuous"),
+    mc("Lab and industry", "Why does industry make ammonium sulfate from raw materials rather than buying the reactants?", ["It is cheaper to make on a large scale", "Raw materials are purer", "It is faster in a lab", "The lab method doesn't work"], "It is cheaper to make on a large scale")
+  ]);
+
+  add("Rate of reaching equilibrium and industrial conditions", [
+    mc("Temperature", "In the Haber process, a low temperature gives a higher yield. Why isn't a low temperature used?", ["The rate would be too slow", "The yield would be too high", "The catalyst would melt", "Ammonia would decompose"], "The rate would be too slow"),
+    mc("Temperature", "Why is 450 °C called a compromise temperature?", ["It gives a reasonable yield at a reasonable rate", "It gives the highest yield", "It gives the fastest rate", "It is the cheapest temperature"], "It gives a reasonable yield at a reasonable rate"),
+    mc("Temperature", "How does raising the temperature affect how quickly equilibrium is reached?", ["It is reached faster", "It is reached more slowly", "It is never reached", "It has no effect"], "It is reached faster"),
+    mc("Pressure", "Why isn't a much higher pressure than 200 atm used in the Haber process?", ["The equipment would be too expensive and dangerous", "The yield would fall", "The rate would fall", "Ammonia would freeze"], "The equipment would be too expensive and dangerous"),
+    mc("Pressure", "How does increasing the pressure of gases affect the rate of reaction?", ["It increases, because particles collide more often", "It decreases", "It stays the same", "It stops the reaction"], "It increases, because particles collide more often"),
+    mc("Catalysts", "How does the iron catalyst help the Haber process?", ["Equilibrium is reached faster, but the yield is unchanged", "It increases the yield", "It moves the equilibrium right", "It is used up to make ammonia"], "Equilibrium is reached faster, but the yield is unchanged"),
+    mc("The plant", "What happens to the unreacted nitrogen and hydrogen?", ["They are recycled back into the reactor", "They are released into the air", "They are burned", "They are turned into fertiliser"], "They are recycled back into the reactor"),
+    mc("The plant", "How is ammonia separated from the unreacted gases?", ["It is cooled so it condenses into a liquid", "It is filtered", "It is dissolved in oil", "It is electrolysed"], "It is cooled so it condenses into a liquid"),
+    mc("Temperature", "For an exothermic forward reaction, lowering the temperature…", ["Increases the yield but slows the rate", "Decreases the yield and slows the rate", "Increases the yield and speeds up the rate", "Has no effect"], "Increases the yield but slows the rate"),
+    ex("Temperature", "Explain why a temperature of 450 °C is used in the Haber process.", "The forward reaction is exothermic, so a lower temperature would give a higher yield of ammonia, but the rate would be too slow. 450 °C is a compromise that gives an acceptable yield quickly enough.")
+  ]);
+
+  add("Chemical cells and fuel cells", [
+    mc("Chemical cells", "How long does a chemical cell produce a voltage for?", ["Until one of the reactants is used up", "For ever", "Only while it is being charged", "Only while it is heated"], "Until one of the reactants is used up"),
+    mc("Chemical cells", "Which pair of metals as electrodes would give the biggest voltage?", ["Magnesium and copper", "Zinc and iron", "Copper and silver", "Iron and copper"], "Magnesium and copper"),
+    mc("Chemical cells", "What decides how big the voltage of a simple cell is?", ["How far apart the two metals are in the reactivity series", "How big the electrodes are", "The colour of the electrolyte", "How long the wires are"], "How far apart the two metals are in the reactivity series"),
+    mc("Fuel cells", "Which two substances react in a hydrogen–oxygen fuel cell?", ["Hydrogen and oxygen", "Hydrogen and nitrogen", "Oxygen and carbon", "Hydrogen and chlorine"], "Hydrogen and oxygen"),
+    mc("Fuel cells", "What is the only product of a hydrogen–oxygen fuel cell?", ["Water", "Carbon dioxide", "Hydrogen peroxide", "Ammonia"], "Water"),
+    mc("Fuel cells", "Which is the overall equation for a hydrogen–oxygen fuel cell?", ["2H₂ + O₂ → 2H₂O", "H₂ + O₂ → H₂O₂", "2H₂O → 2H₂ + O₂", "H₂ + O → H₂O"], "2H₂ + O₂ → 2H₂O"),
+    mc("Fuel cells", "How long does a fuel cell produce a voltage for?", ["As long as fuel and oxygen are supplied", "Until it needs recharging", "Only once", "For exactly one hour"], "As long as fuel and oxygen are supplied"),
+    mc("Pros and cons", "What is an advantage of hydrogen fuel cells over batteries?", ["They don't need recharging and only make water", "Hydrogen is easy to store", "They are always cheaper", "They work without any fuel"], "They don't need recharging and only make water"),
+    mc("Pros and cons", "What is a disadvantage of hydrogen fuel cells?", ["Hydrogen is flammable and hard to store", "They make lots of carbon dioxide", "They give out toxic waste", "They need recharging overnight"], "Hydrogen is flammable and hard to store"),
+    mc("Pros and cons", "Why might a hydrogen-powered car still cause pollution?", ["The hydrogen is often made using fossil fuels", "The fuel cell gives out carbon monoxide", "Water is a pollutant", "It burns petrol as well"], "The hydrogen is often made using fossil fuels")
+  ]);
+})();
+
 
 QUESTION_BANK.add({
   topic: "Cell structure",
