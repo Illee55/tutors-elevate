@@ -9433,6 +9433,251 @@ QUESTION_BANK.add({
   ]);
 })();
 
+/* ---------------------------------------------------------------------
+   MORE CHEMISTRY (set 2, December 2026): States of Matter and Mixtures,
+   and Chemical Changes. Original questions for Edexcel 1CH0; half
+   equations and pH/H⁺ calculations only in the Higher topics.
+   --------------------------------------------------------------------- */
+(() => {
+  const add = (topic, questions) => QUESTION_BANK.add({ topic, title: topic, type: "choice", questionsPerSet: 10, questions });
+  const mc = (section, question, options, answer, marks = 1) => ({ section, question, marks, options, answer });
+  const num = (section, question, answer, marks = 1, text) => ({ section, ...(text ? { text } : {}), question, type: "number", marks, answer });
+  const word = (section, question, answer) => ({ section, question, type: "word", marks: 1, answer });
+  const ex = (section, question, answer, marks = 2) => ({ section, question, type: "explain", marks, answer });
+  const steps = (section, question, list) => ({ section, question, type: "sequence", marks: 2, steps: list });
+
+  // ---------- States of Matter and Mixtures ----------
+  add("States of matter and changes of state", [
+    mc("Particles", "How are the particles arranged in a solid?", ["Close together in a regular pattern, vibrating in fixed positions", "Close together but able to move past each other", "Far apart and moving quickly", "Far apart in a regular pattern"], "Close together in a regular pattern, vibrating in fixed positions"),
+    mc("Particles", "How are the particles arranged in a gas?", ["Far apart, moving quickly in random directions", "Close together in a regular pattern", "Close together, sliding past each other", "Far apart but not moving"], "Far apart, moving quickly in random directions"),
+    mc("Particles", "Why does a gas spread out to fill its container?", ["Its particles move randomly in all directions", "Its particles get bigger", "Its particles attract the walls", "Its particles are pushed by air"], "Its particles move randomly in all directions"),
+    word("Changes of state", "What is the change from solid to liquid called?", "melting"),
+    word("Changes of state", "What is the change from gas to liquid called?", "condensing/condensation"),
+    word("Changes of state", "What is the change from liquid to solid called?", "freezing/solidifying"),
+    mc("Changes of state", "When a solid melts, what happens to its particles?", ["They gain energy and some of the forces holding them in place are overcome", "They lose energy and move closer", "They break apart into atoms", "They get smaller"], "They gain energy and some of the forces holding them in place are overcome"),
+    mc("Changes of state", "Is melting a physical or a chemical change?", ["Physical", "Chemical"], "Physical"),
+    mc("Predicting states", "Bromine melts at −7 °C and boils at 59 °C. What state is it in at 20 °C?", ["Liquid", "Solid", "Gas"], "Liquid"),
+    mc("Predicting states", "A substance melts at 44 °C and boils at 280 °C. What state is it in at 25 °C?", ["Solid", "Liquid", "Gas"], "Solid"),
+    num("Predicting states", "Oxygen melts at −218 °C and boils at −183 °C. Over how many degrees Celsius is it a liquid?", "35")
+  ]);
+
+  add("Pure substances and mixtures", [
+    mc("Pure substances", "In chemistry, what is a pure substance?", ["A single element or compound, not mixed with anything else", "Anything natural with nothing added", "A substance that is safe to eat", "A mixture of elements"], "A single element or compound, not mixed with anything else"),
+    mc("Pure substances", "How does the melting point show that a substance is pure?", ["It melts at one sharp temperature", "It melts over a wide range", "It melts below room temperature", "It doesn't melt"], "It melts at one sharp temperature"),
+    mc("Pure substances", "How does an impure substance usually melt compared with the pure substance?", ["Over a range of temperatures, starting lower", "At exactly the same temperature", "At a higher, sharp temperature", "It doesn't melt at all"], "Over a range of temperatures, starting lower"),
+    mc("Pure substances", "A sample of aspirin melts between 128 °C and 133 °C. Pure aspirin melts at 136 °C. What does this show?", ["The sample is impure", "The sample is pure", "The thermometer is broken", "Aspirin is a mixture"], "The sample is impure"),
+    mc("Pure substances", "A sample of water boils at 102 °C at normal pressure. What does this show?", ["It isn't pure water", "It is pure water", "It is a compound", "It is an element"], "It isn't pure water"),
+    mc("Pure substances", "Orange juice is sold as 'pure'. Is it pure in the chemical sense?", ["No, it's a mixture of many substances", "Yes, because nothing is added", "Yes, because it comes from fruit", "Only if it is filtered"], "No, it's a mixture of many substances"),
+    mc("Elements, compounds and mixtures", "Which of these is a mixture?", ["Air", "Water", "Oxygen", "Sodium chloride"], "Air"),
+    mc("Elements, compounds and mixtures", "Which of these is a compound?", ["Carbon dioxide", "Iron", "Air", "Nitrogen"], "Carbon dioxide"),
+    mc("Elements, compounds and mixtures", "Which of these is an element?", ["Iron", "Water", "Salt water", "Methane"], "Iron"),
+    mc("Elements, compounds and mixtures", "What is the difference between a compound and a mixture?", ["In a compound the elements are chemically joined; in a mixture they aren't", "A mixture always contains water", "A compound can be separated by filtering", "There is no difference"], "In a compound the elements are chemically joined; in a mixture they aren't")
+  ]);
+
+  add("Separating mixtures: filtration, crystallisation and distillation", [
+    mc("Choosing a method", "Which method separates sand from water?", ["Filtration", "Crystallisation", "Fractional distillation", "Chromatography"], "Filtration"),
+    mc("Choosing a method", "Which method gets solid salt from salt solution?", ["Crystallisation", "Filtration", "Chromatography", "Simple distillation"], "Crystallisation"),
+    mc("Choosing a method", "Which method gets pure water from salty water?", ["Simple distillation", "Filtration", "Chromatography", "Crystallisation"], "Simple distillation"),
+    mc("Choosing a method", "Which method separates ethanol from water?", ["Fractional distillation", "Filtration", "Crystallisation", "Simple distillation"], "Fractional distillation"),
+    mc("Distillation", "In distillation, what does the condenser do?", ["Cools the vapour so it turns back into a liquid", "Heats the mixture", "Filters out solids", "Measures the boiling point"], "Cools the vapour so it turns back into a liquid"),
+    mc("Distillation", "Fractional distillation separates liquids because they have different…", ["Boiling points", "Colours", "Densities", "Melting points"], "Boiling points"),
+    word("Filtration", "What is the liquid that passes through the filter paper called?", "filtrate"),
+    word("Filtration", "What is the solid left on the filter paper called?", "residue"),
+    mc("Crystallisation", "Why is a salt solution heated gently and then left, rather than boiled dry?", ["So good crystals form and the salt doesn't decompose or spit", "So the salt boils away", "So it becomes a gas", "So the water condenses"], "So good crystals form and the salt doesn't decompose or spit"),
+    steps("Crystallisation", "Put the steps for crystallisation in order.", ["Heat the solution to evaporate some of the water", "Stop heating when crystals start to form", "Leave the solution to cool so more crystals form", "Filter off the crystals and leave them to dry"])
+  ]);
+
+  add("Paper chromatography and Rf values", [
+    mc("The method", "In paper chromatography, what is the stationary phase?", ["The paper", "The solvent", "The ink", "The beaker"], "The paper"),
+    mc("The method", "In paper chromatography, what is the mobile phase?", ["The solvent", "The paper", "The pencil line", "The air"], "The solvent"),
+    mc("The method", "Why is the start line drawn in pencil, not ink?", ["Pencil won't dissolve and move up the paper", "Pencil is easier to see", "Ink is too expensive", "Pencil makes the solvent move faster"], "Pencil won't dissolve and move up the paper"),
+    mc("The method", "Why must the start line be above the level of the solvent?", ["So the spots don't dissolve into the solvent in the beaker", "So the paper doesn't get wet", "So the solvent moves faster", "So the line can be seen"], "So the spots don't dissolve into the solvent in the beaker"),
+    mc("Reading chromatograms", "An ink gives three separate spots. What does this show?", ["It is a mixture of at least three substances", "It is a pure substance", "It contains three elements", "The solvent was impure"], "It is a mixture of at least three substances"),
+    mc("Reading chromatograms", "What does a pure substance give on a chromatogram?", ["One spot", "Two spots", "No spots", "A streak"], "One spot"),
+    mc("Reading chromatograms", "How can chromatography help identify a substance?", ["Compare its Rf value with known substances in the same solvent", "Measure how dark the spot is", "Weigh the paper", "Count the spots in the solvent"], "Compare its Rf value with known substances in the same solvent"),
+    num("Rf values", "A spot moves 3.0 cm and the solvent moves 6.0 cm. Calculate the Rf value.", "0.5", 2),
+    num("Rf values", "A spot moves 4.2 cm and the solvent moves 6.0 cm. Calculate the Rf value.", "0.7", 2),
+    num("Rf values", "A spot moves 2.4 cm and the solvent moves 8.0 cm. Calculate the Rf value.", "0.3", 2),
+    num("Rf values", "A substance has an Rf value of 0.6. The solvent moves 5.0 cm. How far, in cm, does the spot move?", "3", 2)
+  ]);
+
+  add("Core practical: investigating inks: distillation and chromatography", [
+    mc("Distilling ink", "Which method collects the solvent from an ink?", ["Simple distillation", "Paper chromatography", "Filtration", "Crystallisation"], "Simple distillation"),
+    mc("Distilling ink", "The thermometer reads 100 °C while the solvent distils. What is the solvent likely to be?", ["Water", "Ethanol", "Propanone", "Oil"], "Water"),
+    mc("Distilling ink", "Why are anti-bumping granules added to the flask?", ["So the liquid boils smoothly", "So it boils at a lower temperature", "To absorb the dye", "To stop the condenser cracking"], "So the liquid boils smoothly"),
+    mc("Distilling ink", "Where should the thermometer bulb be placed?", ["Level with the side arm leading to the condenser", "In the liquid at the bottom of the flask", "In the collecting beaker", "In the cooling water"], "Level with the side arm leading to the condenser"),
+    mc("Distilling ink", "Which way does the cooling water flow through the condenser?", ["In at the bottom and out at the top", "In at the top and out at the bottom", "It doesn't matter", "It doesn't flow"], "In at the bottom and out at the top"),
+    mc("Distilling ink", "What is left in the flask after the solvent has distilled off?", ["The coloured dyes", "Pure water", "Nothing", "The anti-bumping granules only"], "The coloured dyes"),
+    mc("Chromatography of ink", "Which method separates the different dyes in an ink?", ["Paper chromatography", "Simple distillation", "Filtration", "Evaporation"], "Paper chromatography"),
+    mc("Chromatography of ink", "Why is a lid put on the beaker during chromatography?", ["To stop the solvent evaporating", "To keep the paper dry", "To keep light out", "To make the solvent move faster"], "To stop the solvent evaporating"),
+    mc("Chromatography of ink", "Why should the spots of ink be small?", ["So they don't spread and overlap", "So less solvent is needed", "So they move faster", "So they don't dissolve"], "So they don't spread and overlap"),
+    ex("Chromatography of ink", "Explain why one dye moves further up the paper than another.", "It is more soluble in the solvent (or less attracted to the paper), so it spends more time in the mobile phase and is carried further.")
+  ]);
+
+  add("Making water potable", [
+    mc("Potable water", "What is potable water?", ["Water that is safe to drink", "Pure water with nothing dissolved in it", "Seawater", "Distilled water only"], "Water that is safe to drink"),
+    mc("Potable water", "Is potable water pure in the chemical sense?", ["No, it still has substances dissolved in it", "Yes, it's 100% water", "Yes, because it's been filtered", "Only if it's chlorinated"], "No, it still has substances dissolved in it"),
+    mc("Treating fresh water", "What does sedimentation do in water treatment?", ["Lets large insoluble particles settle to the bottom", "Kills microorganisms", "Removes dissolved salts", "Adds fluoride"], "Lets large insoluble particles settle to the bottom"),
+    mc("Treating fresh water", "Why is water filtered in water treatment?", ["To remove small insoluble particles", "To kill microorganisms", "To remove dissolved salts", "To warm it up"], "To remove small insoluble particles"),
+    mc("Treating fresh water", "Why is chlorine added to drinking water?", ["To kill microorganisms", "To improve the taste", "To remove salt", "To make it clearer"], "To kill microorganisms"),
+    steps("Treating fresh water", "Put the stages of treating fresh water in order.", ["Sedimentation", "Filtration", "Chlorination"]),
+    mc("Seawater", "Which method can make seawater potable?", ["Distillation", "Filtration", "Chlorination", "Sedimentation"], "Distillation"),
+    mc("Seawater", "Why is making drinking water from seawater by distillation expensive?", ["It needs a lot of energy to boil the water", "Seawater is hard to collect", "Chlorine is expensive", "It needs a lot of filter paper"], "It needs a lot of energy to boil the water"),
+    mc("Water for analysis", "Why must water used in chemical analysis be distilled water?", ["Tap water contains dissolved ions that could affect the results", "Tap water is too cold", "Distilled water reacts faster", "Tap water contains chlorine gas bubbles"], "Tap water contains dissolved ions that could affect the results"),
+    ex("Potable water", "Explain why water can be potable without being pure.", "Potable water only has to be safe to drink: it has low levels of harmful substances and microorganisms. It still contains dissolved substances such as mineral ions and a little chlorine, so it isn't a single pure substance.")
+  ]);
+
+  // ---------- Chemical Changes ----------
+  add("Acids, alkalis, pH and indicators", [
+    mc("Indicators", "What colour is phenolphthalein in an alkali?", ["Pink", "Colourless", "Red", "Yellow"], "Pink"),
+    mc("Indicators", "What colour is phenolphthalein in an acid?", ["Colourless", "Pink", "Blue", "Yellow"], "Colourless"),
+    mc("Indicators", "What colour is methyl orange in an acid?", ["Red", "Yellow", "Colourless", "Blue"], "Red"),
+    mc("Indicators", "What colour is methyl orange in an alkali?", ["Yellow", "Red", "Pink", "Colourless"], "Yellow"),
+    mc("Indicators", "What colour does an acid turn litmus?", ["Red", "Blue", "Green", "Colourless"], "Red"),
+    mc("pH", "A solution has a pH of 3. What is it?", ["Acidic", "Alkaline", "Neutral"], "Acidic"),
+    mc("pH", "Which pH is the most acidic?", ["1", "4", "6", "7"], "1"),
+    mc("pH", "Which pH is the most alkaline?", ["13", "8", "7", "1"], "13"),
+    mc("Ions", "Which ion makes a solution alkaline?", ["OH⁻", "H⁺", "Na⁺", "Cl⁻"], "OH⁻")
+  ]);
+
+  add("pH and hydrogen ion concentration", [
+    mc("pH and H⁺ ions", "What does pH measure?", ["The concentration of hydrogen ions", "The concentration of hydroxide ions only", "The mass of acid", "The temperature of the solution"], "The concentration of hydrogen ions"),
+    mc("pH and H⁺ ions", "As the concentration of H⁺ ions increases, what happens to the pH?", ["It decreases", "It increases", "It stays the same"], "It decreases"),
+    mc("pH and H⁺ ions", "The H⁺ ion concentration of a solution increases by a factor of 10. What happens to the pH?", ["It falls by 1", "It rises by 1", "It falls by 10", "It halves"], "It falls by 1"),
+    mc("pH and H⁺ ions", "Solution A has a higher H⁺ ion concentration than solution B. Which has the lower pH?", ["A", "B", "They're the same"], "A"),
+    num("Factors of ten", "A solution goes from pH 3 to pH 1. By what factor has the H⁺ ion concentration increased?", "100", 2),
+    num("Factors of ten", "By what factor is the H⁺ ion concentration of a pH 1 solution greater than that of a pH 4 solution?", "1000", 2),
+    num("Factors of ten", "How many times lower is the H⁺ ion concentration at pH 6 than at pH 4?", "100", 2),
+    num("Factors of ten", "By what factor is the H⁺ ion concentration at pH 2 greater than at pH 7?", "100000", 2),
+    num("Changing pH", "A pH 2 solution is diluted so its H⁺ ion concentration becomes 10 times smaller. What is its new pH?", "3", 2),
+    num("Changing pH", "The H⁺ ion concentration of a pH 5 solution increases 1000 times. What is its new pH?", "2", 2)
+  ]);
+
+  add("Core practical: pH change when calcium hydroxide is added to hydrochloric acid", [
+    mc("The method", "What is the best way to measure the pH accurately in this practical?", ["A pH meter", "Litmus paper", "Smelling the solution", "Phenolphthalein"], "A pH meter"),
+    mc("The method", "Why is the calcium hydroxide added in small, equal portions?", ["To see how the pH changes step by step", "To make the reaction faster", "To keep the temperature constant", "Because it is toxic"], "To see how the pH changes step by step"),
+    mc("The method", "Why is the mixture stirred after each portion is added?", ["So the calcium hydroxide reacts fully and the pH is even throughout", "To cool it down", "To stop a precipitate forming", "To add oxygen"], "So the calcium hydroxide reacts fully and the pH is even throughout"),
+    mc("Variables", "What is the independent variable?", ["The mass of calcium hydroxide added", "The pH", "The volume of acid", "The temperature"], "The mass of calcium hydroxide added"),
+    mc("Variables", "What is the dependent variable?", ["The pH", "The mass of calcium hydroxide added", "The volume of acid", "The size of the beaker"], "The pH"),
+    mc("Results", "What happens to the pH as calcium hydroxide is added?", ["It rises", "It falls", "It stays the same", "It rises then falls"], "It rises"),
+    mc("Results", "Roughly what pH does the dilute hydrochloric acid have at the start?", ["About 1", "About 7", "About 10", "About 14"], "About 1"),
+    mc("Results", "At the end the pH stops changing at about 12. Why?", ["All the acid has been used up and there is excess calcium hydroxide", "The pH meter has broken", "The acid is still reacting", "Calcium hydroxide is neutral"], "All the acid has been used up and there is excess calcium hydroxide"),
+    mc("Results", "Which salt is made in this reaction?", ["Calcium chloride", "Calcium sulfate", "Calcium carbonate", "Sodium chloride"], "Calcium chloride"),
+    ex("Results", "Explain why the pH rises as calcium hydroxide is added to the acid.", "Hydroxide ions from the calcium hydroxide react with hydrogen ions from the acid to make water, so the concentration of hydrogen ions falls and the pH goes up.")
+  ]);
+
+  add("Strong and weak, dilute and concentrated acids", [
+    mc("Strong and weak", "Which of these is a weak acid?", ["Ethanoic acid", "Hydrochloric acid", "Nitric acid", "Sulfuric acid"], "Ethanoic acid"),
+    mc("Strong and weak", "Which of these is a strong acid?", ["Nitric acid", "Ethanoic acid", "Citric acid", "Carbonic acid"], "Nitric acid"),
+    mc("Strong and weak", "What makes an acid weak?", ["It only partially dissociates in water", "It is very dilute", "It has a high pH", "It doesn't contain hydrogen"], "It only partially dissociates in water"),
+    mc("Strong and weak", "Which symbol shows that ethanoic acid only partly dissociates?", ["⇌", "→", "+", "="], "⇌"),
+    mc("Strong and weak", "Which equation shows hydrochloric acid dissociating?", ["HCl → H⁺ + Cl⁻", "HCl → H + Cl", "HCl + H₂O → Cl₂", "H⁺ + Cl⁻ → HCl"], "HCl → H⁺ + Cl⁻"),
+    mc("Dilute and concentrated", "What does 'concentrated' mean for an acid?", ["There is a lot of acid in a given volume of solution", "The acid fully dissociates", "The acid has a pH of 7", "The acid is hot"], "There is a lot of acid in a given volume of solution"),
+    mc("Dilute and concentrated", "What does 'dilute' mean for an acid?", ["There is a small amount of acid in a given volume of solution", "The acid only partly dissociates", "The acid has no H⁺ ions", "The acid is weak"], "There is a small amount of acid in a given volume of solution"),
+    mc("Dilute and concentrated", "Can a weak acid be concentrated?", ["Yes: strength and concentration are different things", "No: weak acids are always dilute", "Only if it is heated", "Only if it is a strong acid too"], "Yes: strength and concentration are different things"),
+    mc("Comparing acids", "A strong acid and a weak acid have the same concentration. Which has the lower pH?", ["The strong acid", "The weak acid", "They have the same pH"], "The strong acid"),
+    mc("Comparing acids", "Why does 1 mol dm⁻³ hydrochloric acid react faster with magnesium than 1 mol dm⁻³ ethanoic acid?", ["It has a higher concentration of H⁺ ions", "It is more concentrated", "It is hotter", "Ethanoic acid doesn't react with magnesium"], "It has a higher concentration of H⁺ ions")
+  ]);
+
+  add("Bases, neutralisation and reactions of acids", [
+    mc("Bases and alkalis", "What is a base?", ["A substance that reacts with an acid to make a salt and water only", "Any substance with a pH below 7", "A metal", "A substance that releases H⁺ ions"], "A substance that reacts with an acid to make a salt and water only"),
+    mc("Bases and alkalis", "What is an alkali?", ["A base that dissolves in water", "An acid that dissolves in water", "Any metal oxide", "A neutral solution"], "A base that dissolves in water"),
+    mc("Reactions of acids", "What are the products when a metal reacts with an acid?", ["A salt and hydrogen", "A salt and water", "A salt, water and carbon dioxide", "An alkali and hydrogen"], "A salt and hydrogen"),
+    mc("Reactions of acids", "Zinc reacts with hydrochloric acid. What are the products?", ["Zinc chloride and hydrogen", "Zinc oxide and hydrogen", "Zinc chloride and water", "Zinc and chlorine"], "Zinc chloride and hydrogen"),
+    mc("Reactions of acids", "Sodium carbonate reacts with hydrochloric acid. What are the products?", ["Sodium chloride, water and carbon dioxide", "Sodium chloride and hydrogen", "Sodium oxide and carbon dioxide", "Sodium hydroxide and carbon dioxide"], "Sodium chloride, water and carbon dioxide"),
+    mc("Reactions of acids", "What are salts made from nitric acid called?", ["Nitrates", "Nitrides", "Chlorides", "Sulfates"], "Nitrates"),
+    mc("Testing gases", "What is the test for hydrogen?", ["A lit splint gives a squeaky pop", "It turns limewater milky", "It relights a glowing splint", "It bleaches damp litmus paper"], "A lit splint gives a squeaky pop"),
+    mc("Testing gases", "What is the test for carbon dioxide?", ["It turns limewater milky", "A lit splint gives a squeaky pop", "It relights a glowing splint", "It turns damp litmus paper blue"], "It turns limewater milky")
+  ]);
+
+  add("Making soluble salts", [
+    mc("Choosing reactants", "Which salt forms when zinc oxide reacts with nitric acid?", ["Zinc nitrate", "Zinc nitride", "Zinc sulfate", "Zinc chloride"], "Zinc nitrate"),
+    mc("Choosing reactants", "Which salt forms when potassium hydroxide reacts with sulfuric acid?", ["Potassium sulfate", "Potassium sulfide", "Potassium chloride", "Potassium nitrate"], "Potassium sulfate"),
+    mc("Choosing reactants", "Which acid would you use to make potassium chloride?", ["Hydrochloric acid", "Sulfuric acid", "Nitric acid", "Ethanoic acid"], "Hydrochloric acid"),
+    mc("Choosing reactants", "Which pair of reactants would make magnesium sulfate?", ["Magnesium oxide and sulfuric acid", "Magnesium oxide and hydrochloric acid", "Magnesium chloride and water", "Sulfur and magnesium hydroxide"], "Magnesium oxide and sulfuric acid"),
+    mc("Insoluble bases", "How is the excess insoluble base removed from the salt solution?", ["Filtration", "Distillation", "Chromatography", "Evaporation"], "Filtration"),
+    mc("Insoluble bases", "When adding copper oxide to warm acid, how can you tell that all the acid has reacted?", ["Black solid stays in the beaker and no more dissolves", "The solution turns colourless", "It starts to fizz", "The beaker gets cold"], "Black solid stays in the beaker and no more dissolves"),
+    mc("Carbonates", "When adding a metal carbonate to an acid, how can you tell the reaction has finished?", ["It stops fizzing", "It turns pink", "A precipitate forms", "The solid dissolves"], "It stops fizzing"),
+    mc("Alkalis", "Which method is used to make a salt from an acid and an alkali?", ["Titration, to add exactly the right amounts", "Adding excess alkali and filtering", "Chromatography", "Fractional distillation"], "Titration, to add exactly the right amounts"),
+    mc("Alkalis", "Why can't you add an excess of alkali and filter it off?", ["The excess alkali is dissolved, so filtering won't remove it", "Alkalis are too expensive", "Alkalis don't react with acids", "It would make the solution acidic"], "The excess alkali is dissolved, so filtering won't remove it"),
+    mc("Getting the salt", "How do you get solid crystals from a salt solution?", ["Heat to evaporate some water, then leave it to crystallise", "Filter it", "Add more acid", "Cool it in a freezer straight away"], "Heat to evaporate some water, then leave it to crystallise")
+  ]);
+
+  add("Core practical: preparing pure, dry copper sulfate crystals", [
+    mc("Reactants", "Which acid is used to make copper sulfate?", ["Dilute sulfuric acid", "Dilute hydrochloric acid", "Dilute nitric acid", "Ethanoic acid"], "Dilute sulfuric acid"),
+    mc("Reactants", "What colour is copper(II) oxide?", ["Black", "Blue", "White", "Green"], "Black"),
+    mc("Reactants", "Which is the word equation for the reaction?", ["Copper oxide + sulfuric acid → copper sulfate + water", "Copper + sulfuric acid → copper sulfate + hydrogen", "Copper oxide + sulfuric acid → copper sulfate + hydrogen", "Copper sulfate + water → copper oxide + sulfuric acid"], "Copper oxide + sulfuric acid → copper sulfate + water"),
+    mc("Method", "Why is the acid warmed?", ["To speed up the reaction", "To make the acid stronger", "To evaporate it", "To kill bacteria"], "To speed up the reaction"),
+    mc("Method", "What colour is the copper sulfate solution?", ["Blue", "Black", "Colourless", "Red"], "Blue"),
+    mc("Method", "Why is the mixture filtered?", ["To remove the unreacted copper oxide", "To remove the copper sulfate", "To remove the water", "To cool it"], "To remove the unreacted copper oxide"),
+    mc("Crystals", "Why shouldn't the solution be boiled dry?", ["The crystals would lose their water and form a powder instead", "The copper sulfate would melt", "It would make more acid", "The filter paper would burn"], "The crystals would lose their water and form a powder instead"),
+    mc("Crystals", "How are the crystals dried at the end?", ["Patted between filter papers or left somewhere warm", "Heated strongly in a crucible", "Washed with acid", "Put in a freezer"], "Patted between filter papers or left somewhere warm")
+  ]);
+
+  add("Solubility rules, precipitates and insoluble salts", [
+    mc("Solubility rules", "Which of these is insoluble in water?", ["Barium sulfate", "Sodium chloride", "Potassium nitrate", "Ammonium chloride"], "Barium sulfate"),
+    mc("Solubility rules", "Which of these chlorides is insoluble?", ["Silver chloride", "Sodium chloride", "Magnesium chloride", "Potassium chloride"], "Silver chloride"),
+    mc("Solubility rules", "Which of these sulfates is insoluble?", ["Calcium sulfate", "Sodium sulfate", "Copper sulfate", "Magnesium sulfate"], "Calcium sulfate"),
+    mc("Solubility rules", "Which of these carbonates is soluble?", ["Sodium carbonate", "Calcium carbonate", "Copper carbonate", "Zinc carbonate"], "Sodium carbonate"),
+    mc("Solubility rules", "Which of these hydroxides is soluble?", ["Potassium hydroxide", "Copper hydroxide", "Iron(III) hydroxide", "Magnesium hydroxide"], "Potassium hydroxide"),
+    mc("Solubility rules", "Which of these lead compounds is soluble?", ["Lead nitrate", "Lead chloride", "Lead sulfate", "Lead carbonate"], "Lead nitrate"),
+    mc("Precipitates", "What is a precipitate?", ["An insoluble solid that forms when two solutions are mixed", "A gas given off in a reaction", "A salt dissolved in water", "A crystal made by evaporation"], "An insoluble solid that forms when two solutions are mixed"),
+    mc("Precipitates", "Lead nitrate solution is mixed with sodium chloride solution. What is the precipitate?", ["Lead chloride", "Sodium nitrate", "Lead nitrate", "Sodium chloride"], "Lead chloride"),
+    mc("Making insoluble salts", "Which two solutions could you mix to make barium sulfate?", ["Barium chloride and sodium sulfate", "Barium sulfate and water", "Barium carbonate and sodium chloride", "Sodium sulfate and sodium chloride"], "Barium chloride and sodium sulfate"),
+    steps("Making insoluble salts", "Put the steps for making a pure, dry insoluble salt in order.", ["Mix the two solutions", "Filter off the precipitate", "Wash it with distilled water", "Leave it to dry in a warm place"])
+  ]);
+
+  add("Electrolysis: electrolytes, ions and products", [
+    mc("Electrolytes", "What is an electrolyte?", ["An ionic compound that is molten or dissolved, so it conducts", "A metal that conducts electricity", "A solid that conducts electricity", "Any liquid"], "An ionic compound that is molten or dissolved, so it conducts"),
+    word("Electrodes", "What is the negative electrode called?", "cathode"),
+    word("Electrodes", "What is the positive electrode called?", "anode"),
+    mc("Electrodes", "Which ions move towards the cathode?", ["Positive ions", "Negative ions", "Both", "Neither"], "Positive ions"),
+    mc("Molten compounds", "Molten zinc chloride is electrolysed. What forms at the anode?", ["Chlorine", "Zinc", "Hydrogen", "Oxygen"], "Chlorine"),
+    mc("Solutions", "Copper chloride solution is electrolysed. What forms at the cathode?", ["Copper", "Hydrogen", "Chlorine", "Oxygen"], "Copper"),
+    mc("Solutions", "Potassium bromide solution is electrolysed. What forms at the cathode?", ["Hydrogen", "Potassium", "Bromine", "Oxygen"], "Hydrogen"),
+    mc("Solutions", "Sodium sulfate solution is electrolysed. What forms at the anode?", ["Oxygen", "Sulfur", "Sodium", "Hydrogen"], "Oxygen"),
+    mc("Solutions", "When sodium chloride solution is electrolysed, why is hydrogen made at the cathode instead of sodium?", ["Sodium is more reactive than hydrogen", "Sodium is less reactive than hydrogen", "Sodium is a gas", "There are no sodium ions in the solution"], "Sodium is more reactive than hydrogen")
+  ]);
+
+  add("Half equations, oxidation and reduction in electrolysis", [
+    mc("Oxidation and reduction", "What is reduction?", ["Gain of electrons", "Loss of electrons", "Gain of protons", "Loss of oxygen only"], "Gain of electrons"),
+    mc("Oxidation and reduction", "At which electrode does oxidation happen?", ["The anode", "The cathode", "Both", "Neither"], "The anode"),
+    mc("Oxidation and reduction", "What happens to chloride ions at the anode?", ["They lose electrons and are oxidised", "They gain electrons and are reduced", "They gain protons", "Nothing"], "They lose electrons and are oxidised"),
+    mc("Half equations", "Which is the half equation for making chlorine at the anode?", ["2Cl⁻ → Cl₂ + 2e⁻", "Cl₂ + 2e⁻ → 2Cl⁻", "Cl⁻ → Cl + e⁻", "2Cl⁻ + 2e⁻ → Cl₂"], "2Cl⁻ → Cl₂ + 2e⁻"),
+    mc("Half equations", "Which is the half equation for making hydrogen at the cathode?", ["2H⁺ + 2e⁻ → H₂", "H₂ → 2H⁺ + 2e⁻", "H⁺ + e⁻ → H₂", "2H⁺ → H₂ + 2e⁻"], "2H⁺ + 2e⁻ → H₂"),
+    mc("Half equations", "Which is the half equation for making oxygen from hydroxide ions at the anode?", ["4OH⁻ → O₂ + 2H₂O + 4e⁻", "O₂ + 4e⁻ → 2O²⁻", "2OH⁻ → O₂ + H₂ + 2e⁻", "4OH⁻ + 4e⁻ → O₂ + 2H₂O"], "4OH⁻ → O₂ + 2H₂O + 4e⁻"),
+    mc("Half equations", "Which is the half equation for making lead at the cathode?", ["Pb²⁺ + 2e⁻ → Pb", "Pb → Pb²⁺ + 2e⁻", "Pb²⁺ → Pb + 2e⁻", "Pb⁺ + e⁻ → Pb"], "Pb²⁺ + 2e⁻ → Pb"),
+    mc("Half equations", "Which half equation happens at an impure copper anode?", ["Cu → Cu²⁺ + 2e⁻", "Cu²⁺ + 2e⁻ → Cu", "Cu²⁺ → Cu + 2e⁻", "2Cu → Cu₂ + 2e⁻"], "Cu → Cu²⁺ + 2e⁻"),
+    num("Balancing electrons", "How many electrons balance this half equation?", "2", 1, "2Br⁻ → Br₂ + ?e⁻"),
+    num("Balancing electrons", "How many electrons does one Al³⁺ ion gain at the cathode to become an aluminium atom?", "3")
+  ]);
+
+  add("Electrolysis of copper sulfate and purifying copper", [
+    mc("Inert electrodes", "Copper sulfate solution is electrolysed with inert electrodes. What forms at the cathode?", ["Copper", "Hydrogen", "Oxygen", "Sulfur"], "Copper"),
+    mc("Inert electrodes", "Which material is often used for inert electrodes?", ["Graphite", "Copper", "Zinc", "Iron"], "Graphite"),
+    mc("Inert electrodes", "During electrolysis of copper sulfate with inert electrodes, what happens to the blue colour?", ["It fades, as copper ions are removed from the solution", "It gets darker", "It turns green", "It stays the same"], "It fades, as copper ions are removed from the solution"),
+    mc("Copper electrodes", "With copper electrodes, what happens to the blue colour of the solution?", ["It stays the same", "It fades", "It turns colourless at once", "It turns red"], "It stays the same"),
+    mc("Copper electrodes", "Why does the cathode gain mass?", ["Copper is deposited on it", "It absorbs water", "Oxygen joins to it", "Sulfate ions stick to it"], "Copper is deposited on it"),
+    mc("Purifying copper", "When copper is purified by electrolysis, which electrode is made of impure copper?", ["The anode", "The cathode", "Both", "Neither"], "The anode"),
+    mc("Purifying copper", "Where does the pure copper build up?", ["On the cathode", "On the anode", "At the bottom of the cell", "In the solution"], "On the cathode"),
+    mc("Purifying copper", "What happens to the mass of the impure copper anode?", ["It decreases", "It increases", "It stays the same"], "It decreases"),
+    mc("Purifying copper", "What collects underneath the anode?", ["A sludge of impurities", "Pure copper", "Copper sulfate crystals", "Hydrogen gas"], "A sludge of impurities")
+  ]);
+
+  add("Core practical: electrolysis of copper sulfate solution", [
+    mc("Method", "Why are the electrodes dried before weighing?", ["Water on them would add to the mass", "To clean off the copper", "To make them conduct", "To cool them"], "Water on them would add to the mass"),
+    mc("Variables", "In an investigation of how current affects the mass of copper deposited, what is the independent variable?", ["The current", "The change in mass of the cathode", "The time", "The concentration of the solution"], "The current"),
+    mc("Variables", "What is the dependent variable?", ["The change in mass of the electrodes", "The current", "The voltage", "The volume of solution"], "The change in mass of the electrodes"),
+    mc("Variables", "Which of these should be kept the same?", ["The time the current flows", "The current", "The change in mass", "The mass of the anode at the end"], "The time the current flows"),
+    mc("Method", "How can the current be kept constant during the experiment?", ["Adjust a variable resistor", "Stir the solution", "Add more copper sulfate", "Heat the solution"], "Adjust a variable resistor"),
+    num("Results", "A copper cathode has a mass of 25.40 g before and 25.72 g after. What mass did it gain, in g?", "0.32"),
+    num("Results", "A copper anode has a mass of 26.10 g before and 25.78 g after. What mass did it lose, in g?", "0.32"),
+    mc("Results", "The current is doubled for the same time. What happens to the mass of copper deposited?", ["It doubles", "It halves", "It stays the same", "It goes up four times"], "It doubles"),
+    mc("Results", "With inert electrodes, what is given off at the anode?", ["Oxygen", "Hydrogen", "Copper", "Sulfur dioxide"], "Oxygen"),
+    ex("Results", "With copper electrodes, explain why the mass gained by the cathode equals the mass lost by the anode.", "At the anode copper atoms lose electrons and go into the solution as copper ions. At the cathode the same number of copper ions gain electrons and are deposited as copper, so the same mass of copper leaves one electrode as joins the other.")
+  ]);
+})();
+
 
 QUESTION_BANK.add({
   topic: "Cell structure",
