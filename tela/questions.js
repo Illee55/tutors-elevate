@@ -183,6 +183,14 @@
                 { question: "Fill in the missing numbers.", type: "filltree",
                   trees: [[24, [4, ["?2"], ["?2"]], [6, ["?2"], ["?3"]]]] }
               The two numbers under a branch can be filled in either order.
+   "equation" An equation with boxes to fill in. Write the equation and put
+              each answer in [ ]: a box can want a balancing number or a
+              formula, and no separate answer is needed:
+                { question: "Balance the equation.", type: "equation",
+                  equation: "[2]Na + Cl₂ → [2]NaCl" }
+              Formulae can be typed with plain numbers (H2O for H₂O);
+              capitals matter. A box whose answer is 1 may be left empty,
+              and "/" separates answers that all count.
    More pictures:
      venn: { labels: ["24", "36"], left: ["2"], both: ["2", "2", "3"], right: ["3"] }
      numline: { min: -5, max: 5, from: [-2, false], to: [3, true] }
@@ -9200,7 +9208,7 @@ QUESTION_BANK.add({
   chem("Complete and incomplete combustion", [
     { section: "Complete combustion", question: "What are the products of the complete combustion of an alkane?", marks: 1,
       options: ["Carbon dioxide and water", "Carbon monoxide and water", "Carbon and hydrogen", "Carbon dioxide and hydrogen"], answer: "Carbon dioxide and water" },
-    { section: "Complete combustion", text: "C₃H₈ + ?O₂ → 3CO₂ + 4H₂O", question: "What number balances the oxygen?", type: "number", marks: 1, answer: "5" }
+    { section: "Complete combustion", question: "Complete the equation for the complete combustion of propane. Use the smallest whole numbers.", type: "equation", marks: 2, equation: "C₃H₈ + [5]O₂ → [3][CO₂] + [4]H₂O" }
   ]);
 
   chem("Cracking", [
@@ -9232,9 +9240,12 @@ QUESTION_BANK.add({
     mc("Formulae", "What is the formula of calcium carbonate?", ["CaCO₃", "CaCO₂", "Ca₂CO₃", "CaC"], "CaCO₃"),
     mc("Formulae", "What is the formula of ammonia?", ["NH₃", "NH₄", "N₂H", "NH"], "NH₃"),
     num("Formulae", "How many atoms in total are shown in the formula CaCO₃?", "5"),
-    num("Balancing equations", "What number goes in front of Na to balance the equation?", "2", 1, "?Na + Cl₂ → 2NaCl"),
-    num("Balancing equations", "What number goes in front of H₂O to balance the equation?", "2", 1, "2H₂ + O₂ → ?H₂O"),
-    num("Balancing equations", "What number goes in front of Al to balance the equation?", "4", 1, "?Al + 3O₂ → 2Al₂O₃"),
+    { section: "Balancing equations", question: "Balance the equation for sodium reacting with chlorine.", type: "equation", marks: 1, equation: "[2]Na + Cl₂ → [2]NaCl" },
+    { section: "Balancing equations", question: "Balance the equation for hydrogen burning in oxygen.", type: "equation", marks: 1, equation: "[2]H₂ + O₂ → [2]H₂O" },
+    { section: "Balancing equations", question: "Balance the equation for aluminium reacting with oxygen, using the smallest whole numbers.", type: "equation", marks: 2, equation: "[4]Al + [3]O₂ → [2]Al₂O₃" },
+    { section: "Balancing equations", question: "Balance the equation for iron reacting with chlorine, using the smallest whole numbers.", type: "equation", marks: 2, equation: "[2]Fe + [3]Cl₂ → [2]FeCl₃" },
+    { section: "Completing equations", question: "Fill in the missing formula.", type: "equation", marks: 1, equation: "Zn + H₂SO₄ → ZnSO₄ + [H₂]" },
+    { section: "Completing equations", question: "Fill in the missing formula and balance the equation.", type: "equation", marks: 2, equation: "CaCO₃ + [2]HCl → CaCl₂ + [H₂O] + CO₂" },
     mc("State symbols", "What does the state symbol (aq) mean?", ["Dissolved in water", "Liquid", "Gas", "Solid"], "Dissolved in water"),
     mc("Hazard symbols", "A skull and crossbones hazard symbol shows that a substance is…", ["Toxic", "Flammable", "Corrosive", "Oxidising"], "Toxic"),
     mc("Hazard symbols", "Which hazard symbol warns that a substance can destroy skin and eyes on contact?", ["Corrosive", "Toxic", "Flammable", "Explosive"], "Corrosive"),
@@ -9245,8 +9256,8 @@ QUESTION_BANK.add({
     mc("Precipitation", "Silver nitrate solution is mixed with sodium chloride solution. Which is the ionic equation?", ["Ag⁺ + Cl⁻ → AgCl", "Na⁺ + NO₃⁻ → NaNO₃", "Ag + Cl → AgCl", "AgNO₃ + Cl⁻ → AgCl + NO₃⁻"], "Ag⁺ + Cl⁻ → AgCl", 2),
     mc("Precipitation", "Barium chloride solution is mixed with sodium sulfate solution. Which is the ionic equation?", ["Ba²⁺ + SO₄²⁻ → BaSO₄", "Na⁺ + Cl⁻ → NaCl", "Ba⁺ + SO₄⁻ → BaSO₄", "BaCl₂ + SO₄²⁻ → BaSO₄ + 2Cl⁻"], "Ba²⁺ + SO₄²⁻ → BaSO₄", 2),
     mc("Precipitation", "Copper(II) ions react with hydroxide ions to make a blue precipitate. Which is the ionic equation?", ["Cu²⁺ + 2OH⁻ → Cu(OH)₂", "Cu²⁺ + OH⁻ → CuOH", "Cu + 2OH → Cu(OH)₂", "Cu⁺ + OH⁻ → CuOH"], "Cu²⁺ + 2OH⁻ → Cu(OH)₂", 2),
-    num("Balancing", "What number balances the hydroxide ions?", "3", 1, "Fe³⁺ + ?OH⁻ → Fe(OH)₃"),
-    num("Balancing", "What number balances the hydrogen ions?", "2", 1, "Mg + ?H⁺ → Mg²⁺ + H₂"),
+    { section: "Balancing", question: "Balance the ionic equation for making iron(III) hydroxide.", type: "equation", marks: 1, equation: "Fe³⁺ + [3]OH⁻ → Fe(OH)₃" },
+    { section: "Balancing", question: "Balance the ionic equation for magnesium reacting with an acid.", type: "equation", marks: 1, equation: "Mg + [2]H⁺ → Mg²⁺ + H₂" },
     mc("Displacement", "Zinc is added to copper sulfate solution. Which is the ionic equation?", ["Zn + Cu²⁺ → Zn²⁺ + Cu", "Zn + CuSO₄ → ZnSO₄ + Cu", "Zn²⁺ + Cu → Zn + Cu²⁺", "Zn + SO₄²⁻ → ZnSO₄"], "Zn + Cu²⁺ → Zn²⁺ + Cu", 2),
     mc("Spectator ions", "In the reaction of zinc with copper sulfate solution, which ions are spectator ions?", ["SO₄²⁻", "Cu²⁺", "Zn²⁺", "There are none"], "SO₄²⁻"),
     mc("Spectator ions", "What is a spectator ion?", ["An ion that is in the mixture but isn't changed by the reaction", "An ion that forms the precipitate", "An ion that speeds up the reaction", "An ion with no charge"], "An ion that is in the mixture but isn't changed by the reaction"),
@@ -9648,7 +9659,7 @@ QUESTION_BANK.add({
     mc("Half equations", "Which is the half equation for making oxygen from hydroxide ions at the anode?", ["4OH⁻ → O₂ + 2H₂O + 4e⁻", "O₂ + 4e⁻ → 2O²⁻", "2OH⁻ → O₂ + H₂ + 2e⁻", "4OH⁻ + 4e⁻ → O₂ + 2H₂O"], "4OH⁻ → O₂ + 2H₂O + 4e⁻"),
     mc("Half equations", "Which is the half equation for making lead at the cathode?", ["Pb²⁺ + 2e⁻ → Pb", "Pb → Pb²⁺ + 2e⁻", "Pb²⁺ → Pb + 2e⁻", "Pb⁺ + e⁻ → Pb"], "Pb²⁺ + 2e⁻ → Pb"),
     mc("Half equations", "Which half equation happens at an impure copper anode?", ["Cu → Cu²⁺ + 2e⁻", "Cu²⁺ + 2e⁻ → Cu", "Cu²⁺ → Cu + 2e⁻", "2Cu → Cu₂ + 2e⁻"], "Cu → Cu²⁺ + 2e⁻"),
-    num("Balancing electrons", "How many electrons balance this half equation?", "2", 1, "2Br⁻ → Br₂ + ?e⁻"),
+    { section: "Balancing electrons", question: "Balance the half equation.", type: "equation", marks: 2, equation: "[2]Br⁻ → Br₂ + [2]e⁻" },
     num("Balancing electrons", "How many electrons does one Al³⁺ ion gain at the cathode to become an aluminium atom?", "3")
   ]);
 
@@ -10126,7 +10137,7 @@ QUESTION_BANK.add({
   add("Complete and incomplete combustion", [
     mc("Complete combustion", "What are the products of the complete combustion of a hydrocarbon?", ["Carbon dioxide and water", "Carbon monoxide and water", "Carbon and hydrogen", "Carbon dioxide and hydrogen"], "Carbon dioxide and water"),
     mc("Complete combustion", "Which is the balanced equation for the complete combustion of methane?", ["CH₄ + 2O₂ → CO₂ + 2H₂O", "CH₄ + O₂ → CO₂ + H₂O", "CH₄ + 2O₂ → CO + 2H₂O", "2CH₄ + O₂ → 2CO₂ + H₂O"], "CH₄ + 2O₂ → CO₂ + 2H₂O", 2),
-    num("Complete combustion", "What number balances the oxygen in the complete combustion of propane?", "5", 2, "C₃H₈ + ?O₂ → 3CO₂ + 4H₂O"),
+    { section: "Complete combustion", question: "Balance the equation for the complete combustion of butane.", type: "equation", marks: 2, equation: "2C₄H₁₀ + [13]O₂ → [8]CO₂ + [10]H₂O" },
     mc("Incomplete combustion", "When does incomplete combustion happen?", ["When there isn't enough oxygen", "When there is too much oxygen", "When the fuel is too hot", "When there is no fuel"], "When there isn't enough oxygen"),
     mc("Incomplete combustion", "Which products can incomplete combustion make?", ["Carbon monoxide and carbon (soot)", "Only carbon dioxide", "Hydrogen and oxygen", "Sulfur dioxide only"], "Carbon monoxide and carbon (soot)"),
     mc("Carbon monoxide", "Why is carbon monoxide dangerous?", ["It stops the blood carrying oxygen", "It causes acid rain", "It is very flammable", "It is a greenhouse gas"], "It stops the blood carrying oxygen"),
@@ -10166,7 +10177,7 @@ QUESTION_BANK.add({
     mc("Cracking", "Which conditions are used for cracking?", ["A high temperature and a catalyst", "A low temperature and water", "High pressure and no heat", "Electricity"], "A high temperature and a catalyst"),
     mc("Why crack", "Why is cracking needed?", ["There is more demand than supply for the shorter-chain fractions", "Long-chain fractions sell for more", "It makes crude oil", "It removes sulfur"], "There is more demand than supply for the shorter-chain fractions"),
     mc("Why crack", "Alkenes made by cracking are used to make what?", ["Polymers", "Fertilisers", "Metals", "Salt"], "Polymers"),
-    num("Equations", "Balance the equation: how many carbon atoms are in the alkene product?", "2", 1, "C₁₀H₂₂ → C₈H₁₈ + C?H₄"),
+    { section: "Equations", question: "Fill in the formula of the alkene made by cracking.", type: "equation", marks: 1, equation: "C₁₀H₂₂ → C₈H₁₈ + [C₂H₄]" },
     mc("Equations", "C₁₂H₂₆ → C₉H₂₀ + ? Which product is missing?", ["C₃H₆", "C₃H₈", "C₂H₄", "C₄H₈"], "C₃H₆", 2),
     mc("Equations", "Which is a balanced cracking equation?", ["C₈H₁₈ → C₆H₁₄ + C₂H₄", "C₈H₁₈ → C₆H₁₂ + C₂H₄", "C₈H₁₈ → C₆H₁₄ + C₂H₆", "C₈H₁₈ → C₄H₁₀ + C₂H₄"], "C₈H₁₈ → C₆H₁₄ + C₂H₄", 2),
     mc("Testing", "How can you show cracking has made an alkene?", ["It decolourises bromine water", "It turns limewater milky", "It relights a glowing splint", "It turns litmus blue"], "It decolourises bromine water")

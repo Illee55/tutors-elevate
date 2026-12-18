@@ -586,6 +586,17 @@
   .fill-tree .tree-in:focus { box-shadow: 0 0 0 3px rgba(25,135,84,.2); }
   .fill-tree .tree-in.bad { border-color: var(--danger); background: var(--bad-bg); }
   .part.correct .fill-tree .tree-in { border-color: var(--ok-line); background: var(--ok-bg); }
+  /* Equations to complete: the boxes sit in the line of the equation */
+  .eq-fill { font-size: 18px; line-height: 2.5; margin: 4px 0 2px; overflow-wrap: anywhere; }
+  .eq-in {
+    width: 2.6em; height: 34px; box-sizing: border-box; margin: 0 3px; padding: 0 4px; vertical-align: middle;
+    text-align: center; font: 700 17px "Inter", sans-serif; color: var(--ink);
+    border: 1.5px solid var(--green-600); border-radius: 6px; background: var(--white); outline: none;
+  }
+  .eq-in.formula { width: 5.5em; }
+  .eq-in:focus { box-shadow: 0 0 0 3px rgba(25,135,84,.2); }
+  .eq-in.bad { border-color: var(--danger); background: var(--bad-bg); }
+  .part.correct .eq-in { border-color: var(--ok-line); background: var(--ok-bg); }
   .compass .cp-north { stroke: var(--ink); stroke-width: 2; }
   .compass .cp-head { fill: var(--ink); }
   .compass .cp-n { font-size: 15px; font-weight: 800; fill: var(--ink); }
@@ -1265,14 +1276,14 @@
     if (/questions\.js/.test(e.filename || "")) window.QUESTION_BANK.loadError = e.message;
   });
 </script>
-<script src="questions.js?v=20261218a"></script>
-<script src="questions-biology.js?v=20261218a"></script>
+<script src="questions.js?v=20261218b"></script>
+<script src="questions-biology.js?v=20261218b"></script>
 <script src="vendor/supabase-2.57.4.js" integrity="sha384-sLWJsCmP+Z4Qn+HgF7Hi64Djta4fZMu0fcgi3uUL3GFV/ubx2G86LPOuMf7+ZIyX" crossorigin="anonymous"></script>
-<script src="db.js?v=20261218a"></script>
-<script src="activity.js?v=20261218a"></script>
-<script src="catalog.js?v=20261218a"></script>
-<script src="messages.js?v=20261218a"></script>
-<script src="dropdown.js?v=20261218a"></script>
+<script src="db.js?v=20261218b"></script>
+<script src="activity.js?v=20261218b"></script>
+<script src="catalog.js?v=20261218b"></script>
+<script src="messages.js?v=20261218b"></script>
+<script src="dropdown.js?v=20261218b"></script>
 <script>
 // The page starts once the signed-in student's topics, answers, homework and messages have loaded from Supabase (db.js).
 TelaDB.start("student").then(() => {
@@ -1773,7 +1784,7 @@ TelaDB.start("student").then(() => {
     fraction: "fraction", shade: "shade", tally: "tally", pictogram: "pictogram", select: "select", drawbar: "drawbar",
     interval: "interval", ratio: "ratio", primes: "primes", factorise: "factorise", bearing: "bearing", filltree: "filltree",
     stdform: "stdform", solutions: "solutions", expression: "expression",
-    word: "word", sequence: "sequence", match: "match"
+    word: "word", sequence: "sequence", match: "match", equation: "equation"
   };
   const ANGLE_NAMES = ["acute", "right", "obtuse", "straight", "reflex"];
   // For comparing tile and option labels: ignores spaces, case and the type of minus sign.
@@ -1819,13 +1830,17 @@ TelaDB.start("student").then(() => {
         // Put-in-order steps are listed in their right order; match questions list [term, description] pairs.
         const steps = kind === "sequence" && Array.isArray(p.steps) ? p.steps.map(String) : null;
         const pairs = kind === "match" && Array.isArray(p.pairs) ? p.pairs.map(([a, b]) => [String(a), String(b)]) : null;
+        // Equations to complete carry their answers in the equation itself ("[2]Na" is a box whose answer is 2).
+        const equation = kind === "equation" && p.equation ? String(p.equation) : null;
         return {
           label: grouped ? String.fromCharCode(97 + pi) : "",
           text: String(p.question || ""),
           marks: Number(p.marks) || 1,
           answer: String(p.answer ?? (layout ? layout.ans : trees ? treeBlanks(trees).join(", ")
-            : steps ? steps.join(" → ") : pairs ? pairs.map(([a, b]) => `${a}: ${b}`).join("; ") : "")),
+            : steps ? steps.join(" → ") : pairs ? pairs.map(([a, b]) => `${a}: ${b}`).join("; ")
+            : equation ? eqBlanks(equation).join(", ") : "")),
           trees,
+          equation,
           steps,
           pairs,
           kind,
@@ -1873,6 +1888,7 @@ TelaDB.start("student").then(() => {
         (p.kind === "factorise" && !readFactorised(p.answer)) ||
         (p.kind === "bearing" && readNumber(p.answer) === null) ||
         (p.kind === "filltree" && (!p.trees || !treeBlanks(p.trees).length)) ||
+        (p.kind === "equation" && (!p.equation || !eqBlanks(p.equation).length)) ||
         (p.kind === "stdform" && readNumber(p.answer) === null) ||
         (p.kind === "solutions" && !readSolutions(p.answer)) ||
         (p.kind === "expression" && !expressionFn(String(p.answer).split("=").pop())) ||
@@ -3420,6 +3436,40 @@ TelaDB.start("student").then(() => {
     return { correct: false, wrong: [...wrong], message: `${wrong.size === 1 ? "One box isn't" : "Some boxes aren't"} right yet. Check the box${wrong.size === 1 ? "" : "es"} in red: each pair must multiply to the number above it.` };
   }
 
+  // Equations to complete: "[2]Na + Cl₂ → [2]NaCl" is shown with a box for each [ ]. A box can want a balancing
+  // number or a formula; "/" separates answers that all count. A box whose answer is 1 can also be left empty,
+  // since a 1 isn't written in a balanced equation. Boxes are numbered left to right.
+  function eqPieces(eq) { return String(eq).split(/(\[[^\]]*\])/).filter(s => s !== ""); }
+  function isEqBox(s) { return /^\[.*\]$/.test(s); }
+  function eqBlanks(eq) { return eqPieces(eq).filter(isEqBox).map(s => s.slice(1, -1)); }
+  // Formulae typed with ordinary characters match: H2O is H₂O and SO4 2- is SO₄²⁻. Capitals matter (Co isn't CO).
+  function normFormula(s) {
+    const sub = "₀₁₂₃₄₅₆₇₈₉", sup = "⁰¹²³⁴⁵⁶⁷⁸⁹", signs = { "⁺": "+", "⁻": "-", "−": "-", "–": "-" };
+    return [...String(s ?? "")].map(c => sub.includes(c) ? sub.indexOf(c) : sup.includes(c) ? sup.indexOf(c) : signs[c] || c)
+      .join("").replace(/\s+/g, "");
+  }
+  function eqBoxOk(got, want) {
+    const g = normFormula(got), alts = want.split("/").map(normFormula);
+    return alts.includes(g) || (g === "" && alts.includes("1"));
+  }
+  function markEquation(value, eq) {
+    const given = String(value || "").split("|").map(v => (v === "_" ? "" : v));
+    const wrong = eqBlanks(eq).map((want, i) => (eqBoxOk(given[i], want) ? -1 : i)).filter(i => i >= 0);
+    if (!wrong.length) return { correct: true, message: "Correct!" };
+    return { correct: false, wrong, message: `${wrong.length === 1 ? "One box isn't" : "Some boxes aren't"} right yet: check the box${wrong.length === 1 ? "" : "es"} in red.` };
+  }
+  // The finished equation, for showing the right answer (1s left out, as they are in a balanced equation).
+  function eqFilled(eq) { return eqPieces(eq).map(s => (isEqBox(s) ? (w => (w === "1" ? "" : w))(s.slice(1, -1).split("/")[0].trim()) : s)).join(""); }
+  function eqFillHTML(eq, value, wrong) {
+    const given = String(value || "").split("|");
+    let k = 0;
+    return `<div class="eq-fill">${eqPieces(eq).map(s => {
+      if (!isEqBox(s)) return `<span>${esc(s)}</span>`;
+      const i = k++, numeric = /^\d+$/.test(s.slice(1, -1).split("/")[0].trim()), v = given[i] && given[i] !== "_" ? given[i] : "";
+      return `<input class="eq-in${numeric ? "" : " formula"}${wrong && wrong.has(i) ? " bad" : ""}" data-i="${i}" value="${esc(v)}"${numeric ? ` inputmode="numeric"` : ""} autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Box ${i + 1} in the equation">`;
+    }).join("")}</div>`;
+  }
+
   // Circle theorem diagram: points on the circle given by their angle (degrees, anticlockwise from the right),
   // an optional centre O, straight lines between named points, and labels placed just inside named points.
   // { points: { A: 210, B: 330, C: 90 }, centre: true, lines: ["AB", "BC", "CA"], marks: { C: "x", O: "100°" }, tangentAt: "B" }
@@ -3749,6 +3799,7 @@ TelaDB.start("student").then(() => {
     if (spec.kind === "ratio") return markRatio(saved.value, spec.answer, spec.simplest);
     if (spec.kind === "primes") return markPrimes(saved.value, spec.answer);
     if (spec.kind === "filltree") return markFillTree(saved.value, spec.trees);
+    if (spec.kind === "equation") return markEquation(saved.value, spec.equation);
     if (spec.kind === "stdform") return markStdForm(saved.value, spec.answer);
     if (spec.kind === "solutions") return markSolutions(saved.value, spec.answer, spec.tolerance);
     if (spec.kind === "expression") return markExpression(saved.value, spec.answer, spec.simplest);
@@ -3797,6 +3848,7 @@ TelaDB.start("student").then(() => {
     if (spec.kind === "sequence") return `${esc(message)}<span class="right-answer">The right order:</span><ol class="right-list">${spec.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`;
     if (spec.kind === "match") return `${esc(message)}<span class="right-answer">The right matches:</span><ul class="right-list">${spec.pairs.map(([t, d]) => `<li><b>${esc(t)}</b>: ${esc(d)}</li>`).join("")}</ul>`;
     if (spec.kind === "word") return `${esc(message)} <span class="right-answer">Answer: <b>${esc(spec.answer.split("/")[0].trim())}</b></span>`;
+    if (spec.kind === "equation") return `${esc(message)} <span class="right-answer">Answer: <b>${esc(eqFilled(spec.equation))}</b></span>`;
     return `${esc(message)} <span class="right-answer">Answer: <b>${esc(spec.answer)}</b></span>`;
   }
 
@@ -3918,6 +3970,11 @@ TelaDB.start("student").then(() => {
       "The two numbers under a branch multiply to make the number above it.",
       "Keep splitting until every number at the end is prime.",
       "Type a number in each box."]],
+    equation: ["Completing an equation", [
+      "Count the atoms of each element on the left and on the right: they must match.",
+      "A balancing number goes in front of a formula and multiplies everything in it. Never change the small numbers inside a formula.",
+      "Type formulae with ordinary numbers and capitals in the right places: H2O for H₂O (Co is cobalt, CO is carbon monoxide).",
+      "A box that needs a 1 can be left empty."]],
     stdform: ["Standard form", [
       "Write it as a × 10ⁿ, where a is at least 1 and less than 10.",
       "Big numbers have a positive power. Numbers less than 1 have a negative power.",
@@ -4001,15 +4058,15 @@ TelaDB.start("student").then(() => {
       if (item.sector) html += `<div class="graph-wrap">${sectorSVG(item.sector)}</div>`;
       if (item.circleFig) html += `<div class="graph-wrap">${circleFigSVG(item.circleFig)}</div>`;
       if (item.boxplot) html += `<div class="graph-wrap col-wrap">${boxPlotSVG(item.boxplot)}</div>`;
-      item.parts.forEach(({ id, label, text, marks, answer, kind, graph, plot, scale, mark, items, options, labels, layout, simplest, shape, pictogram, bars, tolerance, trees, steps, pairs, exact, points, notes }) => {
-        const spec = practiceSpecs[id] = { answer, kind, items, options, labels, layout, simplest, shape, pictogram, bars, tolerance, trees, steps, pairs, exact, points, notes, seed: id };
+      item.parts.forEach(({ id, label, text, marks, answer, kind, graph, plot, scale, mark, items, options, labels, layout, simplest, shape, pictogram, bars, tolerance, trees, equation, steps, pairs, exact, points, notes }) => {
+        const spec = practiceSpecs[id] = { answer, kind, items, options, labels, layout, simplest, shape, pictogram, bars, tolerance, trees, equation, steps, pairs, exact, points, notes, seed: id };
         const saved = practiceSaved[id];
         const result = markPart(spec, saved);
         const value = esc(saved ? saved.value : "");
         const aria = `aria-label="Answer to question ${n}${label}"`;
         const [helpBtn, helpBox] = helpHTML({ id, kind, text, marks, plot, mark, simplest, exact, scale: !!(scale || item.scale) });
         // Plot, mark, order and choice questions are answered by tapping only; the hidden box just holds the answer.
-        const field = plot || mark || ["order", "choice", "clock", "drawangle", "column", "shade", "tally", "pictogram", "select", "drawbar", "bearing", "filltree", "sequence", "match"].includes(kind)
+        const field = plot || mark || ["order", "choice", "clock", "drawangle", "column", "shade", "tally", "pictogram", "select", "drawbar", "bearing", "filltree", "equation", "sequence", "match"].includes(kind)
           ? `<input type="hidden" class="answer-value" value="${value}">`
           : kind === "explain"
           ? `<textarea rows="3" placeholder="Write your explanation" ${aria}>${value}</textarea>`
@@ -4034,6 +4091,7 @@ TelaDB.start("student").then(() => {
             ${kind === "drawbar" ? `<div class="graph-wrap in-part bars-wrap">${barsSVG(bars, bars.ask, saved ? Number(saved.value) : null)}</div>` : ""}
             ${kind === "bearing" ? `<div class="graph-wrap in-part">${compassSVG({}, true, saved ? Number(saved.value) : null)}</div>` : ""}
             ${kind === "filltree" ? `<div class="graph-wrap in-part col-wrap">${fillTreeSVG(trees, saved ? saved.value : "", new Set(result && result.wrong || []))}</div>` : ""}
+            ${kind === "equation" ? eqFillHTML(equation, saved ? saved.value : "", new Set(result && result.wrong || [])) : ""}
             <div class="answer-row">
               ${field}
               ${kind === "expr" ? `<button type="button" class="sq-btn" data-insert="²" title="Insert ²">x²</button>` : ""}
@@ -4153,9 +4211,9 @@ TelaDB.start("student").then(() => {
     partEl.classList.toggle("correct", !!result && result.correct);
     partEl.classList.toggle("incorrect", saved.again || !!result && !result.correct);
     partEl.querySelector(".feedback").innerHTML = feedbackHTML(spec, result, saved);
-    if (spec.kind === "column" || spec.kind === "filltree") {
+    if (spec.kind === "column" || spec.kind === "filltree" || spec.kind === "equation") {
       const wrong = new Set((result || saved.again && markPart(spec, { value: saved.value }) || {}).wrong || []);
-      partEl.querySelectorAll(".col-cell, .tree-in").forEach(c => c.classList.toggle("bad", wrong.has(Number(c.dataset.i))));
+      partEl.querySelectorAll(".col-cell, .tree-in, .eq-in").forEach(c => c.classList.toggle("bad", wrong.has(Number(c.dataset.i))));
     }
     let score = updatePracticeScore();
     // The answer that makes every question right stops the clock for this set.
@@ -4192,6 +4250,11 @@ TelaDB.start("student").then(() => {
     }
     if (spec.kind === "filltree" && value.split("|").filter(v => v && v !== "_").length < treeBlanks(spec.trees).length) {
       partEl.querySelector(".feedback").textContent = "Fill in every box in the factor tree first.";
+      return;
+    }
+    // Equation boxes that want a 1 may be left empty, so only an equation with nothing filled in is turned back.
+    if (spec.kind === "equation" && value.split("|").every(v => !v || v === "_")) {
+      partEl.querySelector(".feedback").textContent = "Fill in the boxes in the equation first.";
       return;
     }
     if (spec.kind === "order" && placedTiles(value).length < spec.items.length) {
@@ -4471,6 +4534,16 @@ TelaDB.start("student").then(() => {
     const part = box.closest(".part");
     const boxes = [...part.querySelectorAll(".tree-in")].sort((a, b) => a.dataset.i - b.dataset.i);
     part.querySelector("input.answer-value").value = boxes.map(b => b.value || "_").join("|");
+    box.classList.remove("bad");
+    clearResult(part);
+  });
+  // Equation boxes: the same, with numbers and formulae allowed.
+  $("practiceBody").addEventListener("input", e => {
+    const box = e.target.closest(".eq-in");
+    if (!box) return;
+    const part = box.closest(".part");
+    const boxes = [...part.querySelectorAll(".eq-in")].sort((a, b) => a.dataset.i - b.dataset.i);
+    part.querySelector("input.answer-value").value = boxes.map(b => b.value.replace(/\|/g, "").trim() || "_").join("|");
     box.classList.remove("bad");
     clearResult(part);
   });
