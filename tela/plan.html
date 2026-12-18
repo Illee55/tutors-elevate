@@ -268,6 +268,7 @@
   .s-chip:focus-visible, .s-date:focus-visible { outline: 3px solid var(--green-600); outline-offset: 2px; }
   .s-dragging { opacity: .3; }
   .s-ghost { position: fixed; z-index: 70; margin: 0; pointer-events: none; cursor: grabbing; box-shadow: 0 10px 24px rgba(10, 61, 44, .25); transform: rotate(-2deg); }
+  .s-ghost.landing { box-shadow: 0 2px 6px rgba(10, 61, 44, .12); transition: box-shadow .24s ease; }
   @media (max-width: 620px) { .s-day { grid-template-columns: 64px minmax(0, 1fr); } .s-date b { display: block; } }
   @media (prefers-reduced-motion: reduce) { .s-day { transition: none; } .s-ghost { transform: none; } }
   /* Unticked boxes: a line draws through the words and they fade */
@@ -879,10 +880,23 @@ TelaDB.start("student").then(() => {
           <div class="s-chips">${r.left.map(chip).join("")}</div></div>
       </div>`;
   }
-  function moveTo(title, k) {
-    pins.set(norm(title), k);
-    moving = null;
-    renderPreview();
+  // Redraws the schedule with every topic gliding from where it was to where it now is, rather than jumping.
+  // (landing: a topic that isn't animated here because the dragged copy flies into its place instead)
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function glide(change, landing) {
+    const before = new Map([...$("pSchedule").querySelectorAll(".s-chip")].map(c => [norm(c.dataset.chip), c.getBoundingClientRect()]));
+    change();
+    if (calm()) return;
+    $("pSchedule").querySelectorAll(".s-chip").forEach(c => {
+      const a = before.get(norm(c.dataset.chip)), b = c.getBoundingClientRect();
+      if (landing && norm(c.dataset.chip) === norm(landing)) return;
+      if (!a) { c.animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease-out" }); return; }
+      const dx = a.left - b.left, dy = a.top - b.top;
+      if (Math.abs(dx) + Math.abs(dy) > 1) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], { duration: 280, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    });
+  }
+  function moveTo(title, k, landing) {
+    glide(() => { pins.set(norm(title), k); moving = null; renderPreview(); }, landing);
     const again = $("pSchedule").querySelector(`[data-chip="${CSS.escape(title)}"]`);
     if (again) again.focus({ preventScroll: true });
   }
@@ -905,6 +919,7 @@ TelaDB.start("student").then(() => {
       drag.ghost.classList.add("s-ghost");
       drag.ghost.style.cssText = `width:${b.width}px;` + $("pSchedule").querySelector(".schedule").getAttribute("style");
       document.body.appendChild(drag.ghost);
+      if (!calm()) drag.ghost.animate([{ transform: "none", boxShadow: "none" }, { transform: "rotate(-2deg)" }], { duration: 140, easing: "ease-out" });
       drag.chip.classList.add("s-dragging");
       $("pSchedule").querySelector(".schedule").classList.add("dragging");
     }
@@ -923,10 +938,21 @@ TelaDB.start("student").then(() => {
     const { ghost, over, title } = drag;
     drag = null;
     if (!ghost) return;   // (a tap: the click handler picks the topic up)
-    ghost.remove();
     dropped = true; setTimeout(() => dropped = false);   // (so the click that follows the drop doesn't also pick the topic up)
-    if (drop && over) moveTo(title, over.dataset.drop);
-    else renderPreview();
+    if (drop && over) moveTo(title, over.dataset.drop, title);
+    else glide(renderPreview, title);
+    // The dragged copy settles into the topic's new place, then hands over to it.
+    const chip = $("pSchedule").querySelector(`[data-chip="${CSS.escape(title)}"]`);
+    if (!chip || calm()) { ghost.remove(); return; }
+    const g = ghost.getBoundingClientRect(), b = chip.getBoundingClientRect();
+    chip.style.opacity = "0";
+    ghost.classList.add("landing");
+    ghost.animate([{ transform: "rotate(-2deg)" }, { transform: `translate(${b.left - g.left}px, ${b.top - g.top}px)` }],
+      { duration: 240, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "forwards" })
+      .finished.catch(() => {}).then(settle);
+    // (and in any case shortly after, so an interrupted animation can't leave the copy behind)
+    function settle() { chip.style.opacity = ""; ghost.remove(); }
+    setTimeout(settle, 400);
   }
   document.addEventListener("pointerup", () => endDrag(true));
   document.addEventListener("pointercancel", () => endDrag(false));
@@ -1033,7 +1059,7 @@ TelaDB.start("student").then(() => {
     }
     const target = e.target.closest("#pSchedule [data-drop]");
     if (target && moving) { moveTo(moving, target.dataset.drop); return; }
-    if (e.target.closest("[data-unpin]")) { pins = new Map(); moving = null; renderPreview(); $("pSchedule").querySelector("h3").scrollIntoView({ block: "nearest" }); return; }
+    if (e.target.closest("[data-unpin]")) { glide(() => { pins = new Map(); moving = null; renderPreview(); }); $("pSchedule").querySelector("h3").scrollIntoView({ block: "nearest" }); return; }
     if (e.target.closest("#pStart")) { $("pStartPop").hidden ? openDatePop() : closeDatePop(true); return; }
     const nav = e.target.closest("[data-dp]");
     if (nav) {
