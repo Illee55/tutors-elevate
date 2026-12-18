@@ -9930,6 +9930,275 @@ QUESTION_BANK.add({
   ]);
 })();
 
+/* ---------------------------------------------------------------------
+   MORE CHEMISTRY (set 4, December 2026): Groups in the Periodic Table,
+   Rates of Reaction and Energy Changes, and Fuels and Earth Science.
+   Original questions for Edexcel 1CH0; redox half equations and bond
+   energy calculations only in the Higher topics.
+   --------------------------------------------------------------------- */
+(() => {
+  const add = (topic, questions) => QUESTION_BANK.add({ topic, title: topic, type: "choice", questionsPerSet: 10, questions });
+  const mc = (section, question, options, answer, marks = 1) => ({ section, question, marks, options, answer });
+  const num = (section, question, answer, marks = 1, text) => ({ section, ...(text ? { text } : {}), question, type: "number", marks, answer });
+  const word = (section, question, answer) => ({ section, question, type: "word", marks: 1, answer });
+  const ex = (section, question, answer, marks = 2) => ({ section, question, type: "explain", marks, answer });
+  const steps = (section, question, list) => ({ section, question, type: "sequence", marks: 2, steps: list });
+
+  // ---------- Groups in the Periodic Table ----------
+  add("Group 1: the alkali metals", [
+    mc("Properties", "Why are the alkali metals stored under oil?", ["To stop them reacting with air and water", "To keep them warm", "To stop them melting", "To make them shiny"], "To stop them reacting with air and water"),
+    mc("Properties", "Which of these describes the alkali metals?", ["Soft, with low densities and low melting points", "Hard, with high melting points", "Brittle and dull", "Gases at room temperature"], "Soft, with low densities and low melting points"),
+    mc("Reactions with water", "Sodium reacts with water. What are the products?", ["Sodium hydroxide and hydrogen", "Sodium oxide and hydrogen", "Sodium hydroxide and oxygen", "Sodium chloride and water"], "Sodium hydroxide and hydrogen"),
+    mc("Reactions with water", "What would you see when sodium is put in water?", ["It fizzes, melts into a ball and moves around the surface", "It sinks and nothing happens", "It explodes at once", "It turns the water blue"], "It fizzes, melts into a ball and moves around the surface"),
+    mc("Reactions with water", "Potassium reacts with water. What colour is the flame?", ["Lilac", "Orange", "Green", "Red"], "Lilac"),
+    mc("Reactions with water", "Universal indicator is added to the water after sodium reacts. What colour does it turn?", ["Purple", "Red", "Green", "Yellow"], "Purple"),
+    mc("Trends", "How does reactivity change going down group 1?", ["It increases", "It decreases", "It stays the same"], "It increases"),
+    mc("Trends", "Rubidium is below potassium in group 1. How would it react with water?", ["More vigorously than potassium", "Less vigorously than lithium", "It wouldn't react", "The same as sodium"], "More vigorously than potassium"),
+  ]);
+
+  add("Group 7: the halogens and their reactions", [
+    mc("Appearance", "What does chlorine look like at room temperature?", ["A pale yellow-green gas", "A red-brown liquid", "A dark grey solid", "A colourless gas"], "A pale yellow-green gas"),
+    mc("Appearance", "What does bromine look like at room temperature?", ["A red-brown liquid", "A yellow-green gas", "A dark grey solid", "A silver solid"], "A red-brown liquid"),
+    mc("Appearance", "What does iodine look like at room temperature?", ["A dark grey solid", "A red-brown liquid", "A yellow-green gas", "A white powder"], "A dark grey solid"),
+    mc("Trends", "How does the melting point change going down group 7?", ["It increases", "It decreases", "It stays the same"], "It increases"),
+    mc("Trends", "How does reactivity change going down group 7?", ["It decreases", "It increases", "It stays the same"], "It decreases"),
+    mc("Testing for chlorine", "What is the test for chlorine?", ["It bleaches damp litmus paper", "It turns limewater milky", "It relights a glowing splint", "It gives a squeaky pop"], "It bleaches damp litmus paper"),
+    mc("Reactions", "Sodium reacts with chlorine. What is made?", ["Sodium chloride", "Sodium chlorate", "Sodium hydroxide", "Hydrogen chloride"], "Sodium chloride"),
+    mc("Reactions", "Hydrogen reacts with chlorine to make hydrogen chloride. What happens when this dissolves in water?", ["It forms an acidic solution", "It forms an alkaline solution", "It forms a neutral solution", "It doesn't dissolve"], "It forms an acidic solution"),
+    mc("Structure", "Halogens exist as molecules made of how many atoms?", ["Two", "One", "Three", "Eight"], "Two")
+  ]);
+
+  add("Halogen displacement reactions", [
+    mc("Predicting", "Which halogen can displace bromine from potassium bromide solution?", ["Chlorine", "Iodine", "Neither", "Both"], "Chlorine"),
+    mc("Predicting", "Which mixture will NOT react?", ["Iodine and potassium chloride solution", "Chlorine and potassium iodide solution", "Bromine and potassium iodide solution", "Chlorine and potassium bromide solution"], "Iodine and potassium chloride solution"),
+    mc("Predicting", "Why can't bromine displace chlorine from sodium chloride?", ["Bromine is less reactive than chlorine", "Bromine is more reactive than chlorine", "Sodium chloride is insoluble", "Bromine is a liquid"], "Bromine is less reactive than chlorine"),
+    mc("Products", "Chlorine water is added to potassium iodide solution. What are the products?", ["Potassium chloride and iodine", "Potassium iodide and chlorine", "Potassium and iodine chloride", "No reaction"], "Potassium chloride and iodine"),
+    mc("Observations", "Chlorine water is added to potassium bromide solution. What colour does the solution turn?", ["Orange", "Colourless", "Blue", "Green"], "Orange"),
+    mc("Observations", "Bromine water is added to potassium iodide solution. What colour does the solution turn?", ["Brown", "Colourless", "Green", "Blue"], "Brown"),
+    mc("Equations", "Which is the balanced equation for chlorine reacting with sodium bromide?", ["Cl₂ + 2NaBr → 2NaCl + Br₂", "Cl + NaBr → NaCl + Br", "Cl₂ + NaBr → NaCl₂ + Br", "Br₂ + 2NaCl → 2NaBr + Cl₂"], "Cl₂ + 2NaBr → 2NaCl + Br₂", 2),
+    mc("Trends", "What do displacement reactions show about the halogens?", ["Reactivity decreases going down the group", "Reactivity increases going down the group", "All halogens are equally reactive", "Only chlorine is reactive"], "Reactivity decreases going down the group"),
+    ex("Predicting", "Astatine is below iodine in group 7. Predict whether astatine would displace iodine from potassium iodide, and explain why.", "No reaction. Reactivity decreases down group 7, so astatine is less reactive than iodine and can't displace it.")
+  ]);
+
+  add("Halogen displacement as redox reactions", [
+    mc("Redox", "In Cl₂ + 2Br⁻ → 2Cl⁻ + Br₂, which species is reduced?", ["Chlorine", "Bromide ions", "Chloride ions", "Bromine"], "Chlorine"),
+    mc("Redox", "In Cl₂ + 2Br⁻ → 2Cl⁻ + Br₂, which species is oxidised?", ["Bromide ions", "Chlorine", "Chloride ions", "Bromine"], "Bromide ions"),
+    mc("Half equations", "Which half equation shows chlorine being reduced?", ["Cl₂ + 2e⁻ → 2Cl⁻", "2Cl⁻ → Cl₂ + 2e⁻", "Cl₂ → 2Cl⁻ + 2e⁻", "Cl + e⁻ → Cl⁻"], "Cl₂ + 2e⁻ → 2Cl⁻"),
+    mc("Half equations", "Which half equation shows iodide ions being oxidised?", ["2I⁻ → I₂ + 2e⁻", "I₂ + 2e⁻ → 2I⁻", "2I⁻ + 2e⁻ → I₂", "I⁻ → I + e⁻"], "2I⁻ → I₂ + 2e⁻"),
+    mc("Ionic equations", "Which is the ionic equation for bromine reacting with potassium iodide solution?", ["Br₂ + 2I⁻ → 2Br⁻ + I₂", "Br₂ + 2KI → 2KBr + I₂", "2Br⁻ + I₂ → Br₂ + 2I⁻", "Br + I⁻ → Br⁻ + I"], "Br₂ + 2I⁻ → 2Br⁻ + I₂", 2),
+    mc("Ionic equations", "In chlorine reacting with potassium iodide solution, which ion is a spectator ion?", ["K⁺", "I⁻", "Cl⁻", "There are none"], "K⁺"),
+    num("Electrons", "In Cl₂ + 2I⁻ → 2Cl⁻ + I₂, how many electrons does one chlorine molecule gain?", "2"),
+    mc("Explaining", "Why is a halogen displacement reaction a redox reaction?", ["One substance gains electrons while another loses them", "Oxygen is added", "Heat is given out", "A precipitate forms"], "One substance gains electrons while another loses them"),
+    mc("Explaining", "Why does chlorine gain electrons more easily than bromine?", ["Its outer shell is closer to the nucleus, so the attraction is stronger", "It has more electrons", "It is a gas", "It has more shells"], "Its outer shell is closer to the nucleus, so the attraction is stronger"),
+    ex("Explaining", "Chlorine reacts with sodium bromide solution. Explain, in terms of electrons, which substance is oxidised and which is reduced.", "Bromide ions lose electrons to form bromine, so they are oxidised. Chlorine molecules gain those electrons to form chloride ions, so chlorine is reduced.", 3)
+  ]);
+
+  add("Group 0: the noble gases", [
+    mc("Reactivity", "Why are the noble gases very unreactive?", ["They have a full outer shell of electrons", "They have no electrons", "They are gases", "They have no protons"], "They have a full outer shell of electrons"),
+    mc("Structure", "How do noble gases exist?", ["As single atoms", "As pairs of atoms", "As giant lattices", "As ions"], "As single atoms"),
+    num("Structure", "How many electrons are in the outer shell of argon?", "8"),
+    num("Structure", "How many electrons are in the outer shell of helium?", "2"),
+    mc("Trends", "How does the boiling point change going down group 0?", ["It increases", "It decreases", "It stays the same"], "It increases"),
+    mc("Trends", "How does density change going down group 0?", ["It increases", "It decreases", "It stays the same"], "It increases"),
+    mc("Uses", "Why is argon used in filament light bulbs?", ["It is inert, so the hot filament doesn't burn", "It glows brightly", "It is very dense", "It conducts electricity"], "It is inert, so the hot filament doesn't burn"),
+    mc("Uses", "Why is helium used in party balloons?", ["It has a low density and is unreactive", "It is flammable", "It is coloured", "It is heavier than air"], "It has a low density and is unreactive"),
+    mc("Uses", "Which noble gas is used in brightly glowing advertising signs?", ["Neon", "Helium", "Radon", "Krypton"], "Neon")
+  ]);
+
+  // ---------- Rates of Reaction and Energy Changes ----------
+  add("Core practical: investigating rates of reaction", [
+    mc("Marble chips", "Marble chips react with hydrochloric acid. Which gas is given off?", ["Carbon dioxide", "Hydrogen", "Oxygen", "Chlorine"], "Carbon dioxide"),
+    mc("Marble chips", "Which piece of equipment collects and measures the gas?", ["A gas syringe", "A pipette", "A burette", "A thermometer"], "A gas syringe"),
+    mc("Marble chips", "How else could the rate be followed, if the flask is on a balance?", ["Measure the loss in mass over time", "Measure the gain in mass", "Measure the colour", "Measure the pH"], "Measure the loss in mass over time"),
+    mc("Marble chips", "Smaller marble chips of the same total mass are used. What happens to the rate?", ["It increases", "It decreases", "It stays the same"], "It increases"),
+    mc("Thiosulfate", "Sodium thiosulfate reacts with hydrochloric acid. Why does a cross under the flask disappear?", ["A yellow precipitate of sulfur forms", "The solution turns blue", "Bubbles hide it", "The acid dissolves it"], "A yellow precipitate of sulfur forms"),
+    mc("Thiosulfate", "In the disappearing cross experiment, what is measured?", ["The time for the cross to disappear", "The volume of gas", "The mass lost", "The temperature rise"], "The time for the cross to disappear"),
+    mc("Thiosulfate", "The temperature is raised. What happens to the time for the cross to disappear?", ["It gets shorter", "It gets longer", "It stays the same"], "It gets shorter"),
+    mc("Thiosulfate", "Why is it hard to judge exactly when the cross disappears?", ["It is a matter of opinion when it can't be seen", "The timer is inaccurate", "The cross moves", "The solution is too hot"], "It is a matter of opinion when it can't be seen"),
+    mc("Variables", "In a test of how acid concentration affects the rate, which should be kept the same?", ["Temperature and mass of marble chips", "Concentration of acid", "Time for the reaction", "Volume of gas made"], "Temperature and mass of marble chips"),
+    num("Results", "40 cm³ of gas is made in the first 20 s. What is the mean rate in cm³/s?", "2")
+  ]);
+
+  add("Measuring rates and interpreting rate graphs", [
+    mc("Measuring", "Which is the formula for mean rate of reaction?", ["Amount of product formed ÷ time", "Time ÷ amount of product formed", "Amount of product × time", "Mass of reactant − time"], "Amount of product formed ÷ time"),
+    num("Measuring", "60 cm³ of gas is made in 30 s. Calculate the mean rate in cm³/s.", "2"),
+    num("Measuring", "A flask loses 1.2 g of mass in 60 s. Calculate the mean rate in g/s.", "0.02", 2),
+    num("Measuring", "90 cm³ of gas is made in 2 minutes. Calculate the mean rate in cm³/s.", "0.75", 2),
+    mc("Graphs", "On a graph of gas volume against time, what does a steeper line show?", ["A faster rate", "A slower rate", "The reaction has stopped", "More reactant"], "A faster rate"),
+    mc("Graphs", "What does it mean when the line on a gas volume graph becomes flat?", ["The reaction has finished", "The reaction is fastest", "The gas is escaping", "The reaction is speeding up"], "The reaction has finished"),
+    mc("Graphs", "Why is a reaction fastest at the start?", ["The concentration of reactants is highest", "The temperature is lowest", "The product has built up", "The catalyst is used up"], "The concentration of reactants is highest")
+  ]);
+
+  add("Collision theory and factors affecting rate", [
+    mc("Collision theory", "For particles to react, what must happen?", ["They must collide with at least the activation energy", "They must stay still", "They must be the same size", "They must be dissolved"], "They must collide with at least the activation energy"),
+    mc("Temperature", "Why does a higher temperature increase the rate?", ["Particles move faster, collide more often and more collisions have enough energy", "Particles get bigger", "The activation energy falls", "More particles are made"], "Particles move faster, collide more often and more collisions have enough energy"),
+    mc("Concentration", "Why does a higher concentration increase the rate?", ["There are more particles in the same volume, so collisions are more frequent", "The particles have more energy", "The activation energy falls", "The particles move faster"], "There are more particles in the same volume, so collisions are more frequent"),
+    mc("Pressure", "Why does increasing the pressure of a gas increase the rate?", ["Particles are closer together, so they collide more often", "Particles gain energy", "The gas gets hotter", "There are more types of particle"], "Particles are closer together, so they collide more often"),
+    mc("Surface area", "Why does powdered calcium carbonate react faster than lumps?", ["It has a larger surface area, so more collisions happen", "It has more energy", "It is a different compound", "It has a lower activation energy"], "It has a larger surface area, so more collisions happen"),
+    mc("Surface area", "Which cube has the larger surface area to volume ratio?", ["A 1 cm cube", "A 2 cm cube", "They're the same"], "A 1 cm cube"),
+    num("Surface area", "What is the surface area, in cm², of a 2 cm cube?", "24"),
+    mc("Factors", "Which change would NOT increase the rate of reaction?", ["Using larger lumps", "Heating the mixture", "Adding a catalyst", "Using more concentrated acid"], "Using larger lumps"),
+    ex("Temperature", "Explain, using collision theory, why food goes off more slowly in a fridge.", "At a lower temperature particles move more slowly, so they collide less often and fewer collisions have energy equal to or above the activation energy. So the reactions that make food go off are slower.")
+  ]);
+
+  add("Catalysts and enzymes", [
+    mc("Catalysts", "What is a catalyst?", ["A substance that speeds up a reaction without being used up", "A reactant that is used up", "A substance that slows down a reaction", "A product of the reaction"], "A substance that speeds up a reaction without being used up"),
+    mc("Catalysts", "What happens to the mass of a catalyst during a reaction?", ["It stays the same", "It decreases", "It increases"], "It stays the same"),
+    mc("Catalysts", "Does a catalyst appear in the balanced equation as a reactant?", ["No", "Yes"], "No"),
+    mc("Catalysts", "Which catalyst speeds up the decomposition of hydrogen peroxide?", ["Manganese(IV) oxide", "Sodium chloride", "Copper sulfate solution only", "Iron in the Haber process"], "Manganese(IV) oxide"),
+    mc("Catalysts", "Why are catalysts useful in industry?", ["Reactions can run fast enough at lower temperatures, saving energy and money", "They increase the yield of every reaction", "They are used up, so they are easy to remove", "They make products purer"], "Reactions can run fast enough at lower temperatures, saving energy and money"),
+    mc("Enzymes", "What are enzymes?", ["Biological catalysts", "Types of sugar", "Fats", "Minerals"], "Biological catalysts"),
+    mc("Enzymes", "Enzymes in yeast are used in industry to make which product?", ["Alcoholic drinks", "Ammonia", "Plastics", "Steel"], "Alcoholic drinks"),
+    mc("Enzymes", "Why does a reaction catalysed by an enzyme slow down at high temperatures?", ["The enzyme is denatured", "The particles move too slowly", "The enzyme is used up as a reactant", "The activation energy increases"], "The enzyme is denatured"),
+    mc("Reaction profiles", "On a reaction profile, what does a catalyst change?", ["It lowers the activation energy", "It raises the energy of the products", "It changes the overall energy change", "It removes the products"], "It lowers the activation energy")
+  ]);
+
+  add("Exothermic and endothermic reactions", [
+    mc("Exothermic", "What happens in an exothermic reaction?", ["Heat energy is given out and the temperature rises", "Heat energy is taken in and the temperature falls", "No energy is transferred", "Light is absorbed"], "Heat energy is given out and the temperature rises"),
+    mc("Exothermic", "Which of these is exothermic?", ["Neutralisation", "Thermal decomposition", "Dissolving ammonium nitrate", "Photosynthesis"], "Neutralisation"),
+    mc("Endothermic", "Which of these is endothermic?", ["Thermal decomposition of calcium carbonate", "Burning methane", "Neutralising an acid", "Displacing copper with zinc"], "Thermal decomposition of calcium carbonate"),
+    mc("Endothermic", "Ammonium nitrate dissolves in water and the temperature falls. What type of change is this?", ["Endothermic", "Exothermic"], "Endothermic"),
+    num("Temperature changes", "The temperature goes from 21 °C to 34 °C. What is the temperature change in °C?", "13"),
+    num("Temperature changes", "The temperature goes from 22 °C to 15 °C. By how many °C did it fall?", "7"),
+    mc("Uses", "Which type of reaction is used in a hand warmer?", ["Exothermic", "Endothermic"], "Exothermic"),
+    mc("Uses", "Which type of reaction is used in an instant cold pack?", ["Endothermic", "Exothermic"], "Endothermic"),
+    mc("Measuring", "Why is a polystyrene cup with a lid used to measure temperature changes?", ["To reduce heat loss to the surroundings", "Because it reacts with the chemicals", "To make the reaction faster", "Because glass is too heavy"], "To reduce heat loss to the surroundings")
+  ]);
+
+  add("Bond breaking and bond making", [
+    mc("Bond energy", "Is breaking bonds exothermic or endothermic?", ["Endothermic", "Exothermic"], "Endothermic"),
+    mc("Bond energy", "Is making bonds exothermic or endothermic?", ["Exothermic", "Endothermic"], "Exothermic"),
+    mc("Overall change", "In an exothermic reaction, how does the energy released by making bonds compare with the energy needed to break bonds?", ["More energy is released making bonds", "Less energy is released making bonds", "They're exactly equal"], "More energy is released making bonds"),
+    mc("Overall change", "In an endothermic reaction, how does the energy needed to break bonds compare with the energy released making them?", ["More energy is needed to break bonds", "Less energy is needed to break bonds", "They're exactly equal"], "More energy is needed to break bonds"),
+    num("Overall change", "Breaking the bonds needs 1200 kJ and making the new bonds releases 1500 kJ. What is the size of the energy change in kJ?", "300"),
+    mc("Overall change", "Breaking the bonds needs 1200 kJ and making the new bonds releases 1500 kJ. Is the reaction exothermic or endothermic?", ["Exothermic", "Endothermic"], "Exothermic"),
+    mc("Overall change", "Breaking the bonds needs 900 kJ and making the new bonds releases 700 kJ. Is the reaction exothermic or endothermic?", ["Endothermic", "Exothermic"], "Endothermic"),
+    mc("Bonds", "When methane burns, which bonds are broken?", ["C–H and O=O", "C=O and O–H", "C–H and O–H", "C=O and O=O"], "C–H and O=O")
+  ]);
+
+  add("Calculating energy changes from bond energies", [
+    num("Bonds broken", "How much energy, in kJ/mol, is needed to break the bonds in H₂ + Cl₂? (H–H = 436, Cl–Cl = 242)", "678", 2),
+    num("Bonds made", "How much energy, in kJ/mol, is released making the bonds in 2HCl? (H–Cl = 431)", "862", 2),
+    num("Overall change", "Calculate the energy change, in kJ/mol, for H₂ + Cl₂ → 2HCl. (H–H = 436, Cl–Cl = 242, H–Cl = 431)", "-184", 3),
+    num("Overall change", "Calculate the energy change, in kJ/mol, for 2H₂ + O₂ → 2H₂O. (H–H = 436, O=O = 498, O–H = 464)", "-486", 3),
+    num("Overall change", "Calculate the energy change, in kJ/mol, for H₂ + Br₂ → 2HBr. (H–H = 436, Br–Br = 193, H–Br = 366)", "-103", 3),
+    num("Overall change", "Calculate the energy change, in kJ/mol, for N₂ + 3H₂ → 2NH₃. (N≡N = 945, H–H = 436, N–H = 391)", "-93", 4),
+    num("Counting bonds", "How many O–H bonds are there in 2H₂O?", "4"),
+    num("Counting bonds", "How many C–H bonds are broken when 1 molecule of methane, CH₄, burns?", "4"),
+    mc("Signs", "A reaction has an energy change of −184 kJ/mol. What does the negative sign show?", ["It is exothermic", "It is endothermic", "It is reversible", "It needs a catalyst"], "It is exothermic"),
+    mc("Signs", "Which energy change shows an endothermic reaction?", ["+52 kJ/mol", "−52 kJ/mol", "0 kJ/mol", "−890 kJ/mol"], "+52 kJ/mol")
+  ]);
+
+  add("Activation energy and reaction profiles", [
+    mc("Activation energy", "What is activation energy?", ["The minimum energy particles need to react when they collide", "The energy given out by a reaction", "The energy stored in the products", "The energy of a catalyst"], "The minimum energy particles need to react when they collide"),
+    mc("Reaction profiles", "On the reaction profile for an exothermic reaction, where are the products?", ["Lower than the reactants", "Higher than the reactants", "At the same level as the reactants", "At the top of the curve"], "Lower than the reactants"),
+    mc("Reaction profiles", "On the reaction profile for an endothermic reaction, where are the products?", ["Higher than the reactants", "Lower than the reactants", "At the same level", "Below the x-axis"], "Higher than the reactants"),
+    mc("Reaction profiles", "On a reaction profile, the activation energy is the difference between…", ["The reactants and the top of the curve", "The reactants and the products", "The products and the top of the curve", "The axis and the products"], "The reactants and the top of the curve"),
+    num("Reading profiles", "Reactants are at 100 kJ, the peak is at 180 kJ and products are at 40 kJ. What is the activation energy in kJ?", "80"),
+    num("Reading profiles", "Reactants are at 100 kJ, the peak is at 180 kJ and products are at 40 kJ. What is the size of the overall energy change in kJ?", "60"),
+    mc("Reading profiles", "Reactants are at 100 kJ, the peak is at 180 kJ and products are at 40 kJ. Is the reaction exothermic or endothermic?", ["Exothermic", "Endothermic"], "Exothermic"),
+    mc("Catalysts", "How would a catalysed reaction look on the same profile?", ["A lower peak, with reactants and products at the same levels", "A higher peak", "Products at a lower level", "No peak at all"], "A lower peak, with reactants and products at the same levels")
+  ]);
+
+  // ---------- Fuels and Earth Science ----------
+  add("Crude oil, hydrocarbons and fractional distillation", [
+    mc("Crude oil", "What is crude oil?", ["A complex mixture of hydrocarbons", "A single compound", "A pure element", "A mixture of metals"], "A complex mixture of hydrocarbons"),
+    mc("Crude oil", "What is a hydrocarbon?", ["A compound made of hydrogen and carbon only", "A compound of hydrogen, carbon and oxygen", "Any fuel", "A mixture of hydrogen and carbon"], "A compound made of hydrogen and carbon only"),
+    mc("Crude oil", "Why is crude oil called a finite resource?", ["It is being used up much faster than it forms", "It is easy to find", "It can be made in a lab", "It is renewable"], "It is being used up much faster than it forms"),
+    mc("Fractions", "Which fraction is used as fuel for aircraft?", ["Kerosene", "Bitumen", "Fuel oil", "Gases"], "Kerosene"),
+    mc("Fractions", "Which fraction is used to surface roads?", ["Bitumen", "Petrol", "Kerosene", "Diesel oil"], "Bitumen"),
+    mc("Fractional distillation", "Where in the column do fractions with the lowest boiling points come out?", ["At the top", "At the bottom", "In the middle", "They don't come out"], "At the top"),
+    mc("Trends", "As hydrocarbon molecules get bigger, what happens to their viscosity?", ["It increases", "It decreases", "It stays the same"], "It increases"),
+    mc("Trends", "Which fraction ignites most easily?", ["Gases", "Bitumen", "Fuel oil", "Diesel oil"], "Gases")
+  ]);
+
+  add("Alkanes and homologous series", [
+    mc("Alkanes", "What is the general formula of the alkanes?", ["CₙH₂ₙ₊₂", "CₙH₂ₙ", "CₙH₂ₙ₋₂", "CₙHₙ"], "CₙH₂ₙ₊₂"),
+    mc("Alkanes", "What is the formula of propane?", ["C₃H₈", "C₃H₆", "C₂H₆", "C₄H₁₀"], "C₃H₈"),
+    num("Alkanes", "An alkane has 10 carbon atoms. How many hydrogen atoms does it have?", "22"),
+    word("Alkanes", "What is the name of the alkane with two carbon atoms?", "ethane"),
+    mc("Alkanes", "Why are alkanes described as saturated?", ["They have only single bonds between carbon atoms", "They contain water", "They have double bonds", "They can't burn"], "They have only single bonds between carbon atoms"),
+    mc("Homologous series", "Neighbouring members of a homologous series differ by…", ["CH₂", "CH₃", "H₂", "C₂H₄"], "CH₂"),
+    mc("Homologous series", "Members of a homologous series have…", ["Similar chemical properties", "The same boiling point", "The same molecular formula", "Different general formulae"], "Similar chemical properties"),
+    mc("Homologous series", "How do the boiling points of alkanes change as the molecules get bigger?", ["They increase", "They decrease", "They stay the same"], "They increase")
+  ]);
+
+  add("Complete and incomplete combustion", [
+    mc("Complete combustion", "What are the products of the complete combustion of a hydrocarbon?", ["Carbon dioxide and water", "Carbon monoxide and water", "Carbon and hydrogen", "Carbon dioxide and hydrogen"], "Carbon dioxide and water"),
+    mc("Complete combustion", "Which is the balanced equation for the complete combustion of methane?", ["CH₄ + 2O₂ → CO₂ + 2H₂O", "CH₄ + O₂ → CO₂ + H₂O", "CH₄ + 2O₂ → CO + 2H₂O", "2CH₄ + O₂ → 2CO₂ + H₂O"], "CH₄ + 2O₂ → CO₂ + 2H₂O", 2),
+    num("Complete combustion", "What number balances the oxygen in the complete combustion of propane?", "5", 2, "C₃H₈ + ?O₂ → 3CO₂ + 4H₂O"),
+    mc("Incomplete combustion", "When does incomplete combustion happen?", ["When there isn't enough oxygen", "When there is too much oxygen", "When the fuel is too hot", "When there is no fuel"], "When there isn't enough oxygen"),
+    mc("Incomplete combustion", "Which products can incomplete combustion make?", ["Carbon monoxide and carbon (soot)", "Only carbon dioxide", "Hydrogen and oxygen", "Sulfur dioxide only"], "Carbon monoxide and carbon (soot)"),
+    mc("Carbon monoxide", "Why is carbon monoxide dangerous?", ["It stops the blood carrying oxygen", "It causes acid rain", "It is very flammable", "It is a greenhouse gas"], "It stops the blood carrying oxygen"),
+    mc("Carbon monoxide", "Why is carbon monoxide hard to detect without an alarm?", ["It is colourless and has no smell", "It is a solid", "It is purple", "It smells sweet"], "It is colourless and has no smell"),
+    mc("Soot", "What problem can soot cause?", ["Breathing problems and blackened buildings", "Acid rain", "A hole in the ozone layer", "Rusting"], "Breathing problems and blackened buildings")
+  ]);
+
+  add("Pollutants: sulfur dioxide, acid rain and oxides of nitrogen", [
+    mc("Sulfur dioxide", "Where does sulfur dioxide from burning fuels come from?", ["Sulfur impurities in the fuel", "Sulfur in the air", "The engine metal", "The oxygen"], "Sulfur impurities in the fuel"),
+    mc("Acid rain", "Which gas dissolves in rainwater to cause acid rain?", ["Sulfur dioxide", "Carbon monoxide", "Methane", "Helium"], "Sulfur dioxide"),
+    mc("Acid rain", "Which of these is an effect of acid rain?", ["Damage to limestone buildings", "Global dimming", "Rising sea levels", "More oxygen in lakes"], "Damage to limestone buildings"),
+    mc("Acid rain", "How does acid rain affect lakes?", ["It can kill fish and other aquatic life", "It makes the water alkaline", "It warms the water", "It has no effect"], "It can kill fish and other aquatic life"),
+    mc("Oxides of nitrogen", "How are oxides of nitrogen formed in car engines?", ["Nitrogen and oxygen from the air react at high temperature", "Nitrogen in the fuel burns", "Petrol breaks down", "Carbon reacts with nitrogen"], "Nitrogen and oxygen from the air react at high temperature"),
+    mc("Oxides of nitrogen", "Which of these problems do oxides of nitrogen cause?", ["Acid rain and breathing problems", "Global dimming only", "Rusting only", "Ozone formation in the stratosphere only"], "Acid rain and breathing problems"),
+    mc("Reducing pollution", "How can sulfur dioxide emissions from vehicles be reduced?", ["Remove sulfur from the fuel before it is sold", "Use more fuel", "Burn fuel at a higher temperature", "Add more air"], "Remove sulfur from the fuel before it is sold"),
+    mc("Reducing pollution", "What do catalytic converters in cars help reduce?", ["Oxides of nitrogen and carbon monoxide", "Carbon dioxide only", "Water vapour", "Oxygen"], "Oxides of nitrogen and carbon monoxide"),
+    mc("Acid rain", "Which symbol equation shows sulfur burning to make sulfur dioxide?", ["S + O₂ → SO₂", "S + O → SO", "2S + O₂ → 2SO₂", "S₂ + O₂ → 2SO"], "S + O₂ → SO₂"),
+    ex("Acid rain", "Explain how burning coal that contains sulfur can damage trees far away from the power station.", "The sulfur burns to make sulfur dioxide gas, which is carried by the wind. It dissolves in water in the clouds and falls as acid rain, which damages the leaves of trees and makes the soil acidic.")
+  ]);
+
+  add("Fossil fuels and hydrogen as a fuel for cars", [
+    mc("Fuels from crude oil", "Which of these fuels comes from crude oil?", ["Petrol", "Hydrogen", "Wood", "Ethanol from sugar cane"], "Petrol"),
+    mc("Fuels from crude oil", "Which fuel is mainly methane?", ["Natural gas", "Petrol", "Diesel", "Kerosene"], "Natural gas"),
+    mc("Fossil fuels", "Why are fossil fuels non-renewable?", ["They took millions of years to form and are being used up quickly", "They are easy to make", "They can be grown each year", "They don't burn completely"], "They took millions of years to form and are being used up quickly"),
+    mc("Hydrogen", "What is the only product when hydrogen burns?", ["Water", "Carbon dioxide", "Carbon monoxide", "Methane"], "Water"),
+    mc("Hydrogen", "Which is the equation for hydrogen burning?", ["2H₂ + O₂ → 2H₂O", "H₂ + O₂ → H₂O", "H + O₂ → HO₂", "2H + O → H₂O"], "2H₂ + O₂ → 2H₂O"),
+    mc("Hydrogen", "What is an advantage of hydrogen over petrol as a fuel?", ["It doesn't make carbon dioxide when it burns", "It is a liquid at room temperature", "It is easy to store", "It is found in crude oil"], "It doesn't make carbon dioxide when it burns"),
+    mc("Hydrogen", "What is a disadvantage of hydrogen as a car fuel?", ["It is a gas that is hard to store safely", "It makes carbon dioxide", "It doesn't release energy", "It is a solid"], "It is a gas that is hard to store safely"),
+    mc("Hydrogen", "Why isn't hydrogen always a 'clean' fuel?", ["Making it often uses energy from fossil fuels", "It makes sulfur dioxide", "It makes soot", "It is radioactive"], "Making it often uses energy from fossil fuels"),
+    mc("Comparing fuels", "Why are there fewer hydrogen fuel stations than petrol stations?", ["The infrastructure for hydrogen is new and expensive", "Hydrogen doesn't work in cars", "Hydrogen is illegal", "Petrol is renewable"], "The infrastructure for hydrogen is new and expensive"),
+    ex("Comparing fuels", "Give one advantage and one disadvantage of using hydrogen instead of petrol in cars.", "Advantage: burning hydrogen only makes water, so no carbon dioxide or other pollutants come from the car. Disadvantage: hydrogen is a flammable gas that is hard to store, and producing it often uses fossil fuels.")
+  ]);
+
+  add("Cracking", [
+    mc("Cracking", "What is cracking?", ["Breaking long-chain hydrocarbons into shorter, more useful ones", "Joining small molecules into polymers", "Separating crude oil into fractions", "Burning fuels"], "Breaking long-chain hydrocarbons into shorter, more useful ones"),
+    mc("Cracking", "What are the products of cracking?", ["Shorter alkanes and alkenes", "Only alkanes", "Carbon dioxide and water", "Hydrogen and carbon"], "Shorter alkanes and alkenes"),
+    mc("Cracking", "Which conditions are used for cracking?", ["A high temperature and a catalyst", "A low temperature and water", "High pressure and no heat", "Electricity"], "A high temperature and a catalyst"),
+    mc("Why crack", "Why is cracking needed?", ["There is more demand than supply for the shorter-chain fractions", "Long-chain fractions sell for more", "It makes crude oil", "It removes sulfur"], "There is more demand than supply for the shorter-chain fractions"),
+    mc("Why crack", "Alkenes made by cracking are used to make what?", ["Polymers", "Fertilisers", "Metals", "Salt"], "Polymers"),
+    num("Equations", "Balance the equation: how many carbon atoms are in the alkene product?", "2", 1, "C₁₀H₂₂ → C₈H₁₈ + C?H₄"),
+    mc("Equations", "C₁₂H₂₆ → C₉H₂₀ + ? Which product is missing?", ["C₃H₆", "C₃H₈", "C₂H₄", "C₄H₈"], "C₃H₆", 2),
+    mc("Equations", "Which is a balanced cracking equation?", ["C₈H₁₈ → C₆H₁₄ + C₂H₄", "C₈H₁₈ → C₆H₁₂ + C₂H₄", "C₈H₁₈ → C₆H₁₄ + C₂H₆", "C₈H₁₈ → C₄H₁₀ + C₂H₄"], "C₈H₁₈ → C₆H₁₄ + C₂H₄", 2),
+    mc("Testing", "How can you show cracking has made an alkene?", ["It decolourises bromine water", "It turns limewater milky", "It relights a glowing splint", "It turns litmus blue"], "It decolourises bromine water")
+  ]);
+
+  add("The Earth's early atmosphere and how it changed", [
+    mc("Early atmosphere", "Where did the gases in the Earth's early atmosphere mainly come from?", ["Volcanoes", "Plants", "The oceans", "Space"], "Volcanoes"),
+    mc("Early atmosphere", "Which gas made up much of the Earth's early atmosphere?", ["Carbon dioxide", "Oxygen", "Nitrogen only", "Argon"], "Carbon dioxide"),
+    mc("Early atmosphere", "How much oxygen was in the Earth's early atmosphere?", ["Little or none", "About 21%", "About 78%", "More than today"], "Little or none"),
+    mc("Changes", "How did the oceans form?", ["Water vapour condensed as the Earth cooled", "Ice comets melted", "Rivers flowed from mountains", "Oxygen reacted with hydrogen"], "Water vapour condensed as the Earth cooled"),
+    mc("Changes", "Why did the amount of carbon dioxide in the atmosphere fall?", ["It dissolved in the oceans and was used in photosynthesis", "It escaped into space", "It turned into nitrogen", "Volcanoes absorbed it"], "It dissolved in the oceans and was used in photosynthesis"),
+    mc("Changes", "What caused the amount of oxygen in the atmosphere to increase?", ["Photosynthesis by algae and plants", "Volcanoes", "Burning fuels", "The oceans releasing it"], "Photosynthesis by algae and plants"),
+    mc("Testing for oxygen", "What is the test for oxygen?", ["It relights a glowing splint", "It turns limewater milky", "A lit splint gives a squeaky pop", "It bleaches damp litmus paper"], "It relights a glowing splint"),
+    num("Today's atmosphere", "Roughly what percentage of today's atmosphere is nitrogen?", "78"),
+    num("Today's atmosphere", "Roughly what percentage of today's atmosphere is oxygen?", "21"),
+    mc("Evidence", "Why is it hard to be sure what the early atmosphere was like?", ["It was billions of years ago, so there is little direct evidence", "Scientists aren't interested", "The atmosphere hasn't changed", "Volcanoes don't exist now"], "It was billions of years ago, so there is little direct evidence")
+  ]);
+
+  add("The greenhouse effect and climate change", [
+    mc("The greenhouse effect", "Which of these is a greenhouse gas?", ["Methane", "Nitrogen", "Oxygen", "Argon"], "Methane"),
+    mc("The greenhouse effect", "How do greenhouse gases keep the Earth warm?", ["They absorb heat radiated from the Earth's surface and re-emit it", "They reflect all sunlight back into space", "They produce heat by reacting", "They block ultraviolet light"], "They absorb heat radiated from the Earth's surface and re-emit it"),
+    mc("The greenhouse effect", "What type of radiation do greenhouse gases absorb?", ["Infrared", "Ultraviolet", "Gamma", "Visible light only"], "Infrared"),
+    mc("Human activity", "Which human activity increases carbon dioxide in the atmosphere?", ["Burning fossil fuels", "Planting trees", "Using solar panels", "Recycling paper"], "Burning fossil fuels"),
+    mc("Human activity", "Which human activity increases methane in the atmosphere?", ["Farming cattle", "Burning hydrogen", "Using wind turbines", "Planting forests"], "Farming cattle"),
+    mc("Human activity", "Why does deforestation increase carbon dioxide levels?", ["Fewer trees take in carbon dioxide for photosynthesis", "Trees give out carbon dioxide only", "Soil absorbs more oxygen", "It cools the Earth"], "Fewer trees take in carbon dioxide for photosynthesis"),
+    mc("Climate change", "Which is a likely effect of global warming?", ["Rising sea levels", "Thicker polar ice", "Fewer storms everywhere", "Lower sea levels"], "Rising sea levels"),
+    mc("Evidence", "A graph shows carbon dioxide levels and global temperature both rising. What does this show on its own?", ["A correlation, not proof that one causes the other", "Proof that carbon dioxide causes warming", "That the data is wrong", "That temperature causes carbon dioxide"], "A correlation, not proof that one causes the other"),
+    mc("Reducing", "Which of these would reduce carbon dioxide emissions?", ["Using renewable energy instead of fossil fuels", "Burning more coal", "Cutting down forests", "Driving more"], "Using renewable energy instead of fossil fuels"),
+    ex("Climate change", "Explain how burning fossil fuels could lead to rising sea levels.", "Burning fossil fuels releases carbon dioxide, a greenhouse gas. More carbon dioxide absorbs more infrared radiation, so the Earth's average temperature rises. Ice caps and glaciers melt and sea water expands, so sea levels rise.", 3)
+  ]);
+})();
+
 
 QUESTION_BANK.add({
   topic: "Cell structure",
