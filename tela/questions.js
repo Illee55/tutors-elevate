@@ -9214,6 +9214,225 @@ QUESTION_BANK.add({
   ]);
 })();
 
+/* ---------------------------------------------------------------------
+   MORE CHEMISTRY (set 1, December 2026): Key Concepts in Chemistry.
+   Original questions, written for Edexcel 1CH0, each topic brought up to
+   at least one full set. Foundation topics use no moles; mole
+   calculations are only in the Higher topics.
+   --------------------------------------------------------------------- */
+(() => {
+  const add = (topic, questions) => QUESTION_BANK.add({ topic, title: topic, type: "choice", questionsPerSet: 10, questions });
+  const mc = (section, question, options, answer, marks = 1) => ({ section, question, marks, options, answer });
+  const num = (section, question, answer, marks = 1, text) => ({ section, ...(text ? { text } : {}), question, type: "number", marks, answer });
+  const word = (section, question, answer) => ({ section, question, type: "word", marks: 1, answer });
+  const ex = (section, question, answer, marks = 2) => ({ section, question, type: "explain", marks, answer });
+
+  add("Formulae, equations and hazard symbols", [
+    mc("Formulae", "What is the formula of sulfuric acid?", ["H₂SO₄", "HSO₄", "H₂SO₃", "H₂S"], "H₂SO₄"),
+    mc("Formulae", "What is the formula of calcium carbonate?", ["CaCO₃", "CaCO₂", "Ca₂CO₃", "CaC"], "CaCO₃"),
+    mc("Formulae", "What is the formula of ammonia?", ["NH₃", "NH₄", "N₂H", "NH"], "NH₃"),
+    num("Formulae", "How many atoms in total are shown in the formula CaCO₃?", "5"),
+    num("Balancing equations", "What number goes in front of Na to balance the equation?", "2", 1, "?Na + Cl₂ → 2NaCl"),
+    num("Balancing equations", "What number goes in front of H₂O to balance the equation?", "2", 1, "2H₂ + O₂ → ?H₂O"),
+    num("Balancing equations", "What number goes in front of Al to balance the equation?", "4", 1, "?Al + 3O₂ → 2Al₂O₃"),
+    mc("State symbols", "What does the state symbol (aq) mean?", ["Dissolved in water", "Liquid", "Gas", "Solid"], "Dissolved in water"),
+    mc("Hazard symbols", "A skull and crossbones hazard symbol shows that a substance is…", ["Toxic", "Flammable", "Corrosive", "Oxidising"], "Toxic"),
+    mc("Hazard symbols", "Which hazard symbol warns that a substance can destroy skin and eyes on contact?", ["Corrosive", "Toxic", "Flammable", "Explosive"], "Corrosive"),
+    mc("Hazard symbols", "A flame hazard symbol shows that a substance is…", ["Flammable", "Oxidising", "Toxic", "Harmful to the environment"], "Flammable")
+  ]);
+
+  add("Balanced ionic equations", [
+    mc("Precipitation", "Silver nitrate solution is mixed with sodium chloride solution. Which is the ionic equation?", ["Ag⁺ + Cl⁻ → AgCl", "Na⁺ + NO₃⁻ → NaNO₃", "Ag + Cl → AgCl", "AgNO₃ + Cl⁻ → AgCl + NO₃⁻"], "Ag⁺ + Cl⁻ → AgCl", 2),
+    mc("Precipitation", "Barium chloride solution is mixed with sodium sulfate solution. Which is the ionic equation?", ["Ba²⁺ + SO₄²⁻ → BaSO₄", "Na⁺ + Cl⁻ → NaCl", "Ba⁺ + SO₄⁻ → BaSO₄", "BaCl₂ + SO₄²⁻ → BaSO₄ + 2Cl⁻"], "Ba²⁺ + SO₄²⁻ → BaSO₄", 2),
+    mc("Precipitation", "Copper(II) ions react with hydroxide ions to make a blue precipitate. Which is the ionic equation?", ["Cu²⁺ + 2OH⁻ → Cu(OH)₂", "Cu²⁺ + OH⁻ → CuOH", "Cu + 2OH → Cu(OH)₂", "Cu⁺ + OH⁻ → CuOH"], "Cu²⁺ + 2OH⁻ → Cu(OH)₂", 2),
+    num("Balancing", "What number balances the hydroxide ions?", "3", 1, "Fe³⁺ + ?OH⁻ → Fe(OH)₃"),
+    num("Balancing", "What number balances the hydrogen ions?", "2", 1, "Mg + ?H⁺ → Mg²⁺ + H₂"),
+    mc("Displacement", "Zinc is added to copper sulfate solution. Which is the ionic equation?", ["Zn + Cu²⁺ → Zn²⁺ + Cu", "Zn + CuSO₄ → ZnSO₄ + Cu", "Zn²⁺ + Cu → Zn + Cu²⁺", "Zn + SO₄²⁻ → ZnSO₄"], "Zn + Cu²⁺ → Zn²⁺ + Cu", 2),
+    mc("Spectator ions", "In the reaction of zinc with copper sulfate solution, which ions are spectator ions?", ["SO₄²⁻", "Cu²⁺", "Zn²⁺", "There are none"], "SO₄²⁻"),
+    mc("Spectator ions", "What is a spectator ion?", ["An ion that is in the mixture but isn't changed by the reaction", "An ion that forms the precipitate", "An ion that speeds up the reaction", "An ion with no charge"], "An ion that is in the mixture but isn't changed by the reaction"),
+    mc("Neutralisation", "Hydrochloric acid reacts with potassium hydroxide solution. Which is the ionic equation?", ["H⁺ + OH⁻ → H₂O", "K⁺ + Cl⁻ → KCl", "HCl + OH⁻ → H₂O + Cl⁻", "H + OH → H₂O"], "H⁺ + OH⁻ → H₂O"),
+    num("Checking charges", "What is the total positive charge on the left-hand side of this equation? (Give the number.)", "2", 1, "2Ag⁺ + Cu → 2Ag + Cu²⁺")
+  ]);
+
+  add("Atomic structure: protons, neutrons, electrons and models of the atom", [
+    mc("Particles in atoms", "What is the relative mass of an electron?", ["1/1836", "1", "0", "2"], "1/1836"),
+    mc("Particles in atoms", "Where is almost all of the mass of an atom?", ["In the nucleus", "In the electron shells", "Spread evenly through the atom", "In the empty space"], "In the nucleus"),
+    mc("Particles in atoms", "Compared with the whole atom, the nucleus is…", ["Very small", "About half the size", "About the same size", "Bigger"], "Very small"),
+    num("Particles in atoms", "An atom of fluorine-19 has 9 protons. How many neutrons does it have?", "10"),
+    num("Particles in atoms", "An atom has 17 protons and a mass number of 35. How many electrons does it have?", "17"),
+    mc("Particles in atoms", "Why does an atom have no overall charge?", ["It has the same number of protons as electrons", "Its neutrons cancel out the charges", "It has the same number of protons as neutrons", "Its electrons have no charge"], "It has the same number of protons as electrons"),
+    mc("Models of the atom", "Which particle's discovery led to the plum pudding model?", ["The electron", "The neutron", "The proton", "The nucleus"], "The electron")
+  ]);
+
+  add("Isotopes and relative atomic mass", [
+    mc("Isotopes", "Carbon-12 and carbon-14 are isotopes. What is different about their atoms?", ["The number of neutrons", "The number of protons", "The number of electrons", "The charge"], "The number of neutrons"),
+    num("Isotopes", "How many neutrons are in an atom of carbon-14? (Carbon's atomic number is 6.)", "8"),
+    num("Isotopes", "How many neutrons are in an atom of chlorine-37? (Chlorine's atomic number is 17.)", "20"),
+    mc("Isotopes", "Which pair of atoms are isotopes of the same element?", ["¹⁶O and ¹⁸O", "¹⁴C and ¹⁴N", "⁴⁰Ar and ⁴⁰Ca", "¹²C and ¹⁶O"], "¹⁶O and ¹⁸O"),
+    word("Isotopes", "Atoms of the same element with different mass numbers are called what?", "isotopes/isotope"),
+    word("Isotopes", "Isotopes of an element always have the same number of which particle in the nucleus?", "protons/proton"),
+    mc("Relative atomic mass", "Why is the relative atomic mass of chlorine (35.5) not a whole number?", ["It is an average of the masses of its isotopes", "Chlorine atoms have half a neutron", "It includes the mass of the electrons", "It has been rounded wrongly"], "It is an average of the masses of its isotopes"),
+    mc("Relative atomic mass", "The relative atomic mass of an element takes into account…", ["The mass and abundance of each isotope", "Only the most common isotope", "The number of electrons", "Only the number of protons"], "The mass and abundance of each isotope")
+  ]);
+
+  add("Calculating relative atomic mass from isotope abundances", [
+    num("Two isotopes", "Boron is 20% boron-10 and 80% boron-11. Calculate its relative atomic mass.", "10.8", 2),
+    num("Two isotopes", "Gallium is 60% gallium-69 and 40% gallium-71. Calculate its relative atomic mass.", "69.8", 2),
+    num("Two isotopes", "Copper is 69% copper-63 and 31% copper-65. Calculate its relative atomic mass to 1 decimal place.", "63.6", 2),
+    num("Two isotopes", "Lithium is 7.5% lithium-6 and 92.5% lithium-7. Calculate its relative atomic mass to 1 decimal place.", "6.9", 2),
+    num("Two isotopes", "Bromine is 50.7% bromine-79 and 49.3% bromine-81. Calculate its relative atomic mass to the nearest whole number.", "80", 2),
+    num("Three isotopes", "Magnesium is 79% magnesium-24, 10% magnesium-25 and 11% magnesium-26. Calculate its relative atomic mass to 1 decimal place.", "24.3", 3),
+    num("Three isotopes", "Silicon is 92% silicon-28, 5% silicon-29 and 3% silicon-30. Calculate its relative atomic mass to 1 decimal place.", "28.1", 3),
+    num("Working backwards", "Element X has two isotopes, X-10 and X-11, and a relative atomic mass of 10.8. What percentage of X atoms are X-11?", "80", 3),
+    num("Working backwards", "Chlorine has isotopes chlorine-35 and chlorine-37 and a relative atomic mass of 35.5. What percentage of chlorine atoms are chlorine-35?", "75", 3)
+  ]);
+
+  add("The periodic table: Mendeleev, groups and periods", [
+    mc("The modern table", "How are the elements arranged in the modern periodic table?", ["In order of increasing atomic number", "In order of increasing mass number", "In alphabetical order", "In order of discovery"], "In order of increasing atomic number"),
+    mc("Mendeleev", "How did Mendeleev mainly order the elements?", ["By relative atomic mass", "By atomic number", "By number of electrons", "By melting point"], "By relative atomic mass"),
+    mc("Mendeleev", "Why did Mendeleev swap the order of some elements, such as tellurium and iodine?", ["So elements with similar properties were in the same group", "Because he measured their masses wrongly", "To fill the gaps", "To keep metals together"], "So elements with similar properties were in the same group"),
+    mc("Mendeleev", "What later explained why tellurium should come before iodine?", ["Ordering by atomic number", "Measuring densities", "The discovery of noble gases", "Ordering by melting point"], "Ordering by atomic number"),
+    mc("Mendeleev", "Gallium was discovered after Mendeleev left a gap for it. Why did this support his table?", ["Its properties matched his predictions", "It had the mass he guessed for iodine", "It was a noble gas", "It filled two gaps at once"], "Its properties matched his predictions"),
+    word("Groups and periods", "What is a vertical column of the periodic table called?", "group"),
+    word("Groups and periods", "What is a horizontal row of the periodic table called?", "period"),
+    num("Groups and periods", "Which group are the noble gases in?", "0"),
+    mc("Groups and periods", "Elements in the same group have similar…", ["Chemical properties", "Atomic masses", "Numbers of neutrons", "Numbers of shells"], "Chemical properties"),
+    mc("Metals and non-metals", "Where are the metals in the periodic table?", ["On the left and in the middle", "On the right", "Only in group 1", "Along the top row"], "On the left and in the middle")
+  ]);
+
+  add("Electronic configuration", [
+    mc("Writing configurations", "What is the electronic configuration of sodium (atomic number 11)?", ["2.8.1", "2.9", "2.8.8.1", "8.2.1"], "2.8.1"),
+    mc("Writing configurations", "What is the electronic configuration of chlorine (atomic number 17)?", ["2.8.7", "2.8.8", "2.7.8", "2.15"], "2.8.7"),
+    mc("Writing configurations", "Which element has the electronic configuration 2.6?", ["Oxygen", "Carbon", "Sulfur", "Neon"], "Oxygen"),
+    num("Shells", "How many electrons can the first shell hold?", "2"),
+    num("Shells", "An atom has the electronic configuration 2.8.3. What is its atomic number?", "13"),
+    num("Shells", "Calcium has atomic number 20. How many electrons are in its outer shell?", "2"),
+    num("Position in the periodic table", "Argon has the electronic configuration 2.8.8. Which period is it in?", "3"),
+    mc("Position in the periodic table", "What do elements in the same group have in common?", ["The same number of electrons in their outer shell", "The same number of shells", "The same mass number", "The same number of neutrons"], "The same number of electrons in their outer shell")
+  ]);
+
+  add("Ionic bonding, ions and formulae of ionic compounds", [
+    mc("Forming ions", "When sodium reacts with chlorine, what happens to sodium's outer electron?", ["It is transferred to the chlorine atom", "It is shared with the chlorine atom", "It is lost into the air", "It moves into the nucleus"], "It is transferred to the chlorine atom"),
+    num("Forming ions", "How many electrons does a chlorine atom gain to become a chloride ion?", "1"),
+    mc("Forming ions", "What is the charge on an oxide ion?", ["2−", "2+", "1−", "6−"], "2−"),
+    mc("Forming ions", "What is the charge on an aluminium ion?", ["3+", "3−", "2+", "1+"], "3+"),
+    mc("Formulae", "What is the formula of magnesium chloride?", ["MgCl₂", "MgCl", "Mg₂Cl", "Mg₂Cl₃"], "MgCl₂"),
+    mc("Formulae", "What is the formula of calcium oxide?", ["CaO", "CaO₂", "Ca₂O", "Ca₂O₃"], "CaO"),
+    mc("Formulae", "What is the formula of sodium sulfate?", ["Na₂SO₄", "NaSO₄", "Na(SO₄)₂", "Na₂S"], "Na₂SO₄"),
+    mc("Naming", "What does the ending -ate in a name, such as copper sulfate, tell you?", ["The compound contains oxygen as well", "The compound is an acid", "The compound contains only two elements", "The compound is a metal"], "The compound contains oxygen as well"),
+    mc("Lattices", "What holds the ions together in an ionic lattice?", ["Strong electrostatic attraction between oppositely charged ions", "Shared pairs of electrons", "Weak forces between molecules", "Delocalised electrons"], "Strong electrostatic attraction between oppositely charged ions")
+  ]);
+
+  add("Covalent bonding and simple molecules", [
+    mc("Covalent bonds", "What is a covalent bond?", ["A shared pair of electrons", "The attraction between oppositely charged ions", "A transferred electron", "The attraction between molecules"], "A shared pair of electrons"),
+    mc("Covalent bonds", "Which pair of elements join with covalent bonds?", ["Carbon and oxygen", "Sodium and chlorine", "Magnesium and oxygen", "Copper and zinc"], "Carbon and oxygen"),
+    num("Covalent bonds", "How many covalent bonds are in a molecule of ammonia, NH₃?", "3"),
+    num("Covalent bonds", "How many covalent bonds are in a molecule of methane, CH₄?", "4"),
+    mc("Covalent bonds", "What joins the two atoms in an oxygen molecule, O₂?", ["A double covalent bond", "A single covalent bond", "An ionic bond", "A triple covalent bond"], "A double covalent bond"),
+    num("Covalent bonds", "How many pairs of electrons are shared in a molecule of carbon dioxide, O=C=O?", "4"),
+    mc("Simple molecules", "Why don't simple molecular substances conduct electricity?", ["Their molecules have no overall charge", "Their covalent bonds are weak", "They are always gases", "Their electrons are in the nucleus"], "Their molecules have no overall charge"),
+    mc("Simple molecules", "What is the typical size of atoms and small molecules?", ["10⁻¹⁰ m", "10⁻³ m", "10⁻¹⁵ m", "10⁻⁶ m"], "10⁻¹⁰ m")
+  ]);
+
+  add("Types of substance: ionic, simple molecular, giant covalent and metallic", [
+    mc("Identifying substances", "A substance melts at 801 °C, conducts electricity when molten and dissolves in water. What type of substance is it?", ["Ionic", "Simple molecular", "Giant covalent", "Metallic"], "Ionic"),
+    mc("Identifying substances", "A substance melts at −182 °C and doesn't conduct electricity. What type of substance is it?", ["Simple molecular", "Ionic", "Giant covalent", "Metallic"], "Simple molecular"),
+    mc("Identifying substances", "Which type of substance has a very high melting point and doesn't conduct electricity in any state (graphite apart)?", ["Giant covalent", "Ionic", "Metallic", "Simple molecular"], "Giant covalent"),
+    mc("Metals", "What is metallic bonding?", ["Attraction between positive metal ions and delocalised electrons", "Shared pairs of electrons between metal atoms", "Attraction between positive and negative ions", "Weak forces between metal molecules"], "Attraction between positive metal ions and delocalised electrons"),
+    mc("Metals", "Why do metals conduct electricity?", ["Their delocalised electrons can move through the structure", "Their ions can move", "They have weak bonds", "They contain water"], "Their delocalised electrons can move through the structure"),
+    mc("Metals", "Why can metals be bent and shaped?", ["The layers of ions can slide over each other", "The bonds are weak", "The electrons are fixed in place", "They are made of small molecules"], "The layers of ions can slide over each other"),
+    mc("Ionic compounds", "Why don't solid ionic compounds conduct electricity?", ["The ions are held in fixed positions", "They have no ions", "Their electrons are delocalised", "Their bonds are covalent"], "The ions are held in fixed positions"),
+    mc("Models", "What is a limitation of a dot and cross diagram?", ["It doesn't show the 3D shape or the sizes of the atoms", "It doesn't show which electrons came from which atom", "It doesn't show the bonds", "It shows too many electrons"], "It doesn't show the 3D shape or the sizes of the atoms")
+  ]);
+
+  add("Carbon: diamond, graphite, fullerenes, graphene and polymers", [
+    num("Graphite", "In graphite, how many other carbon atoms is each carbon atom bonded to?", "3"),
+    mc("Graphite", "Why is graphite soft and slippery?", ["Its layers are held together weakly and can slide", "It has no covalent bonds", "It is made of small molecules", "It contains water"], "Its layers are held together weakly and can slide"),
+    mc("Graphite", "Which use of graphite depends on it being slippery?", ["As a lubricant", "In cutting tools", "As an insulator", "In jewellery"], "As a lubricant"),
+    mc("Graphene", "What is graphene?", ["A single layer of graphite", "A ball-shaped carbon molecule", "A form of diamond", "A carbon polymer"], "A single layer of graphite"),
+    mc("Fullerenes", "What is a fullerene, such as C₆₀?", ["A hollow molecule made of carbon atoms", "A giant lattice of carbon atoms", "A layer of carbon atoms", "A carbon ion"], "A hollow molecule made of carbon atoms"),
+    mc("Fullerenes", "Why does C₆₀ melt at a much lower temperature than diamond?", ["Only weak forces between its molecules need overcoming", "Its covalent bonds are weaker", "It is a metal", "It has fewer atoms"], "Only weak forces between its molecules need overcoming"),
+    mc("Diamond", "Why is diamond used in cutting tools?", ["It is very hard", "It conducts electricity", "It is slippery", "It has a low melting point"], "It is very hard"),
+    mc("Diamond", "Why doesn't diamond conduct electricity?", ["All its outer electrons are used in bonds, so none are free", "It has no electrons", "Its ions are fixed", "It is made of molecules"], "All its outer electrons are used in bonds, so none are free"),
+    mc("Polymers", "What is a polymer?", ["A very long molecule made of many repeating units", "A giant ionic lattice", "A single layer of atoms", "A mixture of small molecules"], "A very long molecule made of many repeating units")
+  ]);
+
+  add("Relative formula mass and percentage by mass", [
+    num("Relative formula mass", "Calculate the relative formula mass of NaOH (Na = 23, O = 16, H = 1).", "40"),
+    num("Relative formula mass", "Calculate the relative formula mass of CaCO₃ (Ca = 40, C = 12, O = 16).", "100"),
+    num("Relative formula mass", "Calculate the relative formula mass of MgCl₂ (Mg = 24, Cl = 35.5).", "95"),
+    num("Relative formula mass", "Calculate the relative formula mass of Ca(OH)₂ (Ca = 40, O = 16, H = 1).", "74", 2),
+    num("Relative formula mass", "Calculate the relative formula mass of (NH₄)₂SO₄ (N = 14, H = 1, S = 32, O = 16).", "132", 2),
+    num("Percentage by mass", "Calculate the percentage by mass of magnesium in MgO (Mg = 24, O = 16).", "60", 2),
+    num("Percentage by mass", "Calculate the percentage by mass of oxygen in water, H₂O (H = 1, O = 16), to 1 decimal place.", "88.9", 2),
+    num("Percentage by mass", "Calculate the percentage by mass of carbon in CO₂ (C = 12, O = 16), to 1 decimal place.", "27.3", 2),
+    num("Percentage by mass", "Calculate the percentage by mass of nitrogen in NH₄NO₃ (N = 14, H = 1, O = 16).", "35", 2)
+  ]);
+
+  add("Empirical and molecular formulae", [
+    mc("Empirical formulae", "What is an empirical formula?", ["The simplest whole-number ratio of atoms of each element in a compound", "The actual number of atoms in a molecule", "The formula of an ion", "The mass of one molecule"], "The simplest whole-number ratio of atoms of each element in a compound"),
+    mc("Empirical formulae", "What is the empirical formula of ethane, C₂H₆?", ["CH₃", "C₂H₆", "CH₂", "C₂H₃"], "CH₃"),
+    mc("Empirical formulae", "What is the empirical formula of glucose, C₆H₁₂O₆?", ["CH₂O", "C₆H₁₂O₆", "C₃H₆O₃", "CHO"], "CH₂O"),
+    mc("Empirical formulae", "What is the empirical formula of hydrogen peroxide, H₂O₂?", ["HO", "H₂O", "H₂O₂", "HO₂"], "HO"),
+    mc("From masses", "12 g of carbon combines with 4 g of hydrogen (C = 12, H = 1). What is the empirical formula?", ["CH₄", "CH₃", "C₃H", "CH"], "CH₄", 2),
+    mc("From masses", "2.4 g of magnesium combines with 1.6 g of oxygen (Mg = 24, O = 16). What is the empirical formula?", ["MgO", "MgO₂", "Mg₂O", "Mg₃O₂"], "MgO", 2),
+    mc("From masses", "5.6 g of iron combines with 2.4 g of oxygen (Fe = 56, O = 16). What is the empirical formula?", ["Fe₂O₃", "FeO", "Fe₃O₄", "FeO₂"], "Fe₂O₃", 3),
+    mc("From masses", "1.4 g of nitrogen combines with 3.2 g of oxygen (N = 14, O = 16). What is the empirical formula?", ["NO₂", "NO", "N₂O", "N₂O₃"], "NO₂", 3),
+    mc("Molecular formulae", "A compound has the empirical formula CH₂ and a relative formula mass of 56 (C = 12, H = 1). What is its molecular formula?", ["C₄H₈", "C₂H₄", "C₃H₆", "C₅H₁₀"], "C₄H₈", 2),
+    mc("Molecular formulae", "A compound has the empirical formula CH₂O and a relative formula mass of 60 (C = 12, H = 1, O = 16). What is its molecular formula?", ["C₂H₄O₂", "CH₂O", "C₃H₆O₃", "C₂H₂O"], "C₂H₄O₂", 2),
+    { section: "Method", question: "Put the steps for working out an empirical formula from masses in order.", type: "sequence", marks: 2,
+      steps: ["Write down the mass of each element", "Divide each mass by that element's relative atomic mass", "Divide each answer by the smallest answer", "Use the whole-number ratio to write the formula"] }
+  ]);
+
+  add("Conservation of mass and reacting masses", [
+    mc("Conservation of mass", "Why is mass conserved in a chemical reaction?", ["Atoms are rearranged, not made or destroyed", "Molecules can't change", "Energy is released", "The products are always solids"], "Atoms are rearranged, not made or destroyed"),
+    mc("Conservation of mass", "In a closed system, what happens to the total mass during a reaction?", ["It stays the same", "It goes up", "It goes down", "It depends on the temperature"], "It stays the same"),
+    num("Conservation of mass", "24 g of magnesium burns to make 40 g of magnesium oxide. What mass of oxygen reacted, in g?", "16"),
+    num("Conservation of mass", "10.0 g of calcium carbonate is heated and leaves 5.6 g of calcium oxide. What mass of carbon dioxide was given off, in g?", "4.4"),
+    num("Conservation of mass", "12.35 g of copper carbonate is heated and leaves 7.95 g of copper oxide. What mass of carbon dioxide was given off, in g?", "4.4"),
+    num("Conservation of mass", "Two solutions with a total mass of 50.0 g are mixed in a beaker and form a precipitate. No gas is made. What is the total mass afterwards, in g?", "50"),
+    mc("Open systems", "Magnesium is heated in an open crucible. Why does the mass go up?", ["Oxygen from the air joins on", "Magnesium atoms get heavier", "Water condenses on it", "The crucible melts"], "Oxygen from the air joins on"),
+    mc("Open systems", "How could you show that mass is conserved in a reaction that gives off a gas?", ["Do it in a sealed container", "Heat it more strongly", "Use a bigger beaker", "Stir it faster"], "Do it in a sealed container"),
+    ex("Open systems", "A candle gets lighter as it burns. Explain why this doesn't mean mass is being destroyed.", "The wax reacts with oxygen to make carbon dioxide and water vapour, which are gases that escape into the air. The total mass of the products equals the mass of wax and oxygen used.")
+  ]);
+
+  add("Concentration in g dm⁻³", [
+    mc("Concentration", "What does the concentration of a solution tell you?", ["How much solute is dissolved in a certain volume of solution", "How hot the solution is", "How fast the solute dissolves", "The total volume of solution"], "How much solute is dissolved in a certain volume of solution"),
+    mc("Concentration", "Water is added to a solution. What happens to its concentration?", ["It decreases", "It increases", "It stays the same", "It doubles"], "It decreases"),
+    num("Units", "Convert 250 cm³ into dm³.", "0.25"),
+    num("Units", "Convert 1500 cm³ into dm³.", "1.5"),
+    num("Calculating concentration", "20 g of salt is dissolved to make 1 dm³ of solution. What is its concentration in g dm⁻³?", "20"),
+    num("Calculating concentration", "10 g of solute is dissolved to make 0.5 dm³ of solution. What is its concentration in g dm⁻³?", "20", 2),
+    num("Calculating concentration", "6 g of solute is dissolved to make 200 cm³ of solution. What is its concentration in g dm⁻³?", "30", 2),
+    num("Mass and volume", "What mass of solute, in g, is in 2 dm³ of a solution with a concentration of 15 g dm⁻³?", "30", 2),
+    num("Mass and volume", "What mass of solute, in g, is in 100 cm³ of a solution with a concentration of 40 g dm⁻³?", "4", 2),
+    num("Mass and volume", "What volume, in dm³, of a 24 g dm⁻³ solution contains 12 g of solute?", "0.5", 2)
+  ]);
+
+  add("Moles and the Avogadro constant", [
+    mc("Moles", "What is one mole of a substance?", ["The amount that contains 6.02 × 10²³ particles", "The mass of one atom", "One gram of the substance", "The amount that fills 1 dm³"], "The amount that contains 6.02 × 10²³ particles"),
+    num("Moles", "How many moles are in 36 g of water (relative formula mass = 18)?", "2"),
+    num("Moles", "How many moles are in 4 g of sodium hydroxide (relative formula mass = 40)?", "0.1"),
+    num("Moles", "What is the mass, in g, of 3 mol of carbon dioxide (relative formula mass = 44)?", "132"),
+    num("Moles", "0.25 mol of a substance has a mass of 25 g. What is its relative formula mass?", "100", 2),
+    num("The Avogadro constant", "How many atoms are in 0.5 mol of carbon? (Avogadro constant = 6.02 × 10²³)", "3.01 × 10^23", 2),
+    num("The Avogadro constant", "How many moles of molecules are in 1.204 × 10²⁴ molecules? (Avogadro constant = 6.02 × 10²³)", "2", 2),
+    num("The Avogadro constant", "How many atoms in total are in 1 mol of carbon dioxide molecules? (Avogadro constant = 6.02 × 10²³)", "1.806 × 10^24", 2)
+  ]);
+
+  add("Limiting reactants and stoichiometry", [
+    num("Masses from equations", "What mass of calcium oxide, in g, is made by heating 50 g of calcium carbonate? (CaCO₃ = 100, CaO = 56)", "28", 3, "CaCO₃ → CaO + CO₂"),
+    num("Masses from equations", "What mass of water, in g, is made when 8 g of hydrogen burns completely? (H = 1, O = 16)", "72", 3, "2H₂ + O₂ → 2H₂O"),
+    num("Masses from equations", "What mass of iron, in g, can be made from 320 g of iron(III) oxide? (Fe₂O₃ = 160, Fe = 56)", "224", 3, "Fe₂O₃ + 3CO → 2Fe + 3CO₂"),
+    num("Masses from equations", "How many moles of ammonia can be made from 6 mol of hydrogen?", "4", 1, "N₂ + 3H₂ → 2NH₃"),
+    mc("Limiting reactants", "0.1 mol of magnesium is added to 0.1 mol of hydrochloric acid. Which reactant is limiting?", ["Hydrochloric acid", "Magnesium", "Neither", "Both"], "Hydrochloric acid", 2),
+    num("Limiting reactants", "0.1 mol of magnesium is added to 0.1 mol of hydrochloric acid. How many moles of hydrogen are made?", "0.05", 2),
+    mc("Limiting reactants", "The limiting reactant is doubled and the other reactant is still in excess. What happens to the mass of product?", ["It doubles", "It halves", "It stays the same", "It goes up four times"], "It doubles"),
+    mc("Limiting reactants", "Why is one reactant often used in excess?", ["To make sure all of the other reactant reacts", "To slow the reaction down", "To make the product purer", "To cool the mixture"], "To make sure all of the other reactant reacts"),
+    mc("Stoichiometry", "4.8 g of magnesium (0.2 mol) reacts with 3.2 g of oxygen (0.1 mol O₂) to make 8.0 g of magnesium oxide (0.2 mol). Which is the balanced equation?", ["2Mg + O₂ → 2MgO", "Mg + O₂ → MgO₂", "Mg + O → MgO", "4Mg + O₂ → 2Mg₂O"], "2Mg + O₂ → 2MgO", 2)
+  ]);
+})();
+
 
 QUESTION_BANK.add({
   topic: "Cell structure",
